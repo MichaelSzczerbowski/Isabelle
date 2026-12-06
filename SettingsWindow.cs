@@ -807,6 +807,9 @@ namespace IslandPlayer
             var g = Group(p, null);
             Toggle(g, L.T("Sprawdzaj automatycznie", "Check automatically"), L.T("w tle, co kilka godzin", "in the background, every few hours"),
                 c.AutoUpdate, v => c.AutoUpdate = v);
+            var wn = new TextBlock { Text = L.T("Co nowego w tej wersji ↗", "What's new in this version ↗"), FontSize = 13, Foreground = _accentBrush, Cursor = Cursors.Hand, Margin = new Thickness(18, 12, 16, 14) };
+            wn.MouseLeftButtonUp += (s, e) => WhatsNewWindow.ShowNow();
+            AddRow(g, wn);
             return p;
         }
 
