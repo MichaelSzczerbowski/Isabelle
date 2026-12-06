@@ -109,6 +109,13 @@ namespace IslandPlayer
         private readonly FrameworkElement _chrome;
         private readonly List<FrameworkElement> _lines = new List<FrameworkElement>();
         private readonly List<BarsControl> _bars = new List<BarsControl>();
+        private readonly List<KaraokeLine> _karaoke = new List<KaraokeLine>();
+        private readonly Grid _artHost = new Grid();
+        private readonly VinylView _vinyl = new VinylView();
+        private readonly VisualizerControl _viz = new VisualizerControl();
+        private readonly SnowLayer _snow = new SnowLayer { Count = 160, Strength = 0.9 };
+        private bool Vinyl => App.Config.FullscreenStyle == "vinyl";
+        private bool Viz => App.Config.Visualizer is "bars" or "ring" or "particles";   // tryb karaoke: słowa w linijkach (null = bez)
         private DateTime _keyAt = DateTime.MinValue;
 
         private string _key, _coverKey;
@@ -165,6 +172,15 @@ namespace IslandPlayer
                 bgHost.Children.Add(img);
             }
             root.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)) });
+            // wizualizacja (pod treścią) i zimowy śnieg
+            if (Viz)
+            {
+                _viz.Mode = App.Config.Visualizer;
+                _viz.Center = () => _artHost.ActualWidth > 0 ? _artHost.TranslatePoint(new Point(_artHost.ActualWidth / 2, _artHost.ActualHeight / 2), _viz) : new Point(ActualWidth / 2, ActualHeight / 2);
+                root.Children.Add(_viz);
+                Spectrum.Start();
+            }
+            root.Children.Add(_snow);
 
             // ---- zawartość ----
             var content = new Grid { Margin = new Thickness(90, 70, 90, 70) };
@@ -178,7 +194,12 @@ namespace IslandPlayer
             _art.CornerRadius = new CornerRadius(22);
             _art.Background = _artBrush;
             _art.Effect = new DropShadowEffect { BlurRadius = 60, ShadowDepth = 16, Opacity = 0.5, Direction = 270, Color = Colors.Black };
-            left.Children.Add(_art);
+            // okładka albo kręcąca się płyta winylowa (Ustawienia → Wygląd)
+            _artHost.Children.Add(_art);
+            _artHost.Children.Add(_vinyl);
+            _art.Visibility = Vinyl ? Visibility.Collapsed : Visibility.Visible;
+            _vinyl.Visibility = Vinyl ? Visibility.Visible : Visibility.Collapsed;
+            left.Children.Add(_artHost);
 
             _title.FontSize = 40;
             _title.FontWeight = FontWeights.Bold;
@@ -277,6 +298,7 @@ namespace IslandPlayer
             Closed += (s, e) =>
             {
                 CompositionTarget.Rendering -= OnFrame;
+                if (Viz) Spectrum.Stop();
                 _island.KeepPlayingAfter(_wasPlaying);
                 App.TrimMemorySoon();
             };
@@ -321,6 +343,8 @@ namespace IslandPlayer
             double size = Math.Min(h * 0.5, (lyrics ? w * 0.42 : w * 0.6) - 180);
             size = Math.Max(200, size);
             _art.Width = _art.Height = size;
+            _vinyl.Width = _vinyl.Height = size;
+            _viz.Radius = size / 2 * (Vinyl ? 1.03 : 1.12);
             foreach (var el in new FrameworkElement[] { _title, _artist, _track })
                 el.Width = Math.Max(size, lyrics ? size : Math.Min(w * 0.5, size * 1.5));
             ((FrameworkElement)_tPos.Parent).Width = _track.Width;
@@ -369,6 +393,7 @@ namespace IslandPlayer
             {
                 _shownCover = cover;
                 _artBrush.ImageSource = cover;
+                _vinyl.Cover = cover;
                 _bg1.Source = _bg2.Source = cover != null ? PreBlur(cover) : null;
                 _art.Background = cover != null ? _artBrush : (Brush)new SolidColorBrush(Color.FromRgb(42, 42, 48));
             }
@@ -401,6 +426,12 @@ namespace IslandPlayer
             _sc2.ScaleX = _sc2.ScaleY = 1.85 + Math.Cos(_phase * 0.7) * 0.2;
 
             UpdateLyrics(pos, dt);
+            if (Vinyl) _vinyl.Tick(dt, playing);
+            if (Viz)
+            {
+                _viz.Accent = App.Config.BarsColor == "white" ? Colors.White : _island.AccentColor;
+                _viz.Tick(dt, playing);
+            }
             if (_bars.Count > 0)
             {
                 var (level, max) = _island.AudioLevel;
@@ -442,14 +473,17 @@ namespace IslandPlayer
             _lyricsStack.Children.Clear();
             _lines.Clear();
             _bars.Clear();
+            _karaoke.Clear();
             _shift = 0;
             _lyricsShift.Y = 0;
             if (lyrics != null)
             {
                 double fs = LyricSize();
-                foreach (var l in lyrics)
+                for (int li = 0; li < lyrics.Count; li++)
                 {
+                    var l = lyrics[li];
                     FrameworkElement el;
+                    KaraokeLine kl = null;
                     if (l.Instrumental)
                     {
                         // sama muzyka: nasze słupki zamiast nutki
@@ -465,12 +499,16 @@ namespace IslandPlayer
                     }
                     else
                     {
-                        el = new TextBlock
+                        var tb = new TextBlock
                         {
-                            Text = l.Text, FontSize = fs, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap,
+                            Text = KaraokeLine.StripTags(l.Text), FontSize = fs, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap,
                             Background = Brushes.Transparent,
                         };
+                        if (KaraokeLine.Enabled && !l.Estimated)
+                            kl = new KaraokeLine(tb, l, li + 1 < lyrics.Count ? lyrics[li + 1].Time : l.Time + 5);
+                        el = tb;
                     }
+                    _karaoke.Add(kl);
                     el.Margin = new Thickness(0, 0, 0, 22);
                     el.Opacity = 0.28;
                     el.Cursor = Cursors.Hand;
@@ -498,6 +536,7 @@ namespace IslandPlayer
             for (int i = 0; i < _lines.Count; i++)
             {
                 double op = i == idx ? 1 : Math.Abs(i - idx) == 1 ? 0.45 : 0.28;
+                if (i < _karaoke.Count && _karaoke[i] != null) _karaoke[i].Update(pos, i == idx);
                 var el = _lines[i];
                 double cur = el.Opacity;
                 if (Math.Abs(cur - op) > 0.004) el.Opacity = cur + (op - cur) * k;

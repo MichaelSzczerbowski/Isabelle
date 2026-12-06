@@ -34,6 +34,7 @@ namespace IslandPlayer
         private static double _sec;
         private static Listen _current;
         private static string _t, _a, _s;
+        private static DateTime _startedUtc;
 
         private static List<Listen> Items
         {
@@ -68,9 +69,12 @@ namespace IslandPlayer
                     _t = snap.Title.Trim();
                     _a = (snap.Artist ?? "").Split(" · ")[0].Trim();       // bez dopisku „fragment 30 s”
                     _s = Source(snap.AppId);
+                    _startedUtc = now;
                 }
                 if (!playing) return;
                 _sec += dt;
+                // Last.fm: „teraz słucham” + zaliczenie utworu po połowie / 4 minutach
+                LastFm.Track(_key, _t, _a, _s, snap.Duration, _sec, _startedUtc);
                 if (_current == null && _sec >= 30)
                 {
                     _current = new Listen { T = _t, A = _a, S = _s, D = now.Ticks, Sec = (int)_sec };

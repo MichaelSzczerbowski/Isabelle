@@ -143,6 +143,7 @@ namespace IslandPlayer
             inner.Clip = clip;
             inner.SizeChanged += (s, e) => clip.Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height);
             inner.Children.Add(_glass);
+            inner.Children.Add(new SnowLayer { Count = 60, Strength = 0.55 });   // motyw zimowy (tylko w sezonie / gdy włączony)
             card.Child = inner;
 
             var root = new Grid { Margin = new Thickness(26, 20, 26, 22) };
@@ -440,6 +441,10 @@ namespace IslandPlayer
                 Filter();
             };
             _side.Children.Add(add);
+            var imp = SideItem("↓  " + L.T("Import ze Spotify", "Import from Spotify"), -1, null, null);
+            ((TextBlock)((DockPanel)imp.Child).Children[^1]).Foreground = TextSub;
+            imp.MouseLeftButtonUp += (s, e) => SpotifyImportWindow.Open(this);
+            _side.Children.Add(imp);
         }
 
         /// <summary>Pozycja paska: nazwa, liczba utworów, opcjonalna ikonka; key = widok do pokazania po kliknięciu.</summary>

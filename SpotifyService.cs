@@ -22,7 +22,8 @@ namespace IslandPlayer
         public const string DefaultClientId = "";
         public const int Port = 43821;
         public const string RedirectUri = "http://127.0.0.1:43821/callback";
-        private const string Scopes = "user-modify-playback-state user-read-playback-state user-read-private";
+        // playlisty i polubione - do importu playlist do Mojej muzyki
+        private const string Scopes = "user-modify-playback-state user-read-playback-state user-read-private playlist-read-private playlist-read-collaborative user-library-read";
 
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         private static string _access;
@@ -326,6 +327,94 @@ namespace IslandPlayer
             if (jsonBody != null) req.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
             using var res = await Http.SendAsync(req);
             return ((int)res.StatusCode, await res.Content.ReadAsStringAsync());
+        }
+
+        // ================= import playlist =================
+        public sealed class SpotifyPlaylist
+        {
+            public string Id, Name, Art;
+            public int Count;
+        }
+
+        /// <summary>true = ostatni błąd to brak uprawnień (stare połączenie bez dostępu do playlist) - trzeba połączyć ponownie.</summary>
+        public static bool NeedsReconnect { get; private set; }
+
+        /// <summary>Twoje playlisty (z „Polubionymi” na początku); null = błąd (opis w LastError).</summary>
+        public static async Task<List<SpotifyPlaylist>> MyPlaylistsAsync()
+        {
+            var list = new List<SpotifyPlaylist> { new SpotifyPlaylist { Id = "liked", Name = L.T("Polubione utwory", "Liked Songs") } };
+            string url = "https://api.spotify.com/v1/me/playlists?limit=50";
+            NeedsReconnect = false;
+            while (url != null && list.Count < 500)
+            {
+                var (status, text) = await Send(HttpMethod.Get, url);
+                if (status < 200 || status >= 300 || string.IsNullOrWhiteSpace(text))
+                {
+                    LastError = status + (string.IsNullOrWhiteSpace(text) ? "" : ": " + ErrorMessage(text));
+                    NeedsReconnect = status == 401 || status == 403;
+                    Log.Info("spotify playlisty: " + LastError);
+                    return null;
+                }
+                using var doc = JsonDocument.Parse(text);
+                foreach (var p in doc.RootElement.GetProperty("items").EnumerateArray())
+                {
+                    if (p.ValueKind != JsonValueKind.Object) continue;
+                    var pl = new SpotifyPlaylist { Id = p.GetProperty("id").GetString(), Name = p.GetProperty("name").GetString() };
+                    foreach (var key in new[] { "items", "tracks" })
+                        if (p.TryGetProperty(key, out var t) && t.ValueKind == JsonValueKind.Object && t.TryGetProperty("total", out var tot) && tot.ValueKind == JsonValueKind.Number)
+                        { pl.Count = tot.GetInt32(); break; }
+                    if (p.TryGetProperty("images", out var imgs) && imgs.ValueKind == JsonValueKind.Array && imgs.GetArrayLength() > 0)
+                        pl.Art = imgs[imgs.GetArrayLength() - 1].GetProperty("url").GetString();
+                    list.Add(pl);
+                }
+                url = doc.RootElement.TryGetProperty("next", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
+            }
+            LastError = null;
+            return list;
+        }
+
+        /// <summary>Utwory playlisty (tytuł, wykonawca); null = błąd.</summary>
+        public static async Task<List<(string title, string artist)>> PlaylistTracksAsync(string id)
+        {
+            var list = new List<(string, string)>();
+            // Spotify zmienia nazwy końcówek (tracks → items) - próbujemy obu
+            var urls = id == "liked"
+                ? new[] { "https://api.spotify.com/v1/me/tracks?limit=50" }
+                : new[] { "https://api.spotify.com/v1/playlists/" + id + "/items?limit=100", "https://api.spotify.com/v1/playlists/" + id + "/tracks?limit=100" };
+            foreach (var start in urls)
+            {
+                string url = start;
+                bool ok = true;
+                while (url != null && list.Count < 10000)
+                {
+                    var (status, text) = await Send(HttpMethod.Get, url);
+                    if (status < 200 || status >= 300 || string.IsNullOrWhiteSpace(text))
+                    {
+                        LastError = status + (string.IsNullOrWhiteSpace(text) ? "" : ": " + ErrorMessage(text));
+                        NeedsReconnect = status == 401 || status == 403;
+                        ok = false;
+                        break;
+                    }
+                    using var doc = JsonDocument.Parse(text);
+                    foreach (var it in doc.RootElement.GetProperty("items").EnumerateArray())
+                    {
+                        JsonElement t = default;
+                        bool found = false;
+                        foreach (var key in new[] { "track", "item" })
+                            if (it.TryGetProperty(key, out t) && t.ValueKind == JsonValueKind.Object) { found = true; break; }
+                        if (!found || (t.TryGetProperty("type", out var ty) && ty.GetString() != "track")) continue;
+                        string title = t.TryGetProperty("name", out var nm) ? nm.GetString() : null;
+                        string artist = t.TryGetProperty("artists", out var ar) && ar.ValueKind == JsonValueKind.Array && ar.GetArrayLength() > 0
+                            ? ar[0].GetProperty("name").GetString() : "";
+                        if (!string.IsNullOrWhiteSpace(title)) list.Add((title, artist));
+                    }
+                    url = doc.RootElement.TryGetProperty("next", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
+                }
+                if (ok) { LastError = null; return list; }
+                if (list.Count > 0) return list;
+            }
+            Log.Info("spotify playlista " + id + ": " + LastError);
+            return null;
         }
 
         // ================= wyszukiwanie i odtwarzanie =================

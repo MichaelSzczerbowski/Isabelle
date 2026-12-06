@@ -158,6 +158,19 @@ namespace IslandPlayer
         /// <summary>Kiedy telefon ostatnio dostał kopię klucza (może go sam odświeżać poza domem).</summary>
         public DateTime SpotifySharedAt { get; set; }
         public bool AutoUpdate { get; set; } = true;
+        /// <summary>Karaoke: w tekście piosenki świeci słowo, które jest właśnie śpiewane.</summary>
+        public bool KaraokeWords { get; set; }
+        /// <summary>Pełny ekran: "cover" (okładka) albo "vinyl" (kręcąca się płyta winylowa).</summary>
+        public string FullscreenStyle { get; set; } = "cover";
+        /// <summary>Wizualizacja na pełnym ekranie: "none", "bars", "ring", "particles".</summary>
+        public string Visualizer { get; set; } = "none";
+        /// <summary>Motyw zimowy / świąteczny: "auto" (1 grudnia – 6 stycznia), "on", "off".</summary>
+        public string SeasonalTheme { get; set; } = "auto";
+        public bool LastFmEnabled { get; set; }
+        public string LastFmKey { get; set; } = "";
+        public string LastFmSecret { get; set; } = "";
+        public string LastFmSession { get; set; } = "";
+        public string LastFmUser { get; set; } = "";
 
         public static string Folder
         {

@@ -321,7 +321,7 @@ namespace IslandPlayer
                             : c.IslandStyle == "graphite" ? new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1F))
                             : (Brush)Brushes.Black;
             ApplyAccent();
-            if (_lyrics != null && _lyricsSizeBuilt != c.LyricsSize) BuildLyrics();
+            if (_lyrics != null && (_lyricsSizeBuilt != c.LyricsSize || _karaokeBuilt != c.KaraokeWords)) BuildLyrics();
             // tytuł w małej wyspie: szersza pigułka, napis na środku
             CompactView.Width = c.CompactTitle ? 280 : 180;
             CompactTitleClip.Visibility = c.CompactTitle ? Visibility.Visible : Visibility.Collapsed;
@@ -683,6 +683,9 @@ namespace IslandPlayer
                 LibraryWindow.OpenFromIsland(p);
             };
             PillInner.Children.Add(_libHandle);
+            // motyw zimowy: delikatny śnieg w rozwiniętej wyspie (pod przyciskami, nie łapie kliknięć)
+            var snow = new SnowLayer { Count = 26, Strength = 0.5, Active = () => ExpandedView.Opacity > 0.3 };
+            PillInner.Children.Insert(Math.Min(PillInner.Children.Count, PillInner.Children.IndexOf(BgDim) + 1), snow);
         }
 
         // ================= dla trybu pełnoekranowego =================
@@ -966,14 +969,18 @@ namespace IslandPlayer
         private void BuildLyrics()
         {
             _lyricsSizeBuilt = App.Config.LyricsSize;
+            _karaokeBuilt = App.Config.KaraokeWords;
             LyricsStack.Children.Clear();
             _lyricIdx = -2;
             LyricsShift.BeginAnimation(TranslateTransform.YProperty, null);
             LyricsShift.Y = 30;
+            _islandKaraoke.Clear();
             if (_lyrics == null) return;
-            foreach (var line in _lyrics)
+            for (int li = 0; li < _lyrics.Count; li++)
             {
+                var line = _lyrics[li];
                 FrameworkElement el;
+                KaraokeLine kl = null;
                 if (line.Instrumental)
                 {
                     el = new BarsControl
@@ -985,16 +992,20 @@ namespace IslandPlayer
                 }
                 else
                 {
-                    el = new TextBlock
+                    var tb = new TextBlock
                     {
-                        Text = line.Text,
+                        Text = KaraokeLine.StripTags(line.Text),
                         FontSize = App.Config.LyricsSize == "s" ? 13.5 : App.Config.LyricsSize == "l" ? 18 : 15.5,
                         FontWeight = FontWeights.Bold,
                         Foreground = Brushes.White,
                         TextWrapping = TextWrapping.Wrap,
                         Margin = new Thickness(0, 0, 0, 8),
                     };
+                    if (KaraokeLine.Enabled && !line.Estimated)
+                        kl = new KaraokeLine(tb, line, li + 1 < _lyrics.Count ? _lyrics[li + 1].Time : line.Time + 5);
+                    el = tb;
                 }
+                _islandKaraoke.Add(kl);
                 el.Opacity = 0.28;
                 double lineTime = line.Time;
                 if (el is TextBlock)
@@ -1014,6 +1025,9 @@ namespace IslandPlayer
                 LyricsStack.Children.Add(el);
             }
         }
+
+        private readonly List<KaraokeLine> _islandKaraoke = new List<KaraokeLine>();
+        private bool _karaokeBuilt;
 
         private bool LyricsVisible => App.Config.Lyrics && _lyrics != null && _lyrics.Count > 0 && !IsOwnRadio;
         /// <summary>Gra nasze radio - tekst piosenki nie ma sensu (wyłączony, przycisk schowany).</summary>
@@ -1044,6 +1058,10 @@ namespace IslandPlayer
                 if (_lyrics[i].Time <= pos + 0.25) idx = i;
                 else break;
             }
+
+            // karaoke: w bieżącej linijce świeci słowo, które jest właśnie śpiewane
+            for (int i = 0; i < _islandKaraoke.Count; i++)
+                _islandKaraoke[i]?.Update(pos, i == idx);
 
             bool manual = DateTime.UtcNow < _lyricsManualUntil;
             if (_lyricsWasManual && !manual) _lyricIdx = -2; // koniec przewijania - wróć do bieżącej linijki

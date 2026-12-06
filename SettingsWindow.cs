@@ -431,6 +431,22 @@ namespace IslandPlayer
             Segment(g3, L.T("Wielkość tekstu", "Text size"), null,
                 new[] { ("s", L.T("Mały", "Small")), ("m", L.T("Średni", "Medium")), ("l", L.T("Duży", "Large")) },
                 c.LyricsSize, v => c.LyricsSize = v);
+            Toggle(g3, L.T("Tryb karaoke", "Karaoke mode"), L.T("w bieżącej linijce świeci słowo, które jest właśnie śpiewane", "the word being sung lights up in the current line"),
+                c.KaraokeWords, v => c.KaraokeWords = v);
+
+            var g4 = Group(p, L.T("PEŁNY EKRAN I WYGASZACZ", "FULLSCREEN AND SCREENSAVER"));
+            Segment(g4, L.T("Widok", "View"), L.T("okładka albo kręcąca się płyta winylowa z okładką w środku", "the cover or a spinning vinyl record with the cover in the middle"),
+                new[] { ("cover", L.T("Okładka", "Cover")), ("vinyl", L.T("Winyl", "Vinyl")) },
+                c.FullscreenStyle, v => c.FullscreenStyle = v);
+            Segment(g4, L.T("Wizualizacja", "Visualizer"), L.T("rusza się w rytm muzyki, która gra na komputerze", "moves to whatever music plays on your PC"),
+                new[] { ("none", L.T("Brak", "None")), ("bars", L.T("Słupki", "Bars")), ("ring", L.T("Pierścień", "Ring")), ("particles", L.T("Cząsteczki", "Particles")) },
+                c.Visualizer, v => c.Visualizer = v);
+
+            var g5 = Group(p, L.T("MOTYW SEZONOWY", "SEASONAL THEME"));
+            Segment(g5, L.T("Zima i święta", "Winter and holidays"), L.T("padający śnieg w wyspie, Mojej muzyce i na pełnym ekranie; „Auto” = od 1 grudnia do 6 stycznia",
+                                                                      "falling snow in the island, My music and fullscreen; “Auto” = December 1 to January 6"),
+                new[] { ("auto", "Auto"), ("on", L.T("Włączony", "On")), ("off", L.T("Wyłączony", "Off")) },
+                c.SeasonalTheme, v => c.SeasonalTheme = v);
             return p;
         }
 
@@ -575,6 +591,7 @@ namespace IslandPlayer
 
             // ---- Spotify ----
             SpotifyGroup(p);
+            LastFmGroup(p);
 
             // ---- Discord ----
             var d = Group(p, "DISCORD");
@@ -838,6 +855,72 @@ namespace IslandPlayer
         /// Połączenie ze Spotify: z kontem Premium szybkie wyszukiwanie włącza całe piosenki w tle.
         /// Bez wbudowanego Client ID pokazujemy pole na własny (z developer.spotify.com).
         /// </summary>
+        /// <summary>Last.fm: klucz API + sekret (własne, darmowe), potem jednorazowe zatwierdzenie w przeglądarce.</summary>
+        private void LastFmGroup(StackPanel page)
+        {
+            var c = App.Config;
+            var g = Group(page, "LAST.FM");
+            var row = new Grid { Margin = new Thickness(18, 12, 16, 12) };
+            string sub = LastFm.Connected
+                ? L.T("Połączono: ", "Connected: ") + c.LastFmUser + L.T(" – wszystko, czego słuchasz, trafia na Twój profil", " – everything you listen to goes to your profile")
+                : L.T("Scrobbling: utwory ze Spotify, przeglądarki, Mojej muzyki i radia trafiają na Twój profil Last.fm.",
+                      "Scrobbling: songs from Spotify, your browser, My music and radio go to your Last.fm profile.");
+            var labels = Labels(L.T("Połącz z Last.fm", "Connect Last.fm"), sub);
+            labels.Margin = new Thickness(0, 0, 150, 0);
+            row.Children.Add(labels);
+            var btn = PillButton(LastFm.Connected ? L.T("Rozłącz", "Disconnect") : L.T("Połącz", "Connect"), !LastFm.Connected);
+            btn.HorizontalAlignment = HorizontalAlignment.Right;
+            btn.VerticalAlignment = VerticalAlignment.Center;
+            btn.MouseLeftButtonUp += async (s, e) =>
+            {
+                if (LastFm.Connected) { LastFm.Disconnect(); RefreshPage(); return; }
+                string err = await LastFm.BeginConnectAsync();
+                if (err != null) { MessageBox.Show(this, err, "Last.fm", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+                ((TextBlock)btn.Child).Text = L.T("Czekam na zgodę…", "Waiting for approval…");
+                err = await LastFm.FinishConnectAsync();
+                if (err != null) MessageBox.Show(this, err, "Last.fm", MessageBoxButton.OK, MessageBoxImage.Warning);
+                RefreshPage();
+            };
+            row.Children.Add(btn);
+            AddRow(g, row);
+            if (LastFm.Connected)
+                Toggle(g, L.T("Scrobbluj", "Scrobble"), L.T("możesz chwilowo wyłączyć, bez rozłączania", "turn off for a while without disconnecting"),
+                    c.LastFmEnabled, v => c.LastFmEnabled = v);
+            else
+            {
+                var keys = new StackPanel { Margin = new Thickness(18, 10, 16, 14) };
+                keys.Children.Add(new TextBlock
+                {
+                    Text = L.T("1. last.fm/api/account/create → wpisz dowolną nazwę aplikacji → Submit   2. Skopiuj tutaj API key i Shared secret   3. Kliknij „Połącz”",
+                               "1. last.fm/api/account/create → enter any app name → Submit   2. Copy the API key and Shared secret here   3. Click “Connect”"),
+                    FontSize = 12, Foreground = TextSub, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
+                });
+                foreach (var (label, get, set) in new (string, Func<string>, Action<string>)[]
+                {
+                    ("API key", () => c.LastFmKey, v => c.LastFmKey = v),
+                    ("Shared secret", () => c.LastFmSecret, v => c.LastFmSecret = v),
+                })
+                {
+                    keys.Children.Add(new TextBlock { Text = label, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
+                    var box = new TextBox
+                    {
+                        Text = get() ?? "", FontSize = 13, FontFamily = new FontFamily("Cascadia Mono, Consolas"), Foreground = Brushes.White,
+                        Background = Hex("#14FFFFFF"), BorderBrush = Hairline, BorderThickness = new Thickness(1), Padding = new Thickness(10, 6, 10, 6),
+                        CaretBrush = Brushes.White,
+                    };
+                    box.TextChanged += (s, e) => { set(box.Text.Trim()); c.Save(); };
+                    keys.Children.Add(box);
+                }
+                var open = new TextBlock { Text = L.T("Otwórz last.fm/api/account/create ↗", "Open last.fm/api/account/create ↗"), FontSize = 12, Foreground = _accentBrush, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 0) };
+                open.MouseLeftButtonUp += (s, e) =>
+                {
+                    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://www.last.fm/api/account/create") { UseShellExecute = true }); } catch { }
+                };
+                keys.Children.Add(open);
+                AddRow(g, keys);
+            }
+        }
+
         private void SpotifyGroup(StackPanel page)
         {
             var c = App.Config;
