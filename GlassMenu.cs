@@ -55,6 +55,9 @@ namespace IslandPlayer
             };
         }
 
+        /// <summary>Menu się zamknęło (np. do sprzątania okna-kotwicy menu z zasobnika).</summary>
+        public event EventHandler Closed { add => _popup.Closed += value; remove => _popup.Closed -= value; }
+
         public void Header(string text) =>
             _items.Children.Add(new TextBlock { Text = text, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Hex("#80FFFFFF"), Margin = new Thickness(12, 6, 12, 6) });
 
