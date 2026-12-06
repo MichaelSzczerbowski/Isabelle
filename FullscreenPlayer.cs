@@ -449,7 +449,7 @@ namespace IslandPlayer
         /// <summary>
         /// Rozmycie liczone raz na małej okładce (zamiast na żywo na całym ekranie) - tło jest płynne i nie obciąża karty.
         /// </summary>
-        private static BitmapSource PreBlur(BitmapSource cover)
+        internal static BitmapSource PreBlur(BitmapSource cover)
         {
             const int size = 256;
             var canvas = new Canvas { Width = size, Height = size, ClipToBounds = true };

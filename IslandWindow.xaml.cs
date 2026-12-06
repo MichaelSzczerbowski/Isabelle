@@ -156,6 +156,12 @@ namespace IslandPlayer
             LyricsPanel.MouseWheel += LyricsWheel;
             CompactTitleClip.SizeChanged += (s, e) => Marquee.Update(CompactTitleClip, CompactTitleText, true);
             BgCover.RenderTransformOrigin = BgCover2.RenderTransformOrigin = new Point(0.5, 0.5);
+            // tło dostaje okładkę rozmytą raz, z góry - bez rozmycia na żywo. Rozmycie na żywo obracanego obrazka
+            // WPF liczy w prostokącie przyciętym do okna, więc przy obrocie było widać ostre, ukośne krawędzie tego prostokąta.
+            BgCover.Effect = null;
+            BgCover2.Effect = null;
+            RenderOptions.SetBitmapScalingMode(BgCover, BitmapScalingMode.Linear);
+            RenderOptions.SetBitmapScalingMode(BgCover2, BitmapScalingMode.Linear);
             var g1 = new TransformGroup();
             g1.Children.Add(_bgScale1);
             g1.Children.Add(_bgRot1);
@@ -516,8 +522,9 @@ namespace IslandPlayer
             ToastArtBrush.ImageSource = bmp;
             CompactVArtBrush.ImageSource = bmp;
             ToastVArtBrush.ImageSource = bmp;
-            BgCover.Source = bmp;
-            BgCover2.Source = bmp;
+            var blurred = bmp != null ? FullscreenPlayer.PreBlur(bmp) : null;
+            BgCover.Source = blurred;
+            BgCover2.Source = blurred;
             SetAccent(accent);
             if (bmp != null) _glass?.SetColors(bmp, accent);
         }
