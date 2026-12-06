@@ -42,18 +42,22 @@ namespace IslandPlayer
                 L.Init(Config.Language);
                 if (Has("/SILENT") || Has("--silent"))
                 {
-                    // cicha aktualizacja z poziomu programu: podmień plik i uruchom nową wersję
-                    try
+                    // cicha aktualizacja z poziomu programu: podmień plik i uruchom nową wersję.
+                    // Każdy krok osobno – wcześniej błąd przy skrótach kończył wszystko po cichu, bez uruchomienia programu.
+                    Log.Info("aktualizacja: start (" + Environment.ProcessPath + ")");
+                    bool desktop = true, auto = true, copied = false;
+                    try { desktop = Installer.HasDesktopShortcut; auto = Autostart.IsEnabled; } catch (Exception ex) { Log.Error(ex); }
+                    try { Installer.CopyFiles(); copied = true; }
+                    catch (Exception ex) { Log.Error(ex); }
+                    if (!copied)
                     {
-                        bool desktop = Installer.HasDesktopShortcut, auto = Autostart.IsEnabled;
-                        Installer.CopyFiles();
-                        Installer.Finish(desktop, auto);
-                        Installer.Launch();
+                        // nie udało się po cichu – pokaż zwykły instalator, żeby można było kliknąć „Zainstaluj”
+                        new InstallerWindow(false).Show();
+                        return;
                     }
-                    catch (Exception ex)
-                    {
-                        Log.Error(ex);
-                    }
+                    try { Installer.Finish(desktop, auto); } catch (Exception ex) { Log.Error(ex); }
+                    Installer.Launch();
+                    Log.Info("aktualizacja: uruchomiono nową wersję");
                     Shutdown();
                     return;
                 }
@@ -63,6 +67,12 @@ namespace IslandPlayer
 
             // tylko jedna kopia programu
             _mutex = new Mutex(true, "Isabelle_SingleInstance_7F3A9C", out bool createdNew);
+            if (!createdNew && Has("--updated"))
+            {
+                // zaraz po aktualizacji stara wersja może jeszcze kończyć pracę – czekamy na nią do 20 s
+                try { createdNew = _mutex.WaitOne(TimeSpan.FromSeconds(20)); }
+                catch (AbandonedMutexException) { createdNew = true; }
+            }
             if (!createdNew)
             {
                 Shutdown();
@@ -79,6 +89,8 @@ namespace IslandPlayer
 
             Config = Settings.Load();
             L.Init(Config.Language);
+            // resztka po aktualizacji, gdy stary plik był zajęty
+            try { if (System.IO.File.Exists(Installer.Target + ".old")) System.IO.File.Delete(Installer.Target + ".old"); } catch { }
             // stara wersja (Island Player) nie może działać obok nowej
             Installer.RemoveLegacy();
             Island = new IslandWindow();

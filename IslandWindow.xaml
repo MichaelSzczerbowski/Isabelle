@@ -183,6 +183,26 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
 
+                <!-- asystentka głosowa Isabell: słucha / myśli / mówi -->
+                <Grid x:Name="AsstView" Width="380" Height="64" VerticalAlignment="Top" HorizontalAlignment="Center" Opacity="0"
+                      IsHitTestVisible="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <local:BarsControl x:Name="AsstBars" Width="22" Height="18" Margin="22,0,14,0" Fill="#FF5CA0"
+                                       VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,22,0">
+                        <TextBlock x:Name="AsstLabel" Text="LISTENING" FontSize="9.5" FontWeight="Bold" Foreground="#FF5CA0" />
+                        <TextBlock x:Name="AsstText" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,2,0,0"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" />
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="AsstVView" Width="40" Height="130" VerticalAlignment="Top" HorizontalAlignment="Center" Opacity="0"
+                      IsHitTestVisible="False">
+                    <local:BarsControl x:Name="AsstVBars" Width="18" Height="16" Fill="#FF5CA0" VerticalAlignment="Center" />
+                </Grid>
+
                 <!-- tryb kropki: świecąca kropka w kolorze okładki -->
                 <Grid x:Name="DotView" Opacity="0" IsHitTestVisible="False">
                     <Ellipse x:Name="DotLight" Width="10" Height="10" Fill="#5A5A64" RenderTransformOrigin="0.5,0.5">

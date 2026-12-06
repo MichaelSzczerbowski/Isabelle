@@ -33,6 +33,8 @@ namespace IslandPlayer
             {
                 if (name.Equals("NonPackaged", StringComparison.OrdinalIgnoreCase)) continue;
                 if (name.IndexOf("Isabelle", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                // asystentka głosowa Isabell (Python) cały czas nasłuchuje „Hey Isabell” – to nie rozmowa
+                if (name.IndexOf("python", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                 try
                 {
                     using (var app = parent.OpenSubKey(name))

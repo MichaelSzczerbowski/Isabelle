@@ -65,20 +65,37 @@ namespace IslandPlayer
             StopRunning();
             Directory.CreateDirectory(Dir);
             string src = Environment.ProcessPath;
+            string old = Target + ".old";
+            try { if (File.Exists(old)) File.Delete(old); } catch { }
             Exception last = null;
-            for (int i = 0; i < 15; i++)
+            for (int i = 0; i < 40; i++)
             {
                 try
                 {
                     File.Copy(src, Target, true);
+                    Log.Info("aktualizacja: skopiowano nową wersję");
                     return;
                 }
                 catch (Exception ex)
                 {
                     last = ex;
-                    Thread.Sleep(300);
+                    // plik wciąż zajęty (stara wersja jeszcze się zamyka, antywirus go skanuje)?
+                    // Działający .exe można przemianować – wtedy nowy wskakuje na jego miejsce.
+                    if (i == 6 || i == 20)
+                    {
+                        try
+                        {
+                            if (File.Exists(old)) File.Delete(old);
+                            File.Move(Target, old);
+                            Log.Info("aktualizacja: stary plik zajęty – przemianowany na .old");
+                        }
+                        catch (Exception mv) { Log.Info("aktualizacja: nie da się przemianować starego pliku: " + mv.Message); }
+                    }
+                    if (i == 10 || i == 25) StopRunning();
+                    Thread.Sleep(500);
                 }
             }
+            Log.Info("aktualizacja: nie udało się skopiować programu: " + last?.Message);
             throw last ?? new IOException("copy failed");
         }
 
@@ -138,7 +155,8 @@ namespace IslandPlayer
         {
             try
             {
-                Process.Start(new ProcessStartInfo(Target) { UseShellExecute = true, WorkingDirectory = Dir });
+                // „--updated”: nowa wersja poczeka, aż stara całkiem się zamknie (zamiast od razu zrezygnować)
+                Process.Start(new ProcessStartInfo(Target, "--updated") { UseShellExecute = true, WorkingDirectory = Dir });
             }
             catch (Exception ex)
             {

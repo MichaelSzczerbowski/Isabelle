@@ -70,6 +70,9 @@ namespace IslandPlayer
 
         // pętla animacji
         private bool _loopOn;
+        // asystentka głosowa Isabell (Python) – stan czytany z pliku
+        private readonly AssistantLink _asst = new AssistantLink();
+        private bool AsstOn => _asst.Active && !Startup;
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private double _lastFrame;
         private string _posTextCache, _durTextCache;
@@ -91,6 +94,7 @@ namespace IslandPlayer
             _collapseTimer.Tick += (s, e) => { _collapseTimer.Stop(); if (!_hover && !_dragging && !_pinned) { _expanded = false; EnsureLoop(); } };
             _pinTimer.Tick += (s, e) => CheckPinnedClick();
             _slowTimer.Tick += (s, e) => SlowTick();
+            _asst.Changed += OnAssistantChanged;
             _wallTimer.Tick += (s, e) =>
             {
                 _wallTimer.Stop();
@@ -1111,10 +1115,36 @@ namespace IslandPlayer
 
         private bool ToastActive(string kind) => _toastKind == kind && DateTime.UtcNow < _toastUntil;
 
+        /// <summary>Isabell zmieniła stan – odśwież napisy i obudź animację wyspy.</summary>
+        private void OnAssistantChanged()
+        {
+            string label = string.IsNullOrWhiteSpace(_asst.Label) ? _asst.State switch
+            {
+                "listening" => "LISTENING",
+                "thinking" => "THINKING",
+                "speaking" => "ISABELL",
+                _ => "ISABELL",
+            } : _asst.Label.ToUpperInvariant();
+            if (AsstLabel.Text != label) AsstLabel.Text = label;
+            string text = _asst.Text ?? "";
+            if (AsstText.Text != text) AsstText.Text = text;
+            EnsureLoop();
+        }
+
+        /// <summary>Sztuczny „poziom dźwięku” dla słupków asystentki, zależny od tego, co robi.</summary>
+        private double AsstLevel(double t) => _asst.State switch
+        {
+            "speaking" => 0.55 + 0.45 * Math.Abs(Math.Sin(t * 7.3) * Math.Sin(t * 3.1 + 1)),
+            "thinking" => 0.35 + 0.25 * Math.Abs(Math.Sin(t * 2.2)),
+            "alert" => 0.6 + 0.4 * Math.Abs(Math.Sin(t * 5)),
+            _ => 0.25 + 0.2 * Math.Abs(Math.Sin(t * 3.4)),   // słucha
+        };
+
         private (double w, double h) Target()
         {
             bool has = _snap != null;
             if (Startup) return _vertical ? (40, 120) : (190, 46);
+            if (AsstOn) return _vertical ? (40, 130) : (380, 64);
             if (App.Config.DotMode && !_expanded && !ToastActive("vol")) return (30, 30);
             if (_vertical)
             {
@@ -1202,19 +1232,20 @@ namespace IslandPlayer
             // ---- widoki ----
             bool has = _snap != null;
             bool st = Startup;
-            bool vol = !st && ToastActive("vol");
-            bool dot = !st && App.Config.DotMode;
-            bool track = !st && !vol && !_expanded && has && !dot && ToastActive("track");
+            bool asst = !st && AsstOn;
+            bool vol = !st && !asst && ToastActive("vol");
+            bool dot = !st && !asst && App.Config.DotMode;
+            bool track = !st && !vol && !asst && !_expanded && has && !dot && ToastActive("track");
             bool near = Math.Abs(tw - w) < 40 && Math.Abs(th - h) < 30;
-            double expOp = Fade(ExpandedView, !st && !vol && _expanded && has ? 1 : 0, near, steps);
-            Fade(IdleExpandedView, !st && !vol && _expanded && !has ? 1 : 0, near, steps);
+            double expOp = Fade(ExpandedView, !st && !vol && !asst && _expanded && has ? 1 : 0, near, steps);
+            Fade(IdleExpandedView, !st && !vol && !asst && _expanded && !has ? 1 : 0, near, steps);
             // pasek „Moja muzyka” na dole rozwiniętej wyspy (tylko w poziomie)
             double handleOp = _vertical ? 0 : Math.Max(ExpandedView.Opacity, IdleExpandedView.Opacity);
             if (Math.Abs(_libHandle.Opacity - handleOp) > 0.01) _libHandle.Opacity = handleOp;
             _libHandle.IsHitTestVisible = handleOp > 0.6;
             bool hz = !_vertical;
-            bool compact = !st && !vol && !_expanded && !track && has && !dot;
-            bool idle = !st && !vol && !_expanded && !has && !dot;
+            bool compact = !st && !vol && !asst && !_expanded && !track && has && !dot;
+            bool idle = !st && !vol && !asst && !_expanded && !has && !dot;
             Fade(DotView, dot && !vol && !_expanded ? 1 : 0, near, steps);
             Fade(StartupView, st ? 1 : 0, near, steps);
             StartupText.Visibility = hz ? Visibility.Visible : Visibility.Collapsed;
@@ -1227,6 +1258,10 @@ namespace IslandPlayer
             Fade(VolVView, !hz && vol ? 1 : 0, near, steps);
             Fade(CompactVView, !hz && compact ? 1 : 0, near, steps);
             Fade(IdleVView, !hz && idle ? 1 : 0, near, steps);
+            Fade(AsstView, hz && asst ? 1 : 0, near, steps);
+            Fade(AsstVView, !hz && asst ? 1 : 0, near, steps);
+            if (AsstView.Opacity > 0) AsstBars.Update(t, true, AsstLevel(t), 1);
+            if (AsstVView.Opacity > 0) AsstVBars.Update(t, true, AsstLevel(t), 1);
             bool clock = App.Config.IdleMode == "clock";
             IdleClock.Visibility = IdleVClock.Visibility = clock ? Visibility.Visible : Visibility.Collapsed;
             IdleDot.Visibility = IdleVDot.Visibility = clock ? Visibility.Collapsed : Visibility.Visible;
@@ -1328,7 +1363,8 @@ namespace IslandPlayer
             // ---- czy pętla jest jeszcze potrzebna ----
             bool fading = Math.Abs(Glow.Opacity - glow) > 0.01;
             bool barsVisible = has && playing && visible;
-            bool needed = !settled || fading || barsVisible || _dragging || (has && expOp > 0) ||
+            bool needed = !settled || fading || barsVisible || _dragging || (has && expOp > 0) || asst ||
+                          AsstView.Opacity > 0 || AsstVView.Opacity > 0 ||
                           ExpandedView.Opacity is > 0 and < 1 || CompactView.Opacity is > 0 and < 1 ||
                           ToastView.Opacity is > 0 and < 1 || VolView.Opacity is > 0 and < 1 ||
                           IdleView.Opacity is > 0 and < 1 || IdleExpandedView.Opacity is > 0 and < 1 ||
@@ -1342,7 +1378,8 @@ namespace IslandPlayer
                            CompactVView.Opacity is > 0 and < 1 || ToastVView.Opacity is > 0 and < 1 ||
                            VolVView.Opacity is > 0 and < 1 || IdleVView.Opacity is > 0 and < 1 ||
                            DotView.Opacity is > 0 and < 1;
-            bool croppable = !st && settled && !_expanded && !_dragging && !_moving && _toastKind == null && !midFade && !fading;
+            bool croppable = !st && settled && !_expanded && !_dragging && !_moving && _toastKind == null && !midFade && !fading &&
+                             !asst && AsstView.Opacity <= 0 && AsstVView.Opacity <= 0;
             if (croppable)
             {
                 if (_settledSince <= 0) _settledSince = t;
