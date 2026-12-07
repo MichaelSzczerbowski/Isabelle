@@ -65,7 +65,7 @@ namespace IslandPlayer
             inner.Clip = clip;
             inner.SizeChanged += (s, e) => clip.Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height);
             card.Child = inner;
-            _scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _body };
+            _scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = _body };   // bez paska - przewija się kółkiem myszy
             inner.Children.Add(_scroll);
             var close = new Border
             {
