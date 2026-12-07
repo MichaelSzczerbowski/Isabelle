@@ -152,6 +152,17 @@ namespace IslandPlayer
             SeekArea.MouseLeave += (s, e) => { if (!_dragging) Thumb.Opacity = 0; };
 
             PillInner.Clip = _clip;
+            // klik w wykonawcę w rozwiniętej wyspie = strona wykonawcy
+            ArtistText.Cursor = Cursors.Hand;
+            ArtistText.MouseLeftButtonDown += (s, e) => { if (_expanded) e.Handled = true; };
+            ArtistText.MouseLeftButtonUp += (s, e) =>
+            {
+                if (!_expanded || _snap == null || string.IsNullOrWhiteSpace(_snap.Artist)) return;
+                e.Handled = true;
+                ArtistWindow.ShowArtist(_snap.Artist);
+            };
+            ArtistText.MouseEnter += (s, e) => { if (_expanded) ArtistText.TextDecorations = TextDecorations.Underline; };
+            ArtistText.MouseLeave += (s, e) => ArtistText.TextDecorations = null;
             TitleClip.SizeChanged += (s, e) => Marquee.Update(TitleClip, TitleText, false);
             LyricsPanel.MouseWheel += LyricsWheel;
             CompactTitleClip.SizeChanged += (s, e) => Marquee.Update(CompactTitleClip, CompactTitleText, true);

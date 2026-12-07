@@ -540,6 +540,9 @@ namespace IslandPlayer
             sc.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
         }
 
+        private const string RadioIcon = "M4.9,19.1 A10,10 0 0 1 4.9,4.9 M19.1,4.9 A10,10 0 0 1 19.1,19.1 M7.8,16.2 A6,6 0 0 1 7.8,7.8 M16.2,7.8 A6,6 0 0 1 16.2,16.2 M12,10.5 A1.5,1.5 0 1 0 12,13.5 A1.5,1.5 0 1 0 12,10.5 Z";
+        private const string ArtistIcon = "M12,3 A4,4 0 1 0 12,11 A4,4 0 1 0 12,3 Z M4,21 C4,16.5 7.6,14 12,14 C16.4,14 20,16.5 20,21";
+
         /// <summary>Menu pod prawym przyciskiem na utworze: polub, dodaj do playlisty, usuń z playlisty.</summary>
         private void TrackMenu(object sender, MouseButtonEventArgs e)
         {
@@ -548,6 +551,12 @@ namespace IslandPlayer
             e.Handled = true;
             var menu = new GlassMenu(_accent);
             menu.Item(L.T("Odtwórz", "Play"), GlassMenu.PlayIcon, () => Play(_shown.IndexOf(t), false));
+            menu.Item(L.T("Radio z tego utworu", "Song radio"), RadioIcon, async () =>
+            {
+                string r = await AutoplayService.StartRadioAsync(t.Title, t.Artist, t.Path);
+                if (r == null) MessageBox.Show(this, L.T("Za mało podobnej muzyki w bibliotece.", "Not enough similar music in your library."), "Isabelle");
+            });
+            menu.Item(L.T("Przejdź do wykonawcy", "Go to artist"), ArtistIcon, () => ArtistWindow.ShowArtist(t.Artist));
             menu.Check(L.T("Polubione", "Liked"), GlassMenu.HeartIcon, t.Liked, on =>
             {
                 if (on != t.Liked) PlaylistStore.ToggleLike(t.Path);

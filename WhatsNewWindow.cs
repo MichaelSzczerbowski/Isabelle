@@ -22,6 +22,9 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- 📻 **Song radio** – an endless station of similar music from one song\n" +
+              "- 👤 **Artist pages** – photo, bio, popular songs, your albums and similar artists\n" +
+              "- 🎚️ **Bass boost, vocal boost and spatial sound** for headphones\n" +
               "- 🎤 **Karaoke mode** – the word being sung lights up in the lyrics\n" +
               "- 📥 Import your **Spotify playlists** and Liked Songs into My music\n" +
               "- 💽 Full-screen **vinyl view** and music **visualizers**\n" +
@@ -29,6 +32,9 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- 📻 **Radio z utworu** – niekończąca się stacja podobnej muzyki z jednego utworu\n" +
+              "- 👤 **Strony wykonawców** – zdjęcie, opis, popularne utwory, Twoje albumy i podobni\n" +
+              "- 🎚️ **Wzmocnienie basu i wokalu, dźwięk przestrzenny** do słuchawek\n" +
               "- 🎤 **Tryb karaoke** – w tekście świeci słowo, które jest właśnie śpiewane\n" +
               "- 📥 Import **playlist ze Spotify** i polubionych do Mojej muzyki\n" +
               "- 💽 **Płyta winylowa** i **wizualizacje** na pełnym ekranie\n" +
@@ -226,6 +232,7 @@ namespace IslandPlayer
             ["shuffle"] = "M3,7 H7 L15,17 H21 M3,17 H7 L9.5,14 M14.5,10 L15,7 H21 M18,4 L21,7 L18,10 M18,14 L21,17 L18,20",
             ["game"] = "M6,8 H18 A4,4 0 0 1 18,16 H6 A4,4 0 0 1 6,8 Z M7,12 H10 M8.5,10.5 V13.5 M15,11.5 H15.5 M17,13 H17.5",
             ["lock"] = "M5,11 H19 V21 H5 Z M8,11 V7.5 A4,4 0 0 1 16,7.5 V11",
+            ["artist"] = "M12,3 A4,4 0 1 0 12,11 A4,4 0 1 0 12,3 Z M4,21 C4,16.5 7.6,14 12,14 C16.4,14 20,16.5 20,21",
             ["globe"] = "M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 Z M3,12 H21 M12,3 C8.5,7 8.5,17 12,21 C15.5,17 15.5,7 12,3",
         };
 
@@ -235,7 +242,7 @@ namespace IslandPlayer
             ["🎵"] = "note", ["🎶"] = "note", ["📻"] = "radio", ["❤"] = "heart", ["💖"] = "heart", ["♥"] = "heart",
             ["🫧"] = "window", ["🪟"] = "window", ["🐞"] = "bug", ["🐛"] = "bug", ["🎤"] = "mic", ["🎙"] = "mic",
             ["📥"] = "import", ["⬇"] = "import", ["💽"] = "vinyl", ["💿"] = "vinyl", ["📀"] = "vinyl", ["🎧"] = "headphones",
-            ["❄"] = "snow", ["☃"] = "snow", ["🎄"] = "snow", ["🔄"] = "refresh", ["🔁"] = "refresh", ["🔧"] = "wrench", ["🛠"] = "wrench",
+            ["👤"] = "artist", ["🧑"] = "artist", ["❄"] = "snow", ["☃"] = "snow", ["🎄"] = "snow", ["🔄"] = "refresh", ["🔁"] = "refresh", ["🔧"] = "wrench", ["🛠"] = "wrench",
             ["📱"] = "phone", ["✈"] = "plane", ["🔎"] = "search", ["🔍"] = "search", ["🎚"] = "sliders", ["🎛"] = "sliders",
             ["🎉"] = "party", ["🥳"] = "party", ["📊"] = "chart", ["📈"] = "chart", ["📺"] = "tv", ["💬"] = "chat", ["📂"] = "folder", ["📁"] = "folder",
             ["🖼"] = "image", ["🌈"] = "image", ["♾"] = "infinity", ["🔀"] = "shuffle", ["🎮"] = "game", ["🔒"] = "lock", ["🌍"] = "globe", ["🌐"] = "globe",

@@ -38,15 +38,34 @@ namespace IslandPlayer
 
         public static bool Enabled => App.Config?.EqEnabled == true;
 
-        /// <summary>Korektor coś zmienia (włączony i nie wszystkie suwaki na zerze).</summary>
+        /// <summary>Korektor coś zmienia (włączony i nie wszystkie suwaki na zerze albo działa któryś efekt).</summary>
         public static bool Active
         {
             get
             {
                 if (!Enabled) return false;
+                if (Bass > 0.05 || Vocal > 0.05 || Spatial > 0.01) return true;
                 foreach (var g in _gains) if (Math.Abs(g) > 0.05) return true;
                 return false;
             }
+        }
+
+        // ================= efekty =================
+        public const double MaxBass = 12, MaxVocal = 8;
+        public static double Bass => Math.Clamp(App.Config?.EqBass ?? 0, 0, MaxBass);
+        public static double Vocal => Math.Clamp(App.Config?.EqVocal ?? 0, 0, MaxVocal);
+        public static double Spatial => Math.Clamp(App.Config?.EqSpatial ?? 0, 0, 1);
+
+        /// <summary>kind: "bass" (dB), "vocal" (dB), "spatial" (0..1). Ruszenie efektu włącza korektor.</summary>
+        public static void SetEffect(string kind, double v, bool save)
+        {
+            var c = App.Config;
+            if (kind == "bass") c.EqBass = Math.Clamp(Math.Round(v * 2) / 2, 0, MaxBass);
+            else if (kind == "vocal") c.EqVocal = Math.Clamp(Math.Round(v * 2) / 2, 0, MaxVocal);
+            else if (kind == "spatial") c.EqSpatial = Math.Clamp(Math.Round(v * 100) / 100, 0, 1);
+            if (!c.EqEnabled && v > 0) c.EqEnabled = true;
+            if (save) c.Save();
+            Bump();
         }
 
         public static double[] Gains => (double[])_gains.Clone();
@@ -206,6 +225,13 @@ namespace IslandPlayer
                 b0 = 1 + alpha * a; b1 = -2 * cos; b2 = 1 - alpha * a;
                 a0 = 1 + alpha / a; a1 = -2 * cos; a2 = 1 - alpha / a;
             }
+            else if (kind == 3)
+            {
+                // dolnoprzepustowy (do przesłuchu w słuchawkach)
+                double alpha = sin / (2 * q);
+                b0 = (1 - cos) / 2; b1 = 1 - cos; b2 = (1 - cos) / 2;
+                a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha;
+            }
             else
             {
                 // półka niska (kind 1) albo wysoka (kind 2), nachylenie 1
@@ -254,6 +280,14 @@ namespace IslandPlayer
         private long _chunkStart = -1;
         private int _chunkLen;
         private Biquad[] _filters;
+        // efekty: bas (półka na każdy kanał), wokal (na środku sceny / kanałach), przestrzeń (szerokość + przesłuch)
+        private Biquad[] _bassF, _vocalF;
+        private Biquad _vocalMid, _xfL, _xfR;
+        private readonly double[] _dl = new double[64], _dr = new double[64];
+        private int _dPos, _delay = 12;
+        private bool _bass, _vocal, _spatial;
+        private double _width = 1, _cross;
+        private double[] _frame = new double[8];
         private int _version = -1;
         private double _pre = 1;
         private bool _bypass = true, _disposed;
@@ -269,6 +303,8 @@ namespace IslandPlayer
             _rate = f.SampleRate;
             _frames = reader.Length / (_ch * 4);
             _filters = new Biquad[_ch * Equalizer.Bands.Length];
+            _bassF = new Biquad[_ch];
+            _vocalF = new Biquad[_ch];
             long data = _frames * _ch * 2;
             _header = new byte[HeaderSize];
             using (var w = new BinaryWriter(new MemoryStream(_header)))
@@ -382,6 +418,9 @@ namespace IslandPlayer
                 // przewinięcie - dekoder skacze w nowe miejsce, filtry startują od zera (bez „ogona” z poprzedniego miejsca)
                 try { _reader.Position = frame * inBlock; } catch (Exception ex) { Log.Info("korektor: przewijanie " + ex.Message); }
                 for (int i = 0; i < _filters.Length; i++) _filters[i].Reset();
+                for (int i = 0; i < _ch; i++) { _bassF[i].Reset(); _vocalF[i].Reset(); }
+                _vocalMid.Reset(); _xfL.Reset(); _xfR.Reset();
+                Array.Clear(_dl, 0, _dl.Length); Array.Clear(_dr, 0, _dr.Length);
             }
             int need = frames * inBlock;
             if (_in.Length < need) _in = new byte[need];
@@ -405,19 +444,54 @@ namespace IslandPlayer
             var src = MemoryMarshal.Cast<byte, float>(_in.AsSpan(0, frames * inBlock));
             var dst = MemoryMarshal.Cast<byte, short>(_chunk.AsSpan(0, outLen));
             int bands = Equalizer.Bands.Length;
-            for (int i = 0; i < src.Length; i++)
+            if (_frame.Length < _ch) _frame = new double[_ch];
+            bool stereo = _ch == 2;
+            for (int f = 0, i = 0; f < frames; f++, i += _ch)
             {
-                double x = src[i];
-                if (!_bypass)
+                if (_bypass)
                 {
-                    int c = i % _ch, b0 = c * bands;
+                    for (int c = 0; c < _ch; c++) dst[i + c] = (short)Math.Clamp(Math.Round(src[i + c] * 32767), -32768, 32767);
+                    continue;
+                }
+                for (int c = 0; c < _ch; c++)
+                {
+                    double x = src[i + c];
+                    int b0 = c * bands;
                     for (int b = 0; b < bands; b++) x = _filters[b0 + b].Process(x);
-                    x *= _pre;
+                    if (_bass) x = _bassF[c].Process(x);
+                    _frame[c] = x;
+                }
+                if (stereo && (_vocal || _spatial))
+                {
+                    // środek sceny (M) i boki (S): wokal siedzi na środku, przestrzeń to szersze boki
+                    double l = _frame[0], r = _frame[1], m = (l + r) * 0.5, s = (l - r) * 0.5;
+                    if (_vocal) m = _vocalMid.Process(m);
+                    if (_spatial) s *= _width;
+                    l = m + s; r = m - s;
+                    if (_spatial)
+                    {
+                        // przesłuch jak z głośników: stłumiony i lekko opóźniony dźwięk z drugiej strony -
+                        // muzyka „wychodzi” z głowy przed słuchacza zamiast grać w środku czaszki
+                        double fl = _xfL.Process(l), fr = _xfR.Process(r);
+                        int rd = (_dPos - _delay + _dl.Length) % _dl.Length;
+                        double dl = _dl[rd], dr = _dr[rd];
+                        _dl[_dPos] = fl; _dr[_dPos] = fr;
+                        _dPos = (_dPos + 1) % _dl.Length;
+                        l = l * (1 - _cross * 0.35) + dr * _cross;
+                        r = r * (1 - _cross * 0.35) + dl * _cross;
+                    }
+                    _frame[0] = l; _frame[1] = r;
+                }
+                else if (_vocal)
+                    for (int c = 0; c < _ch; c++) _frame[c] = _vocalF[c].Process(_frame[c]);
+                for (int c = 0; c < _ch; c++)
+                {
+                    double x = _frame[c] * _pre;
                     // łagodne obcięcie zamiast twardego trzasku przy bardzo głośnych fragmentach
                     if (x > 0.95) x = 0.95 + 0.05 * Math.Tanh((x - 0.95) / 0.05);
                     else if (x < -0.95) x = -0.95 + 0.05 * Math.Tanh((x + 0.95) / 0.05);
+                    dst[i + c] = (short)Math.Clamp(Math.Round(x * 32767), -32768, 32767);
                 }
-                dst[i] = (short)Math.Clamp(Math.Round(x * 32767), -32768, 32767);
             }
             _chunkStart = frame * outBlock;
             _chunkLen = outLen;
@@ -440,6 +514,23 @@ namespace IslandPlayer
                 int kind = b == 0 ? 1 : b == bands - 1 ? 2 : 0;
                 for (int c = 0; c < _ch; c++) _filters[c * bands + b].Set(kind, _rate, Equalizer.Bands[b], 1.1, g[b]);
             }
+            // efekty
+            double bass = Equalizer.Bass, vocal = Equalizer.Vocal, sp = Equalizer.Spatial;
+            _bass = bass > 0.05;
+            _vocal = vocal > 0.05;
+            _spatial = sp > 0.01 && _ch == 2;
+            for (int c = 0; c < _ch; c++)
+            {
+                _bassF[c].Set(1, _rate, 90, 0.7, bass);           // półka basu poniżej ~90 Hz
+                _vocalF[c].Set(0, _rate, 2600, 0.8, vocal);       // obecność głosu (2–3 kHz)
+            }
+            _vocalMid.Set(0, _rate, 2600, 0.8, vocal * 1.15);
+            _width = 1 + 0.9 * sp;
+            _cross = 0.42 * sp;
+            _xfL.Set(3, _rate, 700, 0.7, 0);
+            _xfR.Set(3, _rate, 700, 0.7, 0);
+            _delay = Math.Clamp((int)Math.Round(_rate * 0.00028), 1, _dl.Length - 1);   // ~0,3 ms - jak różnica dojścia do uszu
+            maxBoost = Math.Max(maxBoost, Math.Max(bass * 0.8, vocal) + (_spatial ? 2 : 0));
             // ściszenie o część podbicia - podbite pasma nie przesterowują
             _pre = Math.Pow(10, -maxBoost * 0.5 / 20);
         }

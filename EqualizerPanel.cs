@@ -68,6 +68,21 @@ namespace IslandPlayer
             bandsHost.Children.Add(bands);
             root.Children.Add(bandsHost);
 
+            // ---- efekty: bas, wokal, przestrzeń ----
+            var fx = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
+            fx.Children.Add(new Border { Height = 1, Background = Hex("#1AFFFFFF"), Margin = new Thickness(2, 0, 2, 10) });
+            fx.Children.Add(new TextBlock { Text = L.T("Efekty", "Effects"), FontSize = 13, FontWeight = FontWeights.Bold, Foreground = Brushes.White, Margin = new Thickness(2, 0, 0, 6) });
+            var fxRefresh = new List<Action>
+            {
+                EffectRow(fx, accent, L.T("Wzmocnienie basu", "Bass boost"), L.T("mocniejszy, głębszy dół", "deeper, punchier low end"),
+                    Equalizer.MaxBass, () => Equalizer.Bass, (v, save) => Equalizer.SetEffect("bass", v, save), v => v < 0.05 ? L.T("wył.", "off") : "+" + v.ToString("0.#") + " dB"),
+                EffectRow(fx, accent, L.T("Wzmocnienie wokalu", "Vocal boost"), L.T("głos bardziej z przodu, wyraźniejsze słowa", "voice up front, clearer words"),
+                    Equalizer.MaxVocal, () => Equalizer.Vocal, (v, save) => Equalizer.SetEffect("vocal", v, save), v => v < 0.05 ? L.T("wył.", "off") : "+" + v.ToString("0.#") + " dB"),
+                EffectRow(fx, accent, L.T("Dźwięk przestrzenny", "Spatial sound"), L.T("do słuchawek: szersza scena, muzyka przed Tobą, nie w głowie", "for headphones: wider stage, music in front of you, not inside your head"),
+                    1, () => Equalizer.Spatial, (v, save) => Equalizer.SetEffect("spatial", v, save), v => v < 0.01 ? L.T("wył.", "off") : Math.Round(v * 100) + "%"),
+            };
+            root.Children.Add(fx);
+
             void Refresh()
             {
                 chips.Children.Clear();
@@ -111,6 +126,7 @@ namespace IslandPlayer
                 }
                 actions.Visibility = actions.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
                 foreach (var r in sliders) r();
+                foreach (var r in fxRefresh) r();
                 bool on = Equalizer.Enabled;
                 bandsHost.Opacity = chips.Opacity = actions.Opacity = on ? 1 : 0.4;
                 bandsHost.IsHitTestVisible = chips.IsHitTestVisible = actions.IsHitTestVisible = on;
@@ -181,6 +197,53 @@ namespace IslandPlayer
                 Equalizer.SaveCustom();
             };
             return col;
+        }
+
+        /// <summary>Efekt: nazwa i opis, wartość po prawej, poziomy suwak (dwuklik = wyłącz, kółko myszy = drobne zmiany).</summary>
+        private static Action EffectRow(Panel host, Brush accent, string name, string sub, double max, Func<double> get, Action<double, bool> set, Func<double, string> fmt)
+        {
+            const double W = 416, H = 22, K = 14;
+            var row = new StackPanel { Margin = new Thickness(2, 4, 2, 8) };
+            var top = new Grid();
+            var labels = new StackPanel();
+            labels.Children.Add(new TextBlock { Text = name, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
+            labels.Children.Add(new TextBlock { Text = sub, FontSize = 11, Foreground = Hex("#80FFFFFF"), TextTrimming = TextTrimming.CharacterEllipsis });
+            top.Children.Add(labels);
+            var val = new TextBlock { FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Hex("#CCFFFFFF"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top };
+            top.Children.Add(val);
+            row.Children.Add(top);
+
+            var canvas = new Canvas { Width = W, Height = H, Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 4, 0, 0) };
+            var track = new Border { Width = W - K, Height = 4, CornerRadius = new CornerRadius(2), Background = Hex("#26FFFFFF") };
+            Canvas.SetLeft(track, K / 2); Canvas.SetTop(track, H / 2 - 2);
+            var fill = new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = accent };
+            Canvas.SetLeft(fill, K / 2); Canvas.SetTop(fill, H / 2 - 2);
+            var knob = new Ellipse { Width = K, Height = K, Fill = Brushes.White, Effect = new DropShadowEffect { BlurRadius = 6, ShadowDepth = 1, Opacity = 0.5, Color = Colors.Black } };
+            Canvas.SetTop(knob, H / 2 - K / 2);
+            canvas.Children.Add(track); canvas.Children.Add(fill); canvas.Children.Add(knob);
+            row.Children.Add(canvas);
+            host.Children.Add(row);
+
+            void Paint()
+            {
+                double v = get(), x = v / max * (W - K);
+                Canvas.SetLeft(knob, x);
+                fill.Width = Math.Max(0, x);
+                val.Text = fmt(v);
+            }
+            double FromX(double x) => Math.Clamp((x - K / 2) / (W - K), 0, 1) * max;
+            canvas.MouseLeftButtonDown += (s, e) =>
+            {
+                e.Handled = true;
+                if (e.ClickCount == 2) { set(0, true); return; }
+                canvas.CaptureMouse();
+                set(FromX(e.GetPosition(canvas).X), false);
+            };
+            canvas.MouseMove += (s, e) => { if (canvas.IsMouseCaptured) set(FromX(e.GetPosition(canvas).X), false); };
+            canvas.MouseLeftButtonUp += (s, e) => { if (!canvas.IsMouseCaptured) return; canvas.ReleaseMouseCapture(); set(get(), true); };
+            canvas.MouseWheel += (s, e) => { e.Handled = true; set(get() + (e.Delta > 0 ? 1 : -1) * max / 24, true); };
+            Paint();
+            return Paint;
         }
 
         /// <summary>Okrągły przycisk ze strzałką w kółku - zeruje suwaki „Własnego”.</summary>

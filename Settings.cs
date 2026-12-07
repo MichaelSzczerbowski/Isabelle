@@ -144,6 +144,10 @@ namespace IslandPlayer
         public bool EqEnabled { get; set; }
         public string EqPreset { get; set; } = "flat";
         public double[] EqCustom { get; set; } = new double[10];
+        /// <summary>Efekty dźwięku: wzmocnienie basu (dB), wokalu (dB), dźwięk przestrzenny do słuchawek (0..1).</summary>
+        public double EqBass { get; set; }
+        public double EqVocal { get; set; }
+        public double EqSpatial { get; set; }
         /// <summary>Własne zapisane ustawienia korektora.</summary>
         public List<EqUserPreset> EqUserPresets { get; set; } = new List<EqUserPreset>();
         /// <summary>Folder śledzony w tle (np. Pobrane) - nowa muzyka z niego sama trafia do biblioteki. "" = wyłączone.</summary>
