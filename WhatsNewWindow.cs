@@ -148,7 +148,19 @@ namespace IslandPlayer
             head.Children.Add(titles);
             sp.Children.Add(head);
 
-            var scroll = new ScrollViewer { MaxHeight = 430, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 14, 0, 0), Content = _content };
+            // bez paska przewijania – przewija się kółkiem myszy, a dół listy delikatnie się rozmywa
+            _content.Margin = new Thickness(0, 0, 0, 26);
+            var scroll = new ScrollViewer
+            {
+                MaxHeight = 430, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, PanningMode = PanningMode.VerticalOnly,
+                Margin = new Thickness(0, 14, 0, 0), Content = _content
+            };
+            var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+            fade.GradientStops.Add(new GradientStop(Colors.Black, 0));
+            fade.GradientStops.Add(new GradientStop(Colors.Black, 0.9));
+            fade.GradientStops.Add(new GradientStop(Colors.Transparent, 1));
+            fade.Freeze();
+            scroll.OpacityMask = fade;
             sp.Children.Add(scroll);
             _content.Children.Add(new TextBlock { Text = L.T("Wczytuję listę zmian…", "Loading the changelog…"), Foreground = B("#99FFFFFF"), FontSize = 13 });
 
@@ -295,6 +307,7 @@ namespace IslandPlayer
             ["game"] = "M6,8 H18 A4,4 0 0 1 18,16 H6 A4,4 0 0 1 6,8 Z M7,12 H10 M8.5,10.5 V13.5 M15,11.5 H15.5 M17,13 H17.5",
             ["lock"] = "M5,11 H19 V21 H5 Z M8,11 V7.5 A4,4 0 0 1 16,7.5 V11",
             ["artist"] = "M12,3 A4,4 0 1 0 12,11 A4,4 0 1 0 12,3 Z M4,21 C4,16.5 7.6,14 12,14 C16.4,14 20,16.5 20,21",
+            ["pin"] = "M9,3 H15 L14,9 L18,13 H6 L10,9 Z M12,13 V21",
             ["globe"] = "M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 Z M3,12 H21 M12,3 C8.5,7 8.5,17 12,21 C15.5,17 15.5,7 12,3",
         };
 
@@ -307,7 +320,7 @@ namespace IslandPlayer
             ["👤"] = "artist", ["🧑"] = "artist", ["❄"] = "snow", ["☃"] = "snow", ["🎄"] = "snow", ["🔄"] = "refresh", ["🔁"] = "refresh", ["🔧"] = "wrench", ["🛠"] = "wrench",
             ["📱"] = "phone", ["✈"] = "plane", ["🔎"] = "search", ["🔍"] = "search", ["🎚"] = "sliders", ["🎛"] = "sliders",
             ["🎉"] = "party", ["🥳"] = "party", ["📊"] = "chart", ["🎬"] = "tv", ["📈"] = "chart", ["📺"] = "tv", ["💬"] = "chat", ["📂"] = "folder", ["📁"] = "folder",
-            ["🖼"] = "image", ["🌈"] = "image", ["♾"] = "infinity", ["🔀"] = "shuffle", ["🎮"] = "game", ["🔒"] = "lock", ["🌍"] = "globe", ["🌐"] = "globe",
+            ["🖼"] = "image", ["🌈"] = "image", ["♾"] = "infinity", ["🔀"] = "shuffle", ["🎮"] = "game", ["🔒"] = "lock", ["🌍"] = "globe", ["📌"] = "pin", ["📍"] = "pin", ["👋"] = "sparkle", ["🧊"] = "snow", ["🌐"] = "globe",
         };
 
         private static readonly Regex LeadingEmoji = new Regex(@"^((?:[\u2190-\u2BFF\u3030\u303D\u3297\u3299]|[\uD83C-\uDBFF][\uDC00-\uDFFF])[\uFE0F\u200D]*)+\s*", RegexOptions.Compiled);
