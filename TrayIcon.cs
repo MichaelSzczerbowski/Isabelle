@@ -48,6 +48,10 @@ namespace IslandPlayer
                 if (e.Button == WinForms.MouseButtons.Right) ShowMenu();
             };
             _icon.BalloonTipClicked += (s, e) => _balloonClick?.Invoke();
+            // animowana ikonka: skaczące słupki w rytm muzyki, gdy coś gra
+            _anim = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(110) };
+            _anim.Tick += (s, e) => AnimTick();
+            _anim.Start();
             NewReleases.Found += r => App.Current?.Dispatcher.BeginInvoke(new Action(() => ShowRelease(r)));
             ConcertService.Found += c => App.Current?.Dispatcher.BeginInvoke(new Action(() => ShowConcert(c)));
         }
@@ -173,8 +177,97 @@ namespace IslandPlayer
             return p;
         }
 
+        // ================= animowana ikonka =================
+        private readonly System.Windows.Threading.DispatcherTimer _anim;
+        private Icon _frame;                         // aktualna klatka (do zwolnienia przy następnej)
+        private bool _spectrumOn, _animShown;
+        private readonly double[] _bars = new double[4];
+        private double _phase;
+        private static readonly int[][] BandRanges = { new[] { 1, 6 }, new[] { 7, 18 }, new[] { 19, 34 }, new[] { 35, 54 } };
+
+        private void AnimTick()
+        {
+            bool playing = App.Config.TrayAnimation && (App.Island?.PlayingNow ?? false);
+            if (!playing)
+            {
+                if (_spectrumOn) { Spectrum.Stop(); _spectrumOn = false; }
+                if (_animShown)
+                {
+                    // pauza: słupki opadają i wraca zwykła ikona
+                    bool any = false;
+                    for (int i = 0; i < 4; i++) { _bars[i] *= 0.6; any |= _bars[i] > 0.05; }
+                    if (any) { SetFrame(); return; }
+                    _icon.Icon = _image;
+                    _frame?.Dispose();
+                    _frame = null;
+                    _animShown = false;
+                }
+                return;
+            }
+            if (!_spectrumOn) { Spectrum.Start(); _spectrumOn = true; }
+            _phase += 0.11;
+            double[] bands = null;
+            try { bands = Spectrum.Read(); } catch { }
+            double total = 0;
+            var target = new double[4];
+            for (int i = 0; i < 4; i++)
+            {
+                double v = 0;
+                if (bands != null)
+                {
+                    int a = BandRanges[i][0], b = Math.Min(BandRanges[i][1], bands.Length - 1);
+                    for (int k = a; k <= b; k++) v = Math.Max(v, bands[k]);
+                }
+                target[i] = v;
+                total += v;
+            }
+            // brak dźwięku z karty (np. słuchawki Bluetooth bez nasłuchu) - spokojna fala, żeby ikona i tak żyła
+            if (total < 0.08)
+                for (int i = 0; i < 4; i++) target[i] = 0.35 + 0.3 * Math.Sin(_phase * (2.1 + i * 0.7) + i * 1.3);
+            for (int i = 0; i < 4; i++)
+                _bars[i] = target[i] > _bars[i] ? _bars[i] + (target[i] - _bars[i]) * 0.7 : _bars[i] * 0.78 + target[i] * 0.22;
+            SetFrame();
+        }
+
+        private void SetFrame()
+        {
+            try
+            {
+                var acc = App.Island?.AccentColor ?? System.Windows.Media.Color.FromRgb(255, 92, 160);
+                using var bmp = new Bitmap(32, 32);
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.Clear(Color.Transparent);
+                    using (var bg = new SolidBrush(Color.FromArgb(255, 14, 14, 16)))
+                    using (var path = RoundRect(new RectangleF(0, 0, 32, 32), 8))
+                        g.FillPath(bg, path);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var c = i == 1 ? Color.FromArgb(255, acc.R, acc.G, acc.B) : Color.White;
+                        float h = 4f + (float)Math.Clamp(_bars[i], 0, 1) * 20f;
+                        float x = 6.5f + i * 5.2f;
+                        using var b = new SolidBrush(c);
+                        using var bar = RoundRect(new RectangleF(x, 16 - h / 2, 3.6f, h), 1.8f);
+                        g.FillPath(b, bar);
+                    }
+                }
+                IntPtr hIcon = bmp.GetHicon();
+                var icon = (Icon)Icon.FromHandle(hIcon).Clone();
+                DestroyIcon(hIcon);
+                _icon.Icon = icon;
+                _frame?.Dispose();
+                _frame = icon;
+                _animShown = true;
+            }
+            catch (Exception ex) { Log.Info("ikonka: " + ex.Message); }
+        }
+
         public void Dispose()
         {
+            _anim.Stop();
+            if (_spectrumOn) { Spectrum.Stop(); _spectrumOn = false; }
+            _frame?.Dispose();
             _icon.Visible = false;
             _icon.Dispose();
             _image.Dispose();

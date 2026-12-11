@@ -412,6 +412,8 @@ namespace IslandPlayer
             Toggle(g, L.T("Pasek postępu w kolorze akcentu", "Accent-colored progress bar"), null, c.AccentProgress, v => c.AccentProgress = v);
 
             var g2 = Group(p, L.T("WYSPA", "ISLAND"));
+            Toggle(g2, L.T("Animowana ikonka przy zegarze", "Animated tray icon"), L.T("słupki skaczą w rytm muzyki, gdy coś gra", "the bars bounce to the music while something plays"),
+                c.TrayAnimation, v => c.TrayAnimation = v);
             Segment(g2, L.T("Styl wyspy", "Island style"), L.T("szkło lekko prześwituje", "glass is slightly see-through"),
                 new[] { ("black", L.T("Czarna", "Black")), ("graphite", L.T("Grafit", "Graphite")), ("glass", L.T("Szkło", "Glass")) },
                 c.IslandStyle, v => c.IslandStyle = v);

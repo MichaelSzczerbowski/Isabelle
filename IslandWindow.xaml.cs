@@ -708,6 +708,8 @@ namespace IslandPlayer
 
         // ================= dla trybu pełnoekranowego =================
         public MediaSnapshot Snapshot => _snap;
+        /// <summary>Czy coś teraz gra (dla animowanej ikonki przy zegarze).</summary>
+        public bool PlayingNow => IsPlaying;
         public BitmapSource Cover => _cover;
         public IReadOnlyList<LyricLine> Lyrics => _lyrics;
         public string LyricsKey => _lyricsKey;

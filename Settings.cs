@@ -148,6 +148,8 @@ namespace IslandPlayer
         public List<string> RecentSearches { get; set; } = new List<string>();
         /// <summary>Inteligentne losowanie: bez tego samego wykonawcy pod rząd, świeże utwory najpierw, dopasowane dodatki.</summary>
         public bool SmartShuffle { get; set; } = true;
+        /// <summary>Ikonka przy zegarze skacze w rytm muzyki, gdy coś gra.</summary>
+        public bool TrayAnimation { get; set; } = true;
         // korektor dźwięku (Moja muzyka)
         /// <summary>Głośność własnego odtwarzacza (Moja muzyka i radio), 0-1.</summary>
         public double LocalVolume { get; set; } = 1;
