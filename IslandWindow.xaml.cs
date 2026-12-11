@@ -108,7 +108,7 @@ namespace IslandPlayer
                     LockScreenService.Apply(_cover, _snap.Title, _snap.Artist);
             };
 
-            Pill.MouseEnter += (s, e) => { _hover = true; _collapseTimer.Stop(); if (!_expanded && !_moving && !App.Config.DotMode && !App.Config.ClickToOpen) _expandTimer.Start(); };
+            Pill.MouseEnter += (s, e) => { _hover = true; _collapseTimer.Stop(); if (!_expanded && !_moving && !App.Config.DotMode && !App.Config.ClickToOpen && !App.Config.ClickToToggle) _expandTimer.Start(); };
             Pill.MouseLeave += (s, e) =>
             {
                 _hover = false;
@@ -381,9 +381,9 @@ namespace IslandPlayer
                     case 2: _media.Next(); break;
                     case 3: _media.Previous(); break;
                     case 4:
-                        _pinned = false;
                         _pinTimer.Stop();
                         _expanded = !_expanded;
+                        _pinned = _expanded && App.Config.ClickToToggle;   // w trybie „otwarta do kliknięcia” zostaje otwarta
                         if (_expanded) _collapseTimer.Stop();
                         EnsureLoop();
                         break;
@@ -1601,7 +1601,25 @@ namespace IslandPlayer
                 return;
             }
             if (!wasDown) return;
-            if (App.Config.ClickToPin)
+            if (App.Config.ClickToToggle)
+            {
+                // otwarta na stałe – zamyka ją dopiero kolejne kliknięcie w wyspę
+                _pinTimer.Stop();
+                if (_expanded && _pinned)
+                {
+                    _pinned = false;
+                    _expanded = false;
+                }
+                else
+                {
+                    _pinned = true;
+                    _expanded = true;
+                    _expandTimer.Stop();
+                    _collapseTimer.Stop();
+                }
+                EnsureLoop();
+            }
+            else if (App.Config.ClickToPin)
             {
                 // otwarty na stałe - zamknie go dopiero kliknięcie poza wyspą
                 _pinned = true;

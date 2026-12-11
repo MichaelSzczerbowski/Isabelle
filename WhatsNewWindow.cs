@@ -22,6 +22,7 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- 📌 **Keep the island open** – one click opens it for good, another click on the island closes it (Settings → Player)\n" +
               "- ✨ **Welcome guide** on first launch, help window (F1) and version history\n" +
               "- 🐞 **Automatic error reports** – one click sends the details\n" +
               "- 🔒 **Privacy** – export or delete all your data; accessibility and battery saver in settings\n" +
@@ -44,6 +45,7 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- 📌 **Wyspa otwarta na stałe** – jedno kliknięcie ją otwiera, kolejne kliknięcie w wyspę zamyka (Ustawienia → Odtwarzacz)\n" +
               "- ✨ **Przewodnik powitalny** przy pierwszym uruchomieniu, okno pomocy (F1) i historia wersji\n" +
               "- 🐞 **Automatyczne raporty błędów** – jedno kliknięcie wysyła szczegóły\n" +
               "- 🔒 **Prywatność** – eksport i usuwanie danych; dostępność i oszczędzanie baterii w ustawieniach\n" +

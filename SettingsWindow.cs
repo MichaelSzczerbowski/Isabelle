@@ -351,6 +351,10 @@ namespace IslandPlayer
             Toggle(g, L.T("Otwieraj kliknięciem na stałe", "Click to keep open"),
                 L.T("po kliknięciu odtwarzacz zostaje otwarty, aż klikniesz gdzie indziej", "after a click the player stays open until you click elsewhere"),
                 c.ClickToPin, v => c.ClickToPin = v);
+            Toggle(g, L.T("Otwarta do kolejnego kliknięcia", "Stay open until clicked again"),
+                L.T("kliknięcie otwiera wyspę i zostaje otwarta cały czas – zamyka ją dopiero kolejne kliknięcie w wyspę",
+                    "a click opens the island and it stays open all the time – only another click on the island closes it"),
+                c.ClickToToggle, v => c.ClickToToggle = v);
             Toggle(g, L.T("Gesty", "Gestures"),
                 L.T("szybko przesuń wyspę w lewo lub w prawo (albo dwoma palcami na touchpadzie), żeby zmienić utwór",
                     "flick the island left or right (or swipe with two fingers on a touchpad) to change the track"),

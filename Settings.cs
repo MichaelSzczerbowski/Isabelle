@@ -76,6 +76,8 @@ namespace IslandPlayer
         public bool ClickToPin { get; set; }
         /// <summary>Najechanie myszką nie otwiera odtwarzacza - tylko kliknięcie.</summary>
         public bool ClickToOpen { get; set; }
+        /// <summary>Kliknięcie otwiera wyspę na stałe, a kolejne kliknięcie w wyspę ją zamyka.</summary>
+        public bool ClickToToggle { get; set; }
         /// <summary>Przycisk „Dołącz do Discorda” w ustawieniach.</summary>
         public bool ShowDiscordInvite { get; set; } = true;
         // ---- własny odtwarzacz (biblioteka i radio) ----
