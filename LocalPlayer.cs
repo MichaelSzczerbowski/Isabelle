@@ -138,6 +138,17 @@ namespace IslandPlayer
         public static void PlayTracks(IReadOnlyList<LibraryTrack> tracks, int start, bool shuffle)
         {
             if (tracks == null || tracks.Count == 0) return;
+            // Auto-DJ: „losowo” = kolejka ułożona tak, żeby tempo zmieniało się płynnie
+            if (App.Config.AutoDj)
+            {
+                AutoDj.WarmUpLibrary();
+                if (shuffle && tracks.Count > 2)
+                {
+                    tracks = AutoDj.Order(tracks, start);
+                    start = 0;
+                    shuffle = false;
+                }
+            }
             lock (_wrapped) _wrapped.Clear();
             HookSession();     // zdarzenia pauza/gra - dla przycisków w oknie
             SaveGain();
@@ -351,8 +362,9 @@ namespace IslandPlayer
             {
                 if (_fading) return;
                 int sec = App.Config.Crossfade;
+                bool dj = App.Config.AutoDj;
                 var t = CurrentTrack;
-                if (sec <= 0 || _player == null || _list == null || CurrentStation != null || PlayingPreview || t == null)
+                if ((sec <= 0 && !dj) || _player == null || _list == null || CurrentStation != null || PlayingPreview || t == null)
                 {
                     if (_tail != null) StopCrossfade();
                     return;
@@ -360,16 +372,43 @@ namespace IslandPlayer
                 var ses = _player.PlaybackSession;
                 if (ses.PlaybackState != MediaPlaybackState.Playing) return;
                 double dur = ses.NaturalDuration.TotalSeconds, pos = ses.Position.TotalSeconds;
-                if (dur < sec * 2 + 5) return;                    // krótkie utwory bez przenikania
-                double remain = dur - pos;
+                double fade = sec, mixAt = dur;
+                if (dj)
+                {
+                    // Auto-DJ: przejście przez 16 uderzeń (fraza), zaczyna się, zanim muzyka zacznie cichnąć
+                    var a = AutoDj.Get(t.Path);
+                    var next = NextTrack();
+                    if (next != null) AutoDj.Request(next.Path, true);   // następny przeanalizowany zawczasu
+                    if (a != null && a.Bpm > 0) fade = Math.Clamp(16 * 60 / a.Bpm, 5, 12);
+                    else fade = Math.Max(sec, 7);
+                    if (a != null && a.OutroEnd > dur * 0.5) mixAt = Math.Min(dur, a.OutroEnd);
+                }
+                if (dur < fade * 2 + 5) return;                   // krótkie utwory bez przenikania
+                double remain = mixAt - pos;
                 if (_tail != null && !ReferenceEquals(_tailTrack, t)) StopCrossfade();     // zmienił się utwór (np. przewinięcie)
-                if (remain > sec + 3 || remain < 0.8) return;
+                if (remain > fade + 3 || remain < 0.8) return;
                 if (!HasNextItem()) return;
 
                 if (_tail == null) { PrepareTail(t); return; }   // ~3 s przed - otwieramy w tle
-                if (remain <= sec && _tailReady) _ = RunCrossfade(t, Math.Min(sec, remain - 0.3));
+                if (remain <= fade && _tailReady) _ = RunCrossfade(t, Math.Min(fade, remain - 0.3));
             }
             catch (Exception ex) { Log.Info("przenikanie: " + ex.Message); StopCrossfade(); }
+        }
+
+        /// <summary>Utwór, który zagra jako następny (null = koniec listy).</summary>
+        private static LibraryTrack NextTrack()
+        {
+            try
+            {
+                var cur = _list?.CurrentItem;
+                if (cur == null) return null;
+                var order = _list.ShuffleEnabled ? new List<MediaPlaybackItem>(_list.ShuffledItems) : new List<MediaPlaybackItem>(_list.Items);
+                int idx = order.IndexOf(cur);
+                if (idx < 0) return null;
+                var item = idx + 1 < order.Count ? order[idx + 1] : (_list.AutoRepeatEnabled && order.Count > 0 ? order[0] : null);
+                return item != null && _tracks.TryGetValue(item, out var t) ? t : null;
+            }
+            catch { return null; }
         }
 
         private static bool HasNextItem()
@@ -445,7 +484,16 @@ namespace IslandPlayer
                     }
                     // 3) główny odtwarzacz przechodzi do następnej piosenki (po cichu) i ją podgłaśnia
                     main.Volume = 0;
+                    var incoming = App.Config.AutoDj ? NextTrack() : null;
                     list.MoveNext();
+                    // Auto-DJ: następny startuje od pierwszego dźwięku (bez ciszy i cichego wstępu)
+                    var ia = incoming != null ? AutoDj.Get(incoming.Path) : null;
+                    if (ia != null && ia.IntroEnd > 0.4)
+                    {
+                        var w = System.Diagnostics.Stopwatch.StartNew();
+                        while (main.PlaybackSession.NaturalDuration.TotalSeconds <= 0 && w.ElapsedMilliseconds < 900) await Task.Delay(10);
+                        try { main.PlaybackSession.Position = TimeSpan.FromSeconds(ia.IntroEnd); } catch { }
+                    }
                     double fade = Math.Max(1, len - blend);
                     sw.Restart();
                     while (true)

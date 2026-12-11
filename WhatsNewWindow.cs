@@ -22,6 +22,8 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- 🎛️ **Auto-DJ** – tempo-matched transitions, no silence between songs\n" +
+              "- 🎤 **Karaoke without vocals** – the voice is muted, the music stays\n" +
               "- 📻 **Song radio** – an endless station of similar music from one song\n" +
               "- 👤 **Artist pages** – photo, bio, popular songs, your albums and similar artists\n" +
               "- 🎚️ **Bass boost, vocal boost and spatial sound** for headphones\n" +
@@ -32,6 +34,8 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- 🎛️ **Auto-DJ** – przejścia dopasowane do tempa, bez ciszy między utworami\n" +
+              "- 🎤 **Karaoke bez wokalu** – głos wyciszony, muzyka zostaje\n" +
               "- 📻 **Radio z utworu** – niekończąca się stacja podobnej muzyki z jednego utworu\n" +
               "- 👤 **Strony wykonawców** – zdjęcie, opis, popularne utwory, Twoje albumy i podobni\n" +
               "- 🎚️ **Wzmocnienie basu i wokalu, dźwięk przestrzenny** do słuchawek\n" +

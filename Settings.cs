@@ -19,6 +19,10 @@ namespace IslandPlayer
         public string IslandBackgroundEffective => !string.IsNullOrEmpty(IslandBackground) ? IslandBackground : AlbumBackground ? "cover" : "none";
         /// <summary>Przenikanie utworów w Mojej muzyce (sekundy, 0 = wyłączone).</summary>
         public int Crossfade { get; set; }
+        /// <summary>Auto-DJ: przejścia dopasowane do tempa (16 uderzeń), bez ciszy na początku i końcu, losowanie wg tempa.</summary>
+        public bool AutoDj { get; set; }
+        /// <summary>Karaoke: wyciszanie wokalu w utworach z Mojej muzyki.</summary>
+        public bool VocalRemove { get; set; }
         /// <summary>Raz na dobę sprawdzaj nowe wydania najczęściej słuchanych wykonawców.</summary>
         public bool NewReleases { get; set; } = true;
         /// <summary>Po końcu playlisty w Mojej muzyce graj podobne piosenki.</summary>

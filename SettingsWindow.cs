@@ -433,6 +433,8 @@ namespace IslandPlayer
                 c.LyricsSize, v => c.LyricsSize = v);
             Toggle(g3, L.T("Tryb karaoke", "Karaoke mode"), L.T("w bieżącej linijce świeci słowo, które jest właśnie śpiewane", "the word being sung lights up in the current line"),
                 c.KaraokeWords, v => c.KaraokeWords = v);
+            Toggle(g3, L.T("Karaoke – bez wokalu", "Karaoke – no vocals"), L.T("w Mojej muzyce wycisza głos, zostaje muzyka – śpiewasz sam z tekstem", "in My music the voice is muted and the music stays – you sing with the lyrics"),
+                c.VocalRemove, v => Equalizer.SetKaraoke(v));
 
             var g4 = Group(p, L.T("PEŁNY EKRAN I WYGASZACZ", "FULLSCREEN AND SCREENSAVER"));
             Segment(g4, L.T("Widok", "View"), L.T("okładka albo kręcąca się płyta winylowa z okładką w środku", "the cover or a spinning vinyl record with the cover in the middle"),
@@ -664,6 +666,9 @@ namespace IslandPlayer
             Segment(g, L.T("Przenikanie utworów", "Crossfade"), L.T("w Mojej muzyce koniec piosenki przechodzi płynnie w następną", "in My music the end of a song blends into the next one"),
                 new[] { ("0", L.T("Wył.", "Off")), ("3", "3 s"), ("6", "6 s"), ("9", "9 s"), ("12", "12 s") },
                 c.Crossfade.ToString(), v => c.Crossfade = int.Parse(v));
+            Toggle(g, "Auto-DJ", L.T("przejścia przez 16 uderzeń dopasowane do tempa, bez ciszy na początku i końcu, a „losowo” układa utwory tempem jak DJ",
+                                     "16-beat transitions matched to the tempo, no silence at the start or end, and shuffle orders songs by tempo like a DJ"),
+                c.AutoDj, v => { c.AutoDj = v; if (v) AutoDj.WarmUpLibrary(); });
             Toggle(g, L.T("Autoplay podobnych", "Autoplay similar"), L.T("gdy skończy się playlista w Mojej muzyce, grają dalej podobne piosenki", "when a My music playlist ends, similar songs keep playing"),
                 c.Autoplay, v => c.Autoplay = v);
             Toggle(g, L.T("Tylko głośność muzyki", "Music volume only"),
