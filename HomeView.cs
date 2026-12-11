@@ -503,6 +503,16 @@ namespace IslandPlayer
             catch { return null; }
         }
 
-        private static SolidColorBrush Hex(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex);
+        /// <summary>
+        /// Zamrożony pędzel - można go używać z każdego wątku. Pola statyczne tej klasy tworzą się przy pierwszym
+        /// użyciu, a to bywa wątek w tle (np. zapytanie do internetu) - niezamrożony pędzel z innego wątku
+        /// wywalał układ okna przy każdej klatce i Isabelle zamarzała na stałe.
+        /// </summary>
+        private static SolidColorBrush Hex(string hex)
+        {
+            var b = (SolidColorBrush)new BrushConverter().ConvertFromString(hex);
+            b.Freeze();
+            return b;
+        }
     }
 }
