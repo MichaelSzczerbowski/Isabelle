@@ -108,6 +108,8 @@ namespace IslandPlayer
         private readonly ListBox _tracksList = MakeList();
         private readonly TextBox _search = MakeBox();
         private readonly TextBlock _folderText = new TextBlock(), _status = new TextBlock();
+        private readonly Border _heroArt = new Border();
+        private readonly TextBlock _heroKind = new TextBlock(), _heroTitle = new TextBlock(), _heroMeta = new TextBlock();
         private List<LibraryTrack> _shown = new List<LibraryTrack>();
 
         private LibraryWindow()
@@ -227,23 +229,51 @@ namespace IslandPlayer
             PlayStats.Changed += OnStatsChanged;
             Closed += (s, e) => PlayStats.Changed -= OnStatsChanged;
 
-            // folder + przyciski
-            var bar = new Grid { Margin = new Thickness(0, 0, 0, 10) };
-            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            _folderText.FontSize = 12.5;
-            _folderText.Foreground = TextSub;
-            _folderText.TextTrimming = TextTrimming.CharacterEllipsis;
-            _folderText.VerticalAlignment = VerticalAlignment.Center;
-            bar.Children.Add(_folderText);
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-            Grid.SetColumn(buttons, 1);
-            buttons.Children.Add(Pill(L.T("Dodaj pliki", "Add files"), false, AddFiles));
-            buttons.Children.Add(Pill(L.T("Wybierz folder", "Choose folder"), false, ChooseFolder));
-            Border watchPill = null, eqPill = null;
-            watchPill = Pill(L.T("Śledź folder", "Watch folder"), false, () => WatchMenu(watchPill));
-            watchPill.ToolTip = L.T("Nowa muzyka z wybranego folderu (np. Pobrane) sama trafi do biblioteki", "New music from a chosen folder (e.g. Downloads) is added to your library automatically");
-            buttons.Children.Add(watchPill);
+            // ---- nagłówek widoku jak w Spotify: okładka, rodzaj, nazwa, ile utworów i jak długo ----
+            var hero = new Grid { Margin = new Thickness(0, 0, 0, 16) };
+            hero.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            hero.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            _heroArt.Width = _heroArt.Height = 128;
+            _heroArt.CornerRadius = new CornerRadius(12);
+            _heroArt.Margin = new Thickness(0, 0, 20, 0);
+            _heroArt.Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Opacity = 0.5, Direction = 270 };
+            hero.Children.Add(_heroArt);
+            var heroText = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            _heroKind.FontSize = 11.5;
+            _heroKind.FontWeight = FontWeights.Bold;
+            _heroKind.Foreground = Hex("#B3FFFFFF");
+            _heroTitle.FontSize = 36;
+            _heroTitle.FontWeight = FontWeights.Bold;
+            _heroTitle.TextTrimming = TextTrimming.CharacterEllipsis;
+            _heroTitle.Margin = new Thickness(0, 0, 0, 2);
+            _heroMeta.FontSize = 12.5;
+            _heroMeta.Foreground = TextSub;
+            _heroMeta.TextTrimming = TextTrimming.CharacterEllipsis;
+            heroText.Children.Add(_heroKind);
+            heroText.Children.Add(_heroTitle);
+            heroText.Children.Add(_heroMeta);
+            Grid.SetColumn(heroText, 1);
+            hero.Children.Add(heroText);
+            Grid.SetColumn(hero, 1);
+            _pageMusic.Children.Add(hero);
+
+            // ---- graj / losowo / więcej, po prawej korektor i szukanie ----
+            var actions = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+            actions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            actions.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var leftBtns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var play = PlayButton();
+            play.Width = play.Height = 50;
+            play.CornerRadius = new CornerRadius(25);
+            play.Margin = new Thickness(0);
+            leftBtns.Children.Add(play);
+            leftBtns.Children.Add(RoundIcon(GlassMenu.ShuffleIcon, L.T("Odtwórz losowo", "Shuffle"), () => Play(0, true), stroke: true));
+            Border more = null;
+            more = RoundIcon("M5,12 A1.6,1.6 0 1 1 5,12.01 Z M12,12 A1.6,1.6 0 1 1 12,12.01 Z M19,12 A1.6,1.6 0 1 1 19,12.01 Z", L.T("Więcej", "More"), () => MoreMenu(more), stroke: false);
+            leftBtns.Children.Add(more);
+            actions.Children.Add(leftBtns);
+            var rightBtns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Border eqPill = null;
             void OpenEq()
             {
                 var menu = new GlassMenu(_accent);
@@ -251,18 +281,20 @@ namespace IslandPlayer
                 menu.Show(eqPill);
             }
             eqPill = Pill(L.T("Korektor", "Equalizer"), false, OpenEq);
-            buttons.Children.Add(eqPill);
-            buttons.Children.Add(PlayButton());
-            bar.Children.Add(buttons);
-            Grid.SetColumn(bar, 1);
-            _pageMusic.Children.Add(bar);
-
-            // szukanie
-            var searchRow = SearchRow(_search, L.T("Szukaj utworu lub wykonawcy…", "Search tracks or artists…"));
-            Grid.SetRow(searchRow, 1);
-            Grid.SetColumn(searchRow, 1);
+            eqPill.Margin = new Thickness(0, 0, 10, 0);
+            rightBtns.Children.Add(eqPill);
+            var searchRow = SearchRow(_search, L.T("Szukaj w bibliotece…", "Search your library…"));
+            searchRow.Width = 250;
+            searchRow.Margin = new Thickness(0);
+            searchRow.CornerRadius = new CornerRadius(17);
+            searchRow.Padding = new Thickness(14, 7, 14, 7);
+            rightBtns.Children.Add(searchRow);
+            Grid.SetColumn(rightBtns, 1);
+            actions.Children.Add(rightBtns);
+            Grid.SetRow(actions, 1);
+            Grid.SetColumn(actions, 1);
             _search.TextChanged += (s, e) => Filter();
-            _pageMusic.Children.Add(searchRow);
+            _pageMusic.Children.Add(actions);
 
             // lista
             var listHost = ListHost(_tracksList, _status);
@@ -378,12 +410,21 @@ namespace IslandPlayer
         {
             _side.Children.Clear();
             int all = LibraryService.Tracks.Count;
-            _side.Children.Add(SideItem(L.T("Wszystkie utwory", "All tracks"), all, "all", null));
-            _side.Children.Add(SideItem(L.T("Polubione", "Liked"), PlaylistStore.LikedCount, "liked", "M12,21.35 L10.55,20.03 C5.4,15.36 2,12.28 2,8.5 C2,5.42 4.42,3 7.5,3 C9.24,3 10.91,3.81 12,5.09 C13.09,3.81 14.76,3 16.5,3 C19.58,3 22,5.42 22,8.5 C22,12.28 18.6,15.36 13.45,20.04 Z"));
+            var tracksNow = LibraryService.Tracks.ToList();
+            var byPath = tracksNow.GroupBy(t => t.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            var ac = _accent.Color;
+            _side.Children.Add(new TextBlock { Text = L.T("Twoja biblioteka", "Your library"), FontSize = 15, FontWeight = FontWeights.Bold, Margin = new Thickness(10, 0, 0, 10) });
+            _side.Children.Add(SideItem(L.T("Wszystkie utwory", "All songs"), all, "all", null,
+                SideArt(null, new LinearGradientBrush(ac, Color.FromRgb((byte)(ac.R / 3), (byte)(ac.G / 3), (byte)(ac.B / 3)), 45), "M9,17 A3,3 0 1 1 9,16.99 Z M12,17 V4 L20,2 V14 A3,3 0 1 1 20,13.99 M12,8 L20,6", true),
+                all + L.T(" utworów", " songs")));
+            _side.Children.Add(SideItem(L.T("Polubione utwory", "Liked songs"), PlaylistStore.LikedCount, "liked", null,
+                SideArt(null, new LinearGradientBrush(Color.FromRgb(80, 60, 230), Color.FromRgb(160, 210, 230), 45), GlassMenu.HeartIcon, false),
+                L.T("Playlista · ", "Playlist · ") + PlaylistStore.LikedCount + L.T(" utw.", " songs")));
             _side.Children.Add(new TextBlock { Text = L.T("Dla Ciebie", "Made for you"), FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 16, 0, 4) });
             foreach (var (key, pl, en, icon) in SmartLists)
             {
-                var smart = SideItem(L.T(pl, en), -1, key, icon);
+                var smart = SideItem(L.T(pl, en), -1, key, null,
+                    SideArt(null, new SolidColorBrush(Color.FromArgb(70, ac.R, ac.G, ac.B)), icon, false), L.T("Układa się sama", "Updates itself"));
                 string k = key;
                 smart.MouseRightButtonUp += (s, e) =>
                 {
@@ -409,7 +450,9 @@ namespace IslandPlayer
             _side.Children.Add(new TextBlock { Text = L.T("Playlisty", "Playlists"), FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 16, 0, 4) });
             foreach (var pl in PlaylistStore.Playlists)
             {
-                var item = SideItem(pl.Name, pl.Paths.Count, "pl:" + pl.Id, null);
+                string cover = pl.Paths.Select(x => byPath.TryGetValue(x, out var t) ? t.CoverPath : null).FirstOrDefault(c => !string.IsNullOrEmpty(c) && System.IO.File.Exists(c));
+                var item = SideItem(pl.Name, pl.Paths.Count, "pl:" + pl.Id, null,
+                    SideArt(cover, Hex("#26FFFFFF"), "M4,6 H20 M4,12 H20 M4,18 H14", true), L.T("Playlista · ", "Playlist · ") + pl.Paths.Count + L.T(" utw.", " songs"));
                 string id = pl.Id, name = pl.Name;
                 item.MouseRightButtonUp += (s, e) =>
                 {
@@ -452,24 +495,55 @@ namespace IslandPlayer
         }
 
         /// <summary>Pozycja paska: nazwa, liczba utworów, opcjonalna ikonka; key = widok do pokazania po kliknięciu.</summary>
-        private Border SideItem(string text, int count, string key, string icon)
+        /// <summary>Kwadratowa miniatura w bibliotece po lewej (jak w Spotify): okładka albo kolorowe tło z ikoną.</summary>
+        private static FrameworkElement SideArt(string cover, Brush fill, string icon, bool stroke)
+        {
+            var g = new Grid { Width = 40, Height = 40, Clip = new RectangleGeometry(new Rect(0, 0, 40, 40), 6, 6) };
+            if (cover != null) { g.Children.Add(new Border { Background = new ImageBrush(Thumb(cover, 80)) { Stretch = Stretch.UniformToFill } }); return g; }
+            g.Children.Add(new Border { Background = fill });
+            if (icon != null)
+            {
+                var path = new System.Windows.Shapes.Path { Data = Geometry.Parse(icon), Width = 17, Height = 17, Stretch = Stretch.Uniform };
+                if (stroke) { path.Stroke = Brushes.White; path.StrokeThickness = 1.7; path.StrokeStartLineCap = path.StrokeEndLineCap = PenLineCap.Round; }
+                else path.Fill = Brushes.White;
+                g.Children.Add(path);
+            }
+            return g;
+        }
+
+        private Border SideItem(string text, int count, string key, string icon, FrameworkElement art = null, string sub = null)
         {
             var dock = new DockPanel();
-            if (icon != null)
+            if (art != null)
+            {
+                art.Margin = new Thickness(0, 0, 11, 0);
+                art.VerticalAlignment = VerticalAlignment.Center;
+                DockPanel.SetDock(art, Dock.Left);
+                dock.Children.Add(art);
+            }
+            else if (icon != null)
             {
                 var ic = new System.Windows.Shapes.Path { Data = Geometry.Parse(icon), Fill = _accent, Width = 13, Height = 13, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
                 DockPanel.SetDock(ic, Dock.Left);
                 dock.Children.Add(ic);
             }
             bool selected = key != null && key == _view;
-            dock.Children.Add(new TextBlock
+            var label = new TextBlock
             {
                 Text = text, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
-                Foreground = selected ? Brushes.White : Hex("#B3FFFFFF"), VerticalAlignment = VerticalAlignment.Center,
-            });
+                Foreground = selected ? (art != null ? (Brush)_accent : Brushes.White) : (art != null ? Brushes.White : Hex("#B3FFFFFF")), VerticalAlignment = VerticalAlignment.Center,
+            };
+            if (art != null && sub != null)
+            {
+                var two = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                two.Children.Add(label);
+                two.Children.Add(new TextBlock { Text = sub, FontSize = 11.5, Foreground = TextSub, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) });
+                dock.Children.Add(two);
+            }
+            else dock.Children.Add(label);
             var b = new Border
             {
-                Child = dock, CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 1),
+                Child = dock, CornerRadius = new CornerRadius(art != null ? 8 : 12), Padding = art != null ? new Thickness(6) : new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 1),
                 Background = selected ? Hex("#1FFFFFFF") : Brushes.Transparent, Cursor = Cursors.Hand,
             };
             b.MouseEnter += (s, e) => { if (!selected) b.Background = Hex("#0DFFFFFF"); };
@@ -627,9 +701,9 @@ namespace IslandPlayer
             int n = await LibraryService.ImportAsync(paths);
             UpdateFolder();
             Filter();
-            _folderText.Text = (n > 0
+            _heroMeta.Text = (n > 0
                 ? string.Format(L.T("Dodano {0} utw. · ", "Added {0} tracks · "), n)
-                : L.T("Nic nowego do dodania · ", "Nothing new to add · ")) + App.Config.LibraryFolder;
+                : L.T("Nic nowego do dodania · ", "Nothing new to add · ")) + _heroMeta.Text;
         }
 
         private void ChooseFolder()
@@ -693,6 +767,100 @@ namespace IslandPlayer
                 : _shown.Count == 0 && q.Length == 0 && _view.StartsWith("pl:") ? L.T("Playlista jest pusta. Kliknij prawym przyciskiem utwór i wybierz „Dodaj do playlisty”.", "This playlist is empty. Right-click a track and choose “Add to playlist”.")
                 : "";
             _status.Visibility = _status.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateHero(list);
+        }
+
+        /// <summary>Nagłówek widoku: kolaż okładek, rodzaj (biblioteka / playlista / dla Ciebie), nazwa, liczba utworów i czas.</summary>
+        private void UpdateHero(List<LibraryTrack> list)
+        {
+            string kind, title;
+            if (_view == "liked") { kind = L.T("PLAYLISTA", "PLAYLIST"); title = L.T("Polubione utwory", "Liked songs"); }
+            else if (_view.StartsWith("smart:"))
+            {
+                var sm = SmartLists.FirstOrDefault(x => x.key == _view);
+                kind = L.T("STWORZONE DLA CIEBIE", "MADE FOR YOU");
+                title = L.T(sm.pl ?? "", sm.en ?? "");
+            }
+            else if (_view.StartsWith("pl:")) { kind = L.T("PLAYLISTA", "PLAYLIST"); title = PlaylistStore.Find(_view.Substring(3))?.Name ?? ""; }
+            else { kind = L.T("BIBLIOTEKA", "LIBRARY"); title = L.T("Wszystkie utwory", "All songs"); }
+            _heroKind.Text = kind;
+            _heroTitle.Text = title;
+            double sec = list.Sum(t => t.Duration);
+            string time = sec >= 3600 ? (int)(sec / 3600) + L.T(" godz. ", " h ") + (int)(sec % 3600 / 60) + " min" : (int)(sec / 60) + " min";
+            int artists = list.Select(t => ListeningHistory.MainArtist(t.Artist).ToLowerInvariant()).Where(a => a.Length > 0).Distinct().Count();
+            string meta = list.Count + L.T(" utworów", " songs") + (sec > 0 ? ", " + time : "") + (artists > 1 ? "  ·  " + artists + L.T(" wykonawców", " artists") : "");
+            if (_view == "all" && !string.IsNullOrEmpty(App.Config.LibraryFolder)) meta += "  ·  " + App.Config.LibraryFolder;
+            _heroMeta.Text = meta;
+            _heroArt.Child = HeroArt(list, _view == "liked");
+        }
+
+        private FrameworkElement HeroArt(List<LibraryTrack> list, bool liked)
+        {
+            const double size = 128;
+            if (liked)
+                return new Border
+                {
+                    CornerRadius = new CornerRadius(12), Background = new LinearGradientBrush(Color.FromRgb(80, 60, 230), Color.FromRgb(160, 210, 230), 45),
+                    Child = new System.Windows.Shapes.Path { Data = Geometry.Parse(GlassMenu.HeartIcon), Fill = Brushes.White, Width = 44, Height = 44, Stretch = Stretch.Uniform },
+                };
+            var covers = list.Select(t => t.CoverPath).Where(p => !string.IsNullOrEmpty(p) && System.IO.File.Exists(p)).Distinct().Take(4).ToList();
+            var g = new Grid { Width = size, Height = size, Clip = new RectangleGeometry(new Rect(0, 0, size, size), 12, 12) };
+            if (covers.Count >= 4)
+            {
+                var ug = new System.Windows.Controls.Primitives.UniformGrid { Rows = 2, Columns = 2 };
+                foreach (var c in covers) ug.Children.Add(new Border { Background = new ImageBrush(Thumb(c, 140)) { Stretch = Stretch.UniformToFill } });
+                g.Children.Add(ug);
+            }
+            else if (covers.Count > 0) g.Children.Add(new Border { Background = new ImageBrush(Thumb(covers[0], 260)) { Stretch = Stretch.UniformToFill } });
+            else
+            {
+                var ac = _accent.Color;
+                g.Children.Add(new Border { Background = new LinearGradientBrush(ac, Color.FromRgb((byte)(ac.R / 3), (byte)(ac.G / 3), (byte)(ac.B / 3)), 45) });
+                g.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse("M9,17 A3,3 0 1 1 9,16.99 Z M12,17 V4 L20,2 V14 A3,3 0 1 1 20,13.99 M12,8 L20,6"), Stroke = Brushes.White, StrokeThickness = 1.6, Width = 46, Height = 46, Stretch = Stretch.Uniform });
+            }
+            return g;
+        }
+
+        private static ImageSource Thumb(string path, int w)
+        {
+            try
+            {
+                var b = new BitmapImage();
+                b.BeginInit();
+                b.UriSource = new Uri(path);
+                b.DecodePixelWidth = w;
+                b.CacheOption = BitmapCacheOption.OnLoad;
+                b.EndInit();
+                b.Freeze();
+                return b;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>Okrągły przycisk z ikoną (losowo, więcej) obok dużego „graj”.</summary>
+        private Border RoundIcon(string geo, string tip, Action click, bool stroke)
+        {
+            var path = new System.Windows.Shapes.Path { Data = Geometry.Parse(geo), Width = 20, Height = 20, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            if (stroke) { path.Stroke = Hex("#D9FFFFFF"); path.StrokeThickness = 1.8; path.StrokeStartLineCap = path.StrokeEndLineCap = PenLineCap.Round; path.StrokeLineJoin = PenLineJoin.Round; }
+            else { path.Fill = Hex("#D9FFFFFF"); path.Width = 22; path.Height = 6; }
+            var b = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(20), Background = Brushes.Transparent, Margin = new Thickness(12, 0, 0, 0), Cursor = Cursors.Hand, ToolTip = tip, Child = path };
+            b.MouseEnter += (s, e) => b.Background = Hex("#17FFFFFF");
+            b.MouseLeave += (s, e) => b.Background = Brushes.Transparent;
+            b.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            b.MouseLeftButtonUp += (s, e) => click();
+            return b;
+        }
+
+        /// <summary>„⋯”: dodawanie plików, folder z muzyką i śledzenie folderu.</summary>
+        private void MoreMenu(FrameworkElement anchor)
+        {
+            var menu = new GlassMenu(_accent);
+            menu.Header(string.IsNullOrEmpty(App.Config.LibraryFolder) ? L.T("Nie wybrano folderu z muzyką", "No music folder chosen") : App.Config.LibraryFolder);
+            menu.Item(L.T("Dodaj pliki…", "Add files…"), GlassMenu.PlusIcon, AddFiles);
+            menu.Item(L.T("Wybierz folder z muzyką…", "Choose music folder…"), GlassMenu.ListIcon, ChooseFolder);
+            menu.Item(string.IsNullOrEmpty(App.Config.WatchFolder) ? L.T("Śledź folder…", "Watch a folder…") : L.T("Śledzony folder…", "Watched folder…"),
+                      GlassMenu.EditIcon, () => Dispatcher.BeginInvoke(new Action(() => WatchMenu(anchor))));
+            menu.Show(anchor);
         }
 
         private void Play(int index, bool shuffle)
@@ -753,22 +921,31 @@ namespace IslandPlayer
 
         private DataTemplate TrackTemplate()
         {
+            // kolumny jak w Spotify: # | okładka + tytuł i wykonawca | album | serduszko, tekst, czas
             var grid = new FrameworkElementFactory(typeof(Grid));
-            var c0 = new FrameworkElementFactory(typeof(ColumnDefinition));
-            c0.SetValue(ColumnDefinition.WidthProperty, GridLength.Auto);
-            var c1 = new FrameworkElementFactory(typeof(ColumnDefinition));
-            c1.SetValue(ColumnDefinition.WidthProperty, new GridLength(1, GridUnitType.Star));
-            var c2 = new FrameworkElementFactory(typeof(ColumnDefinition));
-            c2.SetValue(ColumnDefinition.WidthProperty, GridLength.Auto);
-            grid.AppendChild(c0);
-            grid.AppendChild(c1);
-            grid.AppendChild(c2);
+            foreach (var w in new[] { new GridLength(IndexW), GridLength.Auto, new GridLength(1, GridUnitType.Star), new GridLength(0.7, GridUnitType.Star), new GridLength(RightW) })
+            {
+                var cd = new FrameworkElementFactory(typeof(ColumnDefinition));
+                cd.SetValue(ColumnDefinition.WidthProperty, w);
+                grid.AppendChild(cd);
+            }
+            var num = new FrameworkElementFactory(typeof(TextBlock));
+            num.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("(ItemsControl.AlternationIndex)")
+            {
+                RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1),
+                Converter = new IndexConverter(),
+            });
+            num.SetValue(TextBlock.FontSizeProperty, 13.0);
+            num.SetValue(TextBlock.ForegroundProperty, TextSub);
+            num.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            grid.AppendChild(num);
 
             // okładka 42 px (zaokrąglona), pod spodem nutka gdy okładki brak
             var art = new FrameworkElementFactory(typeof(Grid));
             art.SetValue(FrameworkElement.WidthProperty, 42.0);
             art.SetValue(FrameworkElement.HeightProperty, 42.0);
             art.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, 12, 0));
+            art.SetValue(Grid.ColumnProperty, 1);
             art.SetValue(UIElement.ClipProperty, new RectangleGeometry(new Rect(0, 0, 42, 42), 8, 8));
             var artBg = new FrameworkElementFactory(typeof(Border));
             artBg.SetValue(Border.BackgroundProperty, Hex("#1FFFFFFF"));
@@ -787,7 +964,7 @@ namespace IslandPlayer
             grid.AppendChild(art);
 
             var texts = new FrameworkElementFactory(typeof(StackPanel));
-            texts.SetValue(Grid.ColumnProperty, 1);
+            texts.SetValue(Grid.ColumnProperty, 2);
             texts.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
             var title = new FrameworkElementFactory(typeof(TextBlock));
             title.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Title"));
@@ -802,11 +979,21 @@ namespace IslandPlayer
             texts.AppendChild(title);
             texts.AppendChild(sub);
             grid.AppendChild(texts);
+            var album = new FrameworkElementFactory(typeof(TextBlock));
+            album.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Album"));
+            album.SetValue(TextBlock.FontSizeProperty, 12.5);
+            album.SetValue(TextBlock.ForegroundProperty, TextSub);
+            album.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+            album.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            album.SetValue(FrameworkElement.MarginProperty, new Thickness(12, 0, 12, 0));
+            album.SetValue(Grid.ColumnProperty, 3);
+            grid.AppendChild(album);
 
             // plakietka „LRC” / „tekst”, gdy utwór ma zapisany tekst
             var right = new FrameworkElementFactory(typeof(StackPanel));
             right.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
-            right.SetValue(Grid.ColumnProperty, 2);
+            right.SetValue(Grid.ColumnProperty, 4);
+            right.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
             right.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
             // „+” jak w Spotify: kółko z plusem, a gdy utwór jest polubiony / na playliście - pełne kółko z ptaszkiem
             var heartBtn = new FrameworkElementFactory(typeof(Border));
@@ -957,7 +1144,7 @@ namespace IslandPlayer
             _playIcon.Data = Geometry.Parse(geo);
             _playIcon.Margin = new Thickness(playing ? 0 : 3, 0, 0, 0);
             _playBtn.ToolTip = playing ? L.T("Pauza", "Pause")
-                             : LocalPlayer.CurrentTrack != null ? L.T("Wznów", "Resume") : L.T("Odtwórz losowo", "Play shuffled");
+                             : LocalPlayer.CurrentTrack != null ? L.T("Wznów", "Resume") : L.T("Odtwórz", "Play");
         }
 
         /// <summary>Okrągły przycisk „graj” w kolorze akcentu (jak w Spotify) - odpala losowy utwór z biblioteki.</summary>
@@ -983,8 +1170,8 @@ namespace IslandPlayer
                 sc.ScaleX = sc.ScaleY = 1.06;
                 e.Handled = true;
                 // gra coś z biblioteki → pauza / wznowienie; nic nie gra → losowy utwór
-                if (LocalPlayer.CurrentTrack != null) LocalPlayer.TogglePause();
-                else Play(0, true);
+                if (LocalPlayer.CurrentTrack != null && _shown.Any(t => t.Path == LocalPlayer.CurrentTrack.Path)) LocalPlayer.TogglePause();
+                else Play(0, false);
                 RefreshPlayIcon();
             };
             _playIcon = icon;
@@ -1036,9 +1223,42 @@ namespace IslandPlayer
             };
         }
 
+        private const double IndexW = 34, RightW = 130;
+
+        private sealed class IndexConverter : System.Windows.Data.IValueConverter
+        {
+            public object Convert(object value, Type t, object p, System.Globalization.CultureInfo c) => value is int i ? (i + 1).ToString() : "";
+            public object ConvertBack(object v, Type t, object p, System.Globalization.CultureInfo c) => throw new NotSupportedException();
+        }
+
+        /// <summary>Lista utworów bez ramki, z nagłówkiem kolumn (# · Tytuł · Album · czas) jak w Spotify.</summary>
         private static Border ListHost(ListBox list, TextBlock status)
         {
-            var g = new Grid();
+            var outer = new Grid();
+            outer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            outer.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            var head = new Grid { Margin = new Thickness(12, 0, 16, 0), Height = 30 };
+            foreach (var w in new[] { new GridLength(IndexW), new GridLength(1, GridUnitType.Star), new GridLength(0.7, GridUnitType.Star), new GridLength(RightW) })
+                head.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
+            TextBlock H(string t, int col)
+            {
+                var tb = new TextBlock { Text = t, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = TextSub, VerticalAlignment = VerticalAlignment.Center };
+                Grid.SetColumn(tb, col);
+                head.Children.Add(tb);
+                return tb;
+            }
+            H("#", 0);
+            H(L.T("TYTUŁ", "TITLE"), 1).Margin = new Thickness(54, 0, 0, 0);
+            H("ALBUM", 2).Margin = new Thickness(12, 0, 0, 0);
+            var clock = new System.Windows.Shapes.Path { Data = Geometry.Parse("M12,2 A10,10 0 1 1 11.99,2 Z M12,6 V12 L16,14"), Stroke = TextSub, StrokeThickness = 1.6, Width = 13, Height = 13, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            Grid.SetColumn(clock, 3);
+            head.Children.Add(clock);
+            outer.Children.Add(head);
+            outer.Children.Add(new Border { Height = 1, Background = Hairline, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(6, 0, 6, 0) });
+            var g = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+            Grid.SetRow(g, 1);
+            outer.Children.Add(g);
+            list.AlternationCount = int.MaxValue;
             g.Children.Add(list);
             status.FontSize = 13;
             status.Foreground = TextSub;
@@ -1049,11 +1269,7 @@ namespace IslandPlayer
             status.Margin = new Thickness(30);
             status.IsHitTestVisible = false;
             g.Children.Add(status);
-            return new Border
-            {
-                Background = Glass, BorderBrush = Hairline, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
-                Padding = new Thickness(6), Child = g,
-            };
+            return new Border { Background = Brushes.Transparent, Child = outer };
         }
 
         private static TextBox MakeBox() => new TextBox

@@ -52,13 +52,24 @@ namespace IslandPlayer
 
             // ---- kategorie ----
             var catScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = _cats, Margin = new Thickness(0, 0, 18, 0) };
+            _cats.Children.Add(new TextBlock { Text = "Radio", FontSize = 15, FontWeight = FontWeights.Bold, Margin = new Thickness(10, 0, 0, 10) });
+            {
+                var text = new TextBlock { Text = L.T("Start", "Home"), FontSize = 13.5, FontWeight = FontWeights.SemiBold };
+                var b = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 1), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = text };
+                b.MouseEnter += (s, e) => { if (_category != "start") b.Background = Hex("#0DFFFFFF"); };
+                b.MouseLeave += (s, e) => { if (_category != "start") b.Background = Brushes.Transparent; };
+                b.MouseLeftButtonDown += (s, e) => e.Handled = true;
+                b.MouseLeftButtonUp += (s, e) => { _search.Text = ""; Load("start"); };
+                _cats.Children.Add(b);
+                _catItems.Add((b, text, "start"));
+            }
             string lastGroup = null;
             foreach (var c in RadioService.Categories)
             {
                 string group = c.key.StartsWith("tag-") ? L.T("Gatunki", "Genres") : c.query == null ? L.T("Twoje", "Yours") : L.T("Rankingi", "Charts");
                 if (group != lastGroup)
                 {
-                    _cats.Children.Add(new TextBlock { Text = group, FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, lastGroup == null ? 2 : 16, 0, 4) });
+                    _cats.Children.Add(new TextBlock { Text = group, FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 16, 0, 4) });
                     lastGroup = group;
                 }
                 var text = new TextBlock { Text = L.T(c.pl, c.en), FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -127,7 +138,7 @@ namespace IslandPlayer
             tick.Start();
             Unloaded += (s, e) => { LocalPlayer.Changed -= OnPlayerChanged; tick.Stop(); };
             UpdateNow();
-            Load(string.IsNullOrEmpty(App.Config.RadioCategory) ? "pl-top" : App.Config.RadioCategory);
+            Load("start");      // jak strona główna: najpierw Start z ulubionymi, ostatnimi i gatunkami
             RadioService.Prefetch();
         }
 
@@ -140,6 +151,7 @@ namespace IslandPlayer
                 el.Background = k == key ? Hex("#1FFFFFFF") : Brushes.Transparent;
                 text.Foreground = k == key ? Brushes.White : TextDim;
             }
+            if (key == "start") { ShowStart(); return; }
             if (key != "search" && App.Config.RadioCategory != key) { App.Config.RadioCategory = key; App.Config.Save(); }
 
             var cat = RadioService.Categories.FirstOrDefault(c => c.key == key);
@@ -183,6 +195,209 @@ namespace IslandPlayer
             Show(list, list.Count == 0 ? empty : null);
         }
 
+        // ================= start =================
+        private const double TileW = 112;
+
+        /// <summary>Start radia w stylu strony głównej: ostatnio słuchane, ulubione, popularne w Polsce i kolorowe gatunki.</summary>
+        private async void ShowStart()
+        {
+            int id = ++_loadId;
+            _heading.Text = "";
+            _count.Text = "";
+            _rows.Children.Clear();
+            _rowItems.Clear();
+            _tiles.Clear();
+            _scroll.ScrollToTop();
+            _status.Visibility = Visibility.Collapsed;
+
+            int h = DateTime.Now.Hour;
+            _rows.Children.Add(new TextBlock
+            {
+                Text = h < 5 ? L.T("Nocne granie", "Late night radio") : h < 12 ? L.T("Dzień dobry", "Good morning") : h < 18 ? L.T("Co słychać w eterze", "On air now") : L.T("Dobry wieczór", "Good evening"),
+                FontSize = 26, FontWeight = FontWeights.Bold, Margin = new Thickness(4, 0, 0, 14),
+            });
+
+            var recent = (App.Config.RadioRecent ?? new List<RadioStation>()).Take(6).ToList();
+            if (recent.Count > 0)
+            {
+                var g = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                for (int c = 0; c < 2; c++) g.ColumnDefinitions.Add(new ColumnDefinition());
+                for (int r = 0; r < (recent.Count + 1) / 2; r++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                for (int i = 0; i < recent.Count; i++)
+                {
+                    var q = QuickCard(recent[i]);
+                    Grid.SetColumn(q, i % 2);
+                    Grid.SetRow(q, i / 2);
+                    g.Children.Add(q);
+                }
+                _rows.Children.Add(g);
+            }
+
+            var favs = (App.Config.RadioFavorites ?? new List<RadioStation>()).Take(10).ToList();
+            if (favs.Count > 0)
+            {
+                _rows.Children.Add(Section(L.T("Twoje ulubione", "Your favorites"), () => { _search.Text = ""; Load("fav"); }));
+                _rows.Children.Add(TileRows(favs));
+            }
+
+            var genres = RadioService.Categories.Where(c => c.key.StartsWith("tag-") || c.key.StartsWith("pl-") || c.key.StartsWith("world-")).ToList();
+            var top = RadioService.Cached(RadioService.Categories.First(c => c.key == "pl-top").query);
+            var topHost = new StackPanel();
+            _rows.Children.Add(topHost);
+            void FillTop(List<RadioStation> list)
+            {
+                topHost.Children.Clear();
+                if (list == null || list.Count == 0) return;
+                topHost.Children.Add(Section(L.T("Najpopularniejsze w Polsce", "Most popular in Poland"), () => { _search.Text = ""; Load("pl-top"); }));
+                topHost.Children.Add(TileRows(list.Take(10).ToList()));
+            }
+            FillTop(top);
+
+            _rows.Children.Add(Section(L.T("Przeglądaj", "Browse"), null));
+            var browse = new Grid();
+            for (int c = 0; c < 3; c++) browse.ColumnDefinitions.Add(new ColumnDefinition());
+            for (int r = 0; r < (genres.Count + 2) / 3; r++) browse.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Color[] colors =
+            {
+                Color.FromRgb(232, 17, 91), Color.FromRgb(30, 50, 100), Color.FromRgb(141, 103, 171), Color.FromRgb(225, 51, 0), Color.FromRgb(20, 138, 8),
+                Color.FromRgb(186, 93, 7), Color.FromRgb(80, 155, 245), Color.FromRgb(220, 20, 140), Color.FromRgb(39, 133, 106), Color.FromRgb(119, 119, 119),
+                Color.FromRgb(175, 40, 150), Color.FromRgb(13, 115, 236), Color.FromRgb(232, 115, 0), Color.FromRgb(71, 125, 149),
+            };
+            for (int i = 0; i < genres.Count; i++)
+            {
+                var gc = genres[i];
+                var card = GenreCard(L.T(gc.pl, gc.en), colors[i % colors.Length], () => { _search.Text = ""; Load(gc.key); });
+                Grid.SetColumn(card, i % 3);
+                Grid.SetRow(card, i / 3);
+                browse.Children.Add(card);
+            }
+            _rows.Children.Add(browse);
+            Highlight();
+
+            if (top == null || top.Count == 0 || !RadioService.IsFresh(RadioService.Categories.First(c => c.key == "pl-top").query))
+            {
+                try
+                {
+                    var fresh = await RadioService.Category(RadioService.Categories.First(c => c.key == "pl-top").query);
+                    if (id == _loadId && _category == "start") { FillTop(fresh); Highlight(); }
+                }
+                catch { }
+            }
+        }
+
+        private readonly List<(RadioStation st, TextBlock name)> _tiles = new List<(RadioStation, TextBlock)>();
+
+        private FrameworkElement Section(string text, Action seeAll)
+        {
+            var g = new Grid { Margin = new Thickness(4, 18, 4, 12) };
+            g.Children.Add(new TextBlock { Text = text, FontSize = 20, FontWeight = FontWeights.Bold });
+            if (seeAll != null)
+            {
+                var all = new TextBlock { Text = L.T("Pokaż wszystko", "Show all"), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = TextSub, Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
+                all.MouseEnter += (s, e) => all.Foreground = Brushes.White;
+                all.MouseLeave += (s, e) => all.Foreground = TextSub;
+                all.MouseLeftButtonDown += (s, e) => e.Handled = true;
+                all.MouseLeftButtonUp += (s, e) => seeAll();
+                g.Children.Add(all);
+            }
+            return g;
+        }
+
+        private FrameworkElement TileRows(List<RadioStation> list)
+        {
+            var g = new Grid();
+            for (int c = 0; c < 5; c++) g.ColumnDefinitions.Add(new ColumnDefinition());
+            for (int r = 0; r < (list.Count + 4) / 5; r++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = StationTile(list[i]);
+                Grid.SetColumn(t, i % 5);
+                Grid.SetRow(t, i / 5);
+                g.Children.Add(t);
+            }
+            return g;
+        }
+
+        private static Border HoverPlay(double size)
+        {
+            return new Border
+            {
+                Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), Background = Brushes.White, Opacity = 0, IsHitTestVisible = false,
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 10, ShadowDepth = 2, Opacity = 0.4, Direction = 270 },
+                Child = new Path { Data = Geometry.Parse(PlayGeo), Fill = Brushes.Black, Width = size * 0.34, Height = size * 0.38, Stretch = Stretch.Uniform, Margin = new Thickness(size * 0.07, 0, 0, 0) },
+            };
+        }
+
+        private FrameworkElement StationTile(RadioStation st)
+        {
+            var sp = new StackPanel { Width = TileW, Margin = new Thickness(0, 0, 0, 16), Cursor = Cursors.Hand, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = Details(st) };
+            var pic = new Grid { Width = TileW, Height = TileW };
+            pic.Children.Add(Logo(st, TileW, 12));
+            var play = HoverPlay(36);
+            play.HorizontalAlignment = HorizontalAlignment.Right;
+            play.VerticalAlignment = VerticalAlignment.Bottom;
+            play.Margin = new Thickness(0, 0, 6, 6);
+            pic.Children.Add(play);
+            sp.Children.Add(pic);
+            var name = new TextBlock { Text = st.Name, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 8, 0, 0), MaxWidth = TileW };
+            sp.Children.Add(name);
+            sp.Children.Add(new TextBlock { Text = st.Info, FontSize = 11.5, Foreground = TextSub, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = TileW, Margin = new Thickness(0, 1, 0, 0) });
+            sp.MouseEnter += (s, e) => play.Opacity = 1;
+            sp.MouseLeave += (s, e) => play.Opacity = 0;
+            sp.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            sp.MouseLeftButtonUp += (s, e) => LocalPlayer.PlayStation(st);
+            _tiles.Add((st, name));
+            return sp;
+        }
+
+        private FrameworkElement QuickCard(RadioStation st)
+        {
+            var g = new Grid { Height = 54 };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(54) });
+            g.ColumnDefinitions.Add(new ColumnDefinition());
+            var logo = Logo(st, 54, 0);
+            g.Children.Add(logo);
+            var name = new TextBlock { Text = st.Name, FontSize = 13.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(12, 0, 44, 0) };
+            Grid.SetColumn(name, 1);
+            g.Children.Add(name);
+            var play = HoverPlay(30);
+            play.HorizontalAlignment = HorizontalAlignment.Right;
+            play.Margin = new Thickness(0, 0, 10, 0);
+            Grid.SetColumn(play, 1);
+            g.Children.Add(play);
+            var card = new Border { Child = g, CornerRadius = new CornerRadius(8), Background = Hex("#0DFFFFFF"), Margin = new Thickness(0, 0, 10, 10), Cursor = Cursors.Hand };
+            card.Loaded += (s, e) => g.Clip = new RectangleGeometry(new Rect(0, 0, g.ActualWidth, g.ActualHeight), 8, 8);
+            card.MouseEnter += (s, e) => { card.Background = Hex("#1AFFFFFF"); play.Opacity = 1; };
+            card.MouseLeave += (s, e) => { card.Background = Hex("#0DFFFFFF"); play.Opacity = 0; };
+            card.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            card.MouseLeftButtonUp += (s, e) => LocalPlayer.PlayStation(st);
+            _tiles.Add((st, name));
+            return card;
+        }
+
+        /// <summary>Kolorowa karta gatunku / rankingu, jak „Przeglądaj wszystko” w Spotify.</summary>
+        private static FrameworkElement GenreCard(string title, Color color, Action click)
+        {
+            var g = new Grid { Height = 84, ClipToBounds = true };
+            g.Children.Add(new Border { Background = new LinearGradientBrush(color, Color.FromRgb((byte)(color.R * 0.6), (byte)(color.G * 0.6), (byte)(color.B * 0.6)), 35) });
+            // dekoracja: przechylone fale radiowe w rogu
+            g.Children.Add(new Path
+            {
+                Data = Geometry.Parse("M0,30 A30,30 0 0 1 30,0 M0,48 A48,48 0 0 1 48,0 M0,66 A66,66 0 0 1 66,0"),
+                Stroke = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), StrokeThickness = 6, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+                Width = 70, Height = 70, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(0, 0, -8, -8), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform(180),
+            });
+            g.Children.Add(new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(14, 12, 40, 0), VerticalAlignment = VerticalAlignment.Top });
+            var card = new Border { Child = g, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 10, 10), Cursor = Cursors.Hand };
+            card.Loaded += (s, e) => g.Clip = new RectangleGeometry(new Rect(0, 0, g.ActualWidth, g.ActualHeight), 10, 10);
+            card.MouseEnter += (s, e) => card.Opacity = 0.88;
+            card.MouseLeave += (s, e) => card.Opacity = 1;
+            card.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            card.MouseLeftButtonUp += (s, e) => click();
+            return card;
+        }
+
         private static bool SameList(List<RadioStation> a, List<RadioStation> b) =>
             a.Count == b.Count && a.Select(x => x.Url).SequenceEqual(b.Select(x => x.Url));
 
@@ -190,6 +405,7 @@ namespace IslandPlayer
         {
             _rows.Children.Clear();
             _rowItems.Clear();
+            _tiles.Clear();
             _scroll.ScrollToTop();
             _status.Text = status ?? "";
             _status.Visibility = string.IsNullOrEmpty(status) ? Visibility.Collapsed : Visibility.Visible;
@@ -353,6 +569,7 @@ namespace IslandPlayer
 
         private void Highlight()
         {
+            foreach (var (st, name) in _tiles) name.Foreground = IsCurrent(st) ? _accent : Brushes.White;
             foreach (var (st, row, name, star, live) in _rowItems)
             {
                 bool cur = IsCurrent(st);

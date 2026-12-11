@@ -84,8 +84,8 @@ namespace IslandPlayer
         private void RefreshSubs()
         {
             _subs.Children.Clear();
-            _subs.Children.Add(new TextBlock { Text = L.T("Odkrywaj", "Discover"), FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 2, 0, 4) });
-            _subs.Children.Add(SideRow(L.T("Popularne", "Popular"), null, () => { _search.Text = ""; _ = ShowTop(); }));
+            _subs.Children.Add(new TextBlock { Text = L.T("Podcasty", "Podcasts"), FontSize = 15, FontWeight = FontWeights.Bold, Margin = new Thickness(10, 0, 0, 10) });
+            _subs.Children.Add(SideRow(L.T("Start", "Home"), null, () => { _search.Text = ""; _ = ShowTop(); }));
             _subs.Children.Add(new TextBlock { Text = L.T("Subskrypcje", "Subscriptions"), FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 16, 0, 4) });
             var subs = PodcastService.Subscriptions;
             if (subs.Count == 0)
@@ -108,14 +108,14 @@ namespace IslandPlayer
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             if (art != null)
             {
-                var a = Art(art, 26, 6);
+                var a = Art(art, 40, 6);
                 a.Margin = new Thickness(0, 0, 9, 0);
                 g.Children.Add(a);
             }
             var t = new TextBlock { Text = text, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(t, 1);
             g.Children.Add(t);
-            var b = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 1), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = g };
+            var b = new Border { CornerRadius = new CornerRadius(art != null ? 8 : 12), Padding = art != null ? new Thickness(6) : new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 1), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = g };
             b.MouseEnter += (s, e) => b.Background = Hex("#0DFFFFFF");
             b.MouseLeave += (s, e) => b.Background = Brushes.Transparent;
             b.MouseLeftButtonDown += (s, e) => e.Handled = true;
@@ -154,23 +154,148 @@ namespace IslandPlayer
             return new Border { CornerRadius = new CornerRadius(14), Background = Hex("#17FFFFFF"), Padding = new Thickness(14, 9, 14, 9), Margin = new Thickness(0, 0, 0, 12), Child = g };
         }
 
+        /// <summary>Start podcastów jak strona główna: kontynuuj słuchanie, nowe odcinki z subskrypcji, Twoje podcasty i popularne.</summary>
         private async Task ShowTop()
         {
             int id = ++_loadId;
             _show = null;
-            SetHeader(L.T("Popularne podcasty", "Popular podcasts"), null);
-            // lista z dysku od razu, świeża po chwili
+            SetHeader(null, null);
+            _rows.Children.Clear();
+            _epIcons.Clear();
+            Status(null);
+            _scroll.ScrollToTop();
+            int h = DateTime.Now.Hour;
+            _rows.Children.Add(new TextBlock
+            {
+                Text = h < 5 ? L.T("Na dobranoc", "For the night") : h < 12 ? L.T("Dzień dobry", "Good morning") : h < 18 ? L.T("Czego dziś posłuchasz?", "What's on today?") : L.T("Dobry wieczór", "Good evening"),
+                FontSize = 26, FontWeight = FontWeights.Bold, Margin = new Thickness(4, 0, 0, 10),
+            });
+
+            var subs = PodcastService.Subscriptions;
+            var all = new List<(PodcastShow show, PodcastEpisode ep)>();
+            foreach (var sh in subs)
+            {
+                var eps = PodcastService.CachedEpisodes(sh);
+                if (eps != null) all.AddRange(eps.Take(30).Select(e => (sh, e)));
+            }
+            var culture = L.En ? new System.Globalization.CultureInfo("en-US") : new System.Globalization.CultureInfo("pl-PL");
+
+            // kontynuuj słuchanie
+            var going = all.Where(x => PodcastService.Position(x.ep.Key) > 0 && !PodcastService.IsDone(x.ep.Key)).Take(4).ToList();
+            if (going.Count > 0)
+            {
+                _rows.Children.Add(Section(L.T("Kontynuuj słuchanie", "Continue listening")));
+                foreach (var (show, ep) in going) _rows.Children.Add(EpisodeRow(show, ep, culture, progress: true));
+            }
+
+            // nowe odcinki z subskrypcji (ostatnie 2 tygodnie)
+            var fresh = all.Where(x => x.ep.Date > DateTime.Now.AddDays(-14) && !PodcastService.IsDone(x.ep.Key) && PodcastService.Position(x.ep.Key) <= 0)
+                           .OrderByDescending(x => x.ep.Date).Take(5).ToList();
+            if (fresh.Count > 0)
+            {
+                _rows.Children.Add(Section(L.T("Nowe odcinki", "New episodes")));
+                foreach (var (show, ep) in fresh) _rows.Children.Add(EpisodeRow(show, ep, culture, progress: false));
+            }
+
+            if (subs.Count > 0)
+            {
+                _rows.Children.Add(Section(L.T("Twoje podcasty", "Your podcasts")));
+                _rows.Children.Add(TileRows(subs.Take(10).ToList()));
+            }
+
+            var topHost = new StackPanel();
+            _rows.Children.Add(topHost);
+            void FillTop(List<PodcastShow> list)
+            {
+                topHost.Children.Clear();
+                if (list == null || list.Count == 0) return;
+                topHost.Children.Add(Section(L.T("Popularne podcasty", "Popular podcasts")));
+                topHost.Children.Add(TileRows(list.Take(20).ToList()));
+            }
             var cached = PodcastService.CachedTop();
-            if (cached != null && cached.Count > 0) ShowShows(cached);
-            else Status(L.T("Wczytuję…", "Loading…"));
+            FillTop(cached);
+            RefreshIcons();
+            if (cached == null || cached.Count == 0) Status(L.T("Wczytuję…", "Loading…"));
             try
             {
                 var list = await PodcastService.TopAsync();
-                if (ReferenceEquals(list, cached)) return;
                 if (id != _loadId) return;
-                ShowShows(list);
+                Status(null);
+                if (!ReferenceEquals(list, cached)) FillTop(list);
             }
-            catch (Exception ex) { if (id == _loadId) Status(L.T("Nie udało się wczytać listy. Sprawdź internet.", "Couldn't load the list. Check your connection.")); Log.Info("podcasty: " + ex.Message); }
+            catch (Exception ex) { if (id == _loadId && (cached == null || cached.Count == 0)) Status(L.T("Nie udało się wczytać listy. Sprawdź internet.", "Couldn't load the list. Check your connection.")); Log.Info("podcasty: " + ex.Message); }
+        }
+
+        private const double TileW = 112;
+
+        private static FrameworkElement Section(string text) =>
+            new TextBlock { Text = text, FontSize = 20, FontWeight = FontWeights.Bold, Margin = new Thickness(4, 18, 0, 12) };
+
+        private FrameworkElement TileRows(List<PodcastShow> list)
+        {
+            var g = new Grid();
+            for (int c = 0; c < 5; c++) g.ColumnDefinitions.Add(new ColumnDefinition());
+            for (int r = 0; r < (list.Count + 4) / 5; r++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = ShowTile(list[i]);
+                Grid.SetColumn(t, i % 5);
+                Grid.SetRow(t, i / 5);
+                g.Children.Add(t);
+            }
+            return g;
+        }
+
+        private FrameworkElement ShowTile(PodcastShow show)
+        {
+            var sp = new StackPanel { Width = TileW, Margin = new Thickness(0, 0, 0, 16), Cursor = Cursors.Hand, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left };
+            var art = Art(show.Art, TileW, 12);
+            sp.Children.Add(art);
+            sp.Children.Add(new TextBlock { Text = show.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 8, 0, 0), MaxWidth = TileW });
+            sp.Children.Add(new TextBlock { Text = show.Author, FontSize = 11.5, Foreground = TextSub, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = TileW, Margin = new Thickness(0, 1, 0, 0) });
+            sp.MouseEnter += (s, e) => art.Opacity = 0.8;
+            sp.MouseLeave += (s, e) => art.Opacity = 1;
+            sp.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            sp.MouseLeftButtonUp += (s, e) => _ = ShowEpisodes(show);
+            return sp;
+        }
+
+        /// <summary>Odcinek na stronie Start: okładka podcastu, tytuł, podcast i data, pasek postępu przy zaczętych.</summary>
+        private FrameworkElement EpisodeRow(PodcastShow show, PodcastEpisode ep, System.Globalization.CultureInfo culture, bool progress)
+        {
+            string meta = show.Title + (ep.Date != default ? " · " + ep.Date.ToString("d MMM", culture) : "");
+            double pos = PodcastService.Position(ep.Key);
+            string right = progress && ep.Duration > 0 ? L.T("zostało ", "") + Dur((int)(ep.Duration - pos)) + L.T("", " left") : ep.Duration > 0 ? Dur(ep.Duration) : null;
+            var dot = PlayDot(out var icon);
+            var left = new Grid();
+            var art = Art(show.Art, 52, 8);
+            left.Children.Add(art);
+            dot.HorizontalAlignment = HorizontalAlignment.Center;
+            dot.VerticalAlignment = VerticalAlignment.Center;
+            ((Border)dot).Background = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0));
+            dot.Opacity = LocalPlayer.CurrentEpisode?.Key == ep.Key ? 1 : 0;
+            left.Children.Add(dot);
+            var row = Row(left, ep.Title, meta, right, () => { });
+            if (progress && ep.Duration > 0)
+            {
+                var texts = (StackPanel)((Grid)row.Child).Children[1];
+                var bar = new Grid { Height = 3, Margin = new Thickness(0, 6, 40, 0) };
+                bar.Children.Add(new Border { Background = Hex("#26FFFFFF"), CornerRadius = new CornerRadius(1.5) });
+                bar.Children.Add(new Border { Background = _accent, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, Width = 0 });
+                bar.SizeChanged += (s, e) => ((Border)bar.Children[1]).Width = bar.ActualWidth * Math.Clamp(pos / ep.Duration, 0, 1);
+                texts.Children.Add(bar);
+            }
+            row.MouseEnter += (s, e) => { dot.Opacity = 1; _ = PodcastService.ResolveAsync(ep.Url); };
+            row.MouseLeave += (s, e) => dot.Opacity = LocalPlayer.CurrentEpisode?.Key == ep.Key ? 1 : 0;
+            row.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                e.Handled = true;
+                if (LocalPlayer.CurrentEpisode?.Key == ep.Key) LocalPlayer.TogglePause();
+                else { ShowPlaying(ep.Key, true); LocalPlayer.PlayPodcast(ep); }
+            };
+            var title = (TextBlock)((StackPanel)((Grid)row.Child).Children[1]).Children[0];
+            _epIcons[ep.Key] = (icon, title);
+            return row;
         }
 
         private async Task Search(string q)
@@ -191,12 +316,9 @@ namespace IslandPlayer
         private void ShowShows(List<PodcastShow> list)
         {
             _rows.Children.Clear();
+            _epIcons.Clear();
             Status(list.Count == 0 ? L.T("Nic nie znaleziono", "Nothing found") : null);
-            foreach (var sh in list)
-            {
-                var show = sh;
-                _rows.Children.Add(Row(Art(show.Art, 48, 10), show.Title, show.Author, null, () => _ = ShowEpisodes(show)));
-            }
+            if (list.Count > 0) _rows.Children.Add(TileRows(list));
             _scroll.ScrollToTop();
         }
 
@@ -281,6 +403,9 @@ namespace IslandPlayer
 
         private void SetHeader(string title, PodcastShow show)
         {
+            _header.Visibility = title == null ? Visibility.Collapsed : Visibility.Visible;
+            if (title == null) return;
+            if (show != null) { ShowHero(show); return; }
             _header.Children.Clear();
             _header.ColumnDefinitions.Clear();
             _header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -325,6 +450,57 @@ namespace IslandPlayer
                 Grid.SetColumn(btn, 2);
                 _header.Children.Add(btn);
             }
+        }
+
+        /// <summary>Nagłówek podcastu jak w Spotify: duża okładka, „PODCAST”, tytuł, autor, subskrypcja i najnowszy odcinek.</summary>
+        private void ShowHero(PodcastShow show)
+        {
+            _header.Children.Clear();
+            _header.ColumnDefinitions.Clear();
+            _header.RowDefinitions.Clear();
+            _header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            _header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var art = Art(show.Art, 150, 14);
+            art.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Opacity = 0.5, Direction = 270 };
+            art.Margin = new Thickness(0, 0, 20, 0);
+            _header.Children.Add(art);
+            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            var back = new TextBlock { Text = "‹  " + L.T("Wróć", "Back"), FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Hex("#B3FFFFFF"), Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 0, 12) };
+            back.MouseEnter += (s, e) => back.Foreground = Brushes.White;
+            back.MouseLeave += (s, e) => back.Foreground = Hex("#B3FFFFFF");
+            back.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            back.MouseLeftButtonUp += (s, e) => GoBack();
+            texts.Children.Add(back);
+            texts.Children.Add(new TextBlock { Text = "PODCAST", FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = Hex("#B3FFFFFF") });
+            texts.Children.Add(new TextBlock { Text = show.Title, FontSize = 28, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxHeight = 72, TextTrimming = TextTrimming.WordEllipsis });
+            if (!string.IsNullOrEmpty(show.Author)) texts.Children.Add(new TextBlock { Text = show.Author, FontSize = 13, Foreground = TextSub, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) });
+            var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+            var latest = new Border
+            {
+                Width = 46, Height = 46, CornerRadius = new CornerRadius(23), Background = _accent, Cursor = Cursors.Hand, ToolTip = L.T("Najnowszy odcinek", "Latest episode"),
+                Child = new Path { Data = Geometry.Parse("M0,0 L14,8 L0,16 Z"), Fill = Brushes.Black, Width = 15, Height = 17, Stretch = Stretch.Uniform, Margin = new Thickness(3, 0, 0, 0) },
+            };
+            latest.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            latest.MouseLeftButtonUp += (s, e) =>
+            {
+                var ep = PodcastService.CachedEpisodes(show)?.FirstOrDefault();
+                if (ep != null) { ShowPlaying(ep.Key, true); LocalPlayer.PlayPodcast(ep); }
+            };
+            btns.Children.Add(latest);
+            bool subbed = PodcastService.IsSubscribed(show);
+            var sub = new Border
+            {
+                CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 7, 16, 8), Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0),
+                Background = Brushes.Transparent, BorderBrush = subbed ? (Brush)_accent : Hex("#80FFFFFF"), BorderThickness = new Thickness(1),
+                Child = new TextBlock { Text = subbed ? L.T("Subskrybujesz", "Subscribed") : L.T("Subskrybuj", "Subscribe"), FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = subbed ? (Brush)_accent : Brushes.White },
+            };
+            sub.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            sub.MouseLeftButtonUp += (s, e) => { PodcastService.ToggleSubscribe(show); ShowHero(show); };
+            btns.Children.Add(sub);
+            texts.Children.Add(btns);
+            Grid.SetColumn(texts, 1);
+            _header.Children.Add(texts);
         }
 
         private void GoBack()
