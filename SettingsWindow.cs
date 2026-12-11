@@ -438,6 +438,9 @@ namespace IslandPlayer
             Segment(g4, L.T("Widok", "View"), L.T("okładka albo kręcąca się płyta winylowa z okładką w środku", "the cover or a spinning vinyl record with the cover in the middle"),
                 new[] { ("cover", L.T("Okładka", "Cover")), ("vinyl", L.T("Winyl", "Vinyl")) },
                 c.FullscreenStyle, v => c.FullscreenStyle = v);
+            Toggle(g4, L.T("Teledyski", "Music videos"), L.T("zamiast okładki leci oficjalny teledysk z YouTube (bez dźwięku, zsynchronizowany z muzyką)",
+                                                              "the official YouTube video plays instead of the cover (muted, synced to the music)"),
+                c.FullscreenVideo, v => c.FullscreenVideo = v);
             Segment(g4, L.T("Wizualizacja", "Visualizer"), L.T("rusza się w rytm muzyki, która gra na komputerze", "moves to whatever music plays on your PC"),
                 new[] { ("none", L.T("Brak", "None")), ("bars", L.T("Słupki", "Bars")), ("ring", L.T("Pierścień", "Ring")), ("particles", L.T("Cząsteczki", "Particles")) },
                 c.Visualizer, v => c.Visualizer = v);
@@ -667,6 +670,9 @@ namespace IslandPlayer
             Toggle(g, "Auto-DJ", L.T("przejścia przez 16 uderzeń dopasowane do tempa, bez ciszy na początku i końcu, a „losowo” układa utwory tempem jak DJ",
                                      "16-beat transitions matched to the tempo, no silence at the start or end, and shuffle orders songs by tempo like a DJ"),
                 c.AutoDj, v => { c.AutoDj = v; if (v) AutoDj.WarmUpLibrary(); });
+            Toggle(g, L.T("DJ z głosem", "DJ voice"), L.T("co kilka utworów głos zapowiada, co gra – z ciekawostką o wykonawcy albo z Twojej historii słuchania",
+                                                          "every few songs a voice announces what's playing – with a fact about the artist or from your listening history"),
+                c.DjVoice, v => { c.DjVoice = v; if (!v) DjVoice.Stop(); });
             Toggle(g, L.T("Autoplay podobnych", "Autoplay similar"), L.T("gdy skończy się playlista w Mojej muzyce, grają dalej podobne piosenki", "when a My music playlist ends, similar songs keep playing"),
                 c.Autoplay, v => c.Autoplay = v);
             Toggle(g, L.T("Tylko głośność muzyki", "Music volume only"),

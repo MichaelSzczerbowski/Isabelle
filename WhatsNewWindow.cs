@@ -22,6 +22,9 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- 🎙️ **DJ voice** – a voice announces songs, with artist facts\n" +
+              "- 🎬 **Music videos** in full screen, synced to the music\n" +
+              "- 📱 **Wrapped video** for TikTok and Instagram\n" +
               "- 🎛️ **Auto-DJ** – tempo-matched transitions, no silence between songs\n" +
               "- 📻 **Song radio** – an endless station of similar music from one song\n" +
               "- 👤 **Artist pages** – photo, bio, popular songs, your albums and similar artists\n" +
@@ -33,6 +36,9 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- 🎙️ **DJ z głosem** – głos zapowiada utwory, z ciekawostkami o wykonawcach\n" +
+              "- 🎬 **Teledyski** na pełnym ekranie, zsynchronizowane z muzyką\n" +
+              "- 📱 **Wrapped jako filmik** na TikToka i Instagram\n" +
               "- 🎛️ **Auto-DJ** – przejścia dopasowane do tempa, bez ciszy między utworami\n" +
               "- 📻 **Radio z utworu** – niekończąca się stacja podobnej muzyki z jednego utworu\n" +
               "- 👤 **Strony wykonawców** – zdjęcie, opis, popularne utwory, Twoje albumy i podobni\n" +
@@ -246,7 +252,7 @@ namespace IslandPlayer
             ["📥"] = "import", ["⬇"] = "import", ["💽"] = "vinyl", ["💿"] = "vinyl", ["📀"] = "vinyl", ["🎧"] = "headphones",
             ["👤"] = "artist", ["🧑"] = "artist", ["❄"] = "snow", ["☃"] = "snow", ["🎄"] = "snow", ["🔄"] = "refresh", ["🔁"] = "refresh", ["🔧"] = "wrench", ["🛠"] = "wrench",
             ["📱"] = "phone", ["✈"] = "plane", ["🔎"] = "search", ["🔍"] = "search", ["🎚"] = "sliders", ["🎛"] = "sliders",
-            ["🎉"] = "party", ["🥳"] = "party", ["📊"] = "chart", ["📈"] = "chart", ["📺"] = "tv", ["💬"] = "chat", ["📂"] = "folder", ["📁"] = "folder",
+            ["🎉"] = "party", ["🥳"] = "party", ["📊"] = "chart", ["🎬"] = "tv", ["📈"] = "chart", ["📺"] = "tv", ["💬"] = "chat", ["📂"] = "folder", ["📁"] = "folder",
             ["🖼"] = "image", ["🌈"] = "image", ["♾"] = "infinity", ["🔀"] = "shuffle", ["🎮"] = "game", ["🔒"] = "lock", ["🌍"] = "globe", ["🌐"] = "globe",
         };
 

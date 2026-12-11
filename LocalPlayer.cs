@@ -186,6 +186,8 @@ namespace IslandPlayer
                     NowPlaying = t.Artist + " – " + t.Title;
                     _ = LoadCover(e.NewItem, t);
                     _ = CountPlay(t, ++_playCountToken);
+                    var started = t;
+                    System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() => DjVoice.OnTrackStarted(started)));
                 }
                 Changed?.Invoke();
             };
@@ -393,6 +395,33 @@ namespace IslandPlayer
                 if (remain <= fade && _tailReady) _ = RunCrossfade(t, Math.Min(fade, remain - 0.3));
             }
             catch (Exception ex) { Log.Info("przenikanie: " + ex.Message); StopCrossfade(); }
+        }
+
+        /// <summary>Następny utwór w kolejce Mojej muzyki (dla DJ-a z głosem).</summary>
+        public static LibraryTrack UpcomingTrack() => NextTrack();
+
+        private static System.Windows.Threading.DispatcherTimer _duckTimer;
+        private static double _duck = 1;
+
+        /// <summary>DJ z głosem: muzyka płynnie cichnie do części głośności (f) i wraca (f = 1). Nie w trakcie przenikania.</summary>
+        public static void Duck(double f)
+        {
+            var target = Math.Clamp(f, 0, 1);
+            _duckTimer?.Stop();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            double from = _duck;
+            _duckTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(15) };
+            _duckTimer.Tick += (s, e) =>
+            {
+                double p = Math.Min(1, sw.Elapsed.TotalSeconds / (target < from ? 0.35 : 0.8));
+                _duck = from + (target - from) * (p * p * (3 - 2 * p));
+                if (!_fading && _player != null && CurrentStation == null)
+                {
+                    try { _player.Volume = UserVolume * _duck; } catch { }
+                }
+                if (p >= 1) ((System.Windows.Threading.DispatcherTimer)s).Stop();
+            };
+            _duckTimer.Start();
         }
 
         /// <summary>Utwór, który zagra jako następny (null = koniec listy).</summary>

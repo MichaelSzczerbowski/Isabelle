@@ -152,7 +152,7 @@ namespace IslandPlayer
         }
 
         /// <summary>Krótki opis z Wikipedii (po polsku albo angielsku) - tylko jeśli artykuł jest o muzyku.</summary>
-        private static async Task<(string, string)> Wiki(string name)
+        internal static async Task<(string, string)> Wiki(string name)
         {
             string[] music = { "raper", "piosenkar", "zespół", "muzyk", "wokalist", "dj", "producent", "kompozytor", "grupa muzyczna", "artyst",
                                "singer", "rapper", "band", "musician", "producer", "songwriter", "group", "duo", "composer", "dj" };
