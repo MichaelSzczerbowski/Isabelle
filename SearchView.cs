@@ -192,6 +192,7 @@ namespace IslandPlayer
             var online = new Online();
             Render(q, tracks, artists, albums, playlists, online);
 
+            if (q.Length < 2) return;           // jedna litera - tylko Twoja biblioteka, bez zapytań do internetu
             await Task.Delay(120);
             if (id != _id) return;
             var tasks = new List<Task>
@@ -444,15 +445,15 @@ namespace IslandPlayer
             return sp;
         }
 
-        private static async Task LoadLogo(Border host, RadioStation st)
+        /// <summary>
+        /// Logo stacji prosto z bazy, pobrane i zdekodowane w tle. (Pełne kafelki logo z radia składają się
+        /// w wątku okna - przy kilku nowych stacjach naraz okno zamierało na chwilę po każdym wyszukaniu.)
+        /// </summary>
+        private static Task LoadLogo(Border host, RadioStation st)
         {
-            try
-            {
-                string path = await RadioArt.LogoFile(st);
-                if (path == null) return;
-                ImageCache.Load(path, 300, img => { host.Child = null; host.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }; });
-            }
-            catch { }
+            if (Uri.TryCreate(st.Favicon, UriKind.Absolute, out var u) && (u.Scheme == "https" || u.Scheme == "http"))
+                ImageCache.Load(u.ToString(), 300, img => { host.Child = null; host.Background = new ImageBrush(img) { Stretch = Stretch.Uniform }; host.Padding = new Thickness(14); });
+            return Task.CompletedTask;
         }
 
         private static FrameworkElement BrowseCard(string title, Color color, Action click)

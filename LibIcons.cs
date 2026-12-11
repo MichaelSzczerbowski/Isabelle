@@ -37,16 +37,13 @@ namespace IslandPlayer
                     if (a <= 0) continue;           // przyciemnienia pasowały tylko do kolorowych kafelków
                     canvas.Children.Add(new Path { Data = Geometry.Parse((eo ? "F0 " : "F1 ") + d), Fill = color, Opacity = a });
                 }
-            return new Viewbox
-            {
-                Width = size, Height = size, Child = canvas,
-                Effect = new DropShadowEffect { BlurRadius = size * 0.35, ShadowDepth = 0, Opacity = 0.35, Color = color is SolidColorBrush sb ? sb.Color : Colors.White },
-            };
+            // bez poświaty (efekt cienia): okno ze szkłem odświeża się 30 razy na sekundę i każdy efekt to dodatkowa praca
+            return new Viewbox { Width = size, Height = size, Child = canvas };
         }
 
         /// <summary>
         /// Kafelek w stylu szkła Isabelle: półprzezroczysta szyba z połyskiem u góry i jasną krawędzią,
-        /// symbol w kolorze akcentu z delikatną poświatą.
+        /// symbol w kolorze akcentu.
         /// </summary>
         public static FrameworkElement Tile(string kind, double size, Brush accent)
         {
