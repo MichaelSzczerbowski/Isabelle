@@ -76,7 +76,15 @@ namespace IslandPlayer
         }
 
         /// <summary>Wygładzone pasma 0..1 (od basu do sopranów, skala logarytmiczna).</summary>
+        private static readonly object ReadLock = new object();
+
         public static double[] Read()
+        {
+            // ikonka przy zegarze czyta w swoim wątku, pełny ekran w wątku okna - obliczenia jedno po drugim
+            lock (ReadLock) return ReadCore();
+        }
+
+        private static double[] ReadCore()
         {
             lock (Lock)
             {

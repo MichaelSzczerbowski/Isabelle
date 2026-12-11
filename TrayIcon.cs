@@ -48,10 +48,14 @@ namespace IslandPlayer
                 if (e.Button == WinForms.MouseButtons.Right) ShowMenu();
             };
             _icon.BalloonTipClicked += (s, e) => _balloonClick?.Invoke();
-            // animowana ikonka: skaczące słupki w rytm muzyki, gdy coś gra
-            _anim = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(110) };
-            _anim.Tick += (s, e) => AnimTick();
-            _anim.Start();
+            // animowana ikonka: skaczące słupki w rytm muzyki, gdy coś gra.
+            // Liczy i podmienia ikonkę osobny wątek - okno Isabelle i wyspa nie czekają na Windows przy każdej klatce.
+            _state = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+            _state.Tick += (s, e) => ReadState();
+            _state.Start();
+            ReadState();
+            _animThread = new System.Threading.Thread(AnimLoop) { IsBackground = true, Name = "tray-anim", Priority = System.Threading.ThreadPriority.BelowNormal };
+            _animThread.Start();
             NewReleases.Found += r => App.Current?.Dispatcher.BeginInvoke(new Action(() => ShowRelease(r)));
             ConcertService.Found += c => App.Current?.Dispatcher.BeginInvoke(new Action(() => ShowConcert(c)));
         }
@@ -179,34 +183,57 @@ namespace IslandPlayer
         }
 
         // ================= animowana ikonka =================
-        private readonly System.Windows.Threading.DispatcherTimer _anim;
-        private Icon _frame;                         // aktualna klatka (do zwolnienia przy następnej)
-        private bool _spectrumOn, _animShown;
+        // Stan z wątku okna (co 0,4 s), a animacja w osobnym wątku. Klatki są w pamięci (każdy słupek ma
+        // 7 wysokości), więc nie rysujemy ikonki od nowa, a Windows dostaje nową ikonkę tylko, gdy coś się zmieniło.
+        private readonly System.Windows.Threading.DispatcherTimer _state;
+        private readonly System.Threading.Thread _animThread;
+        private volatile bool _wantAnim, _stop;
+        private int _accentArgb = unchecked((int)0xFFFF5CA0);
         private readonly double[] _bars = new double[4];
         private double _phase;
+        private bool _spectrumOn, _animShown;
+        private int _lastKey = -1;
+        private const int Levels = 7;
+        private readonly System.Collections.Generic.Dictionary<int, Icon> _frames = new System.Collections.Generic.Dictionary<int, Icon>();
+        private int _framesAccent;
         private static readonly int[][] BandRanges = { new[] { 1, 6 }, new[] { 7, 18 }, new[] { 19, 34 }, new[] { 35, 54 } };
 
-        private void AnimTick()
+        private void ReadState()
         {
-            bool playing = App.Config.TrayAnimation && !Power.Saving && (App.Island?.PlayingNow ?? false);
-            if (!playing)
+            _wantAnim = App.Config.TrayAnimation && !Power.Saving && (App.Island?.PlayingNow ?? false);
+            var acc = App.Island?.AccentColor ?? System.Windows.Media.Color.FromRgb(255, 92, 160);
+            _accentArgb = unchecked((int)(0xFF000000u | ((uint)acc.R << 16) | ((uint)acc.G << 8) | acc.B));
+        }
+
+        private void AnimLoop()
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (!_stop)
+            {
+                long start = sw.ElapsedMilliseconds;
+                try { AnimStep(); } catch (Exception ex) { Log.Info("ikonka: " + ex.Message); }
+                long wait = 100 - (sw.ElapsedMilliseconds - start);      // równe 10 klatek na sekundę
+                System.Threading.Thread.Sleep((int)Math.Max(15, wait));
+            }
+        }
+
+        private void AnimStep()
+        {
+            if (!_wantAnim)
             {
                 if (_spectrumOn) { Spectrum.Stop(); _spectrumOn = false; }
-                if (_animShown)
-                {
-                    // pauza: słupki opadają i wraca zwykła ikona
-                    bool any = false;
-                    for (int i = 0; i < 4; i++) { _bars[i] *= 0.6; any |= _bars[i] > 0.05; }
-                    if (any) { SetFrame(); return; }
-                    _icon.Icon = _image;
-                    _frame?.Dispose();
-                    _frame = null;
-                    _animShown = false;
-                }
+                if (!_animShown) { System.Threading.Thread.Sleep(200); return; }
+                // pauza: słupki opadają i wraca zwykła ikona
+                bool any = false;
+                for (int i = 0; i < 4; i++) { _bars[i] *= 0.6; any |= _bars[i] > 0.05; }
+                if (any) { Show(); return; }
+                try { _icon.Icon = _image; } catch { }
+                _animShown = false;
+                _lastKey = -1;
                 return;
             }
             if (!_spectrumOn) { Spectrum.Start(); _spectrumOn = true; }
-            _phase += 0.11;
+            _phase += 0.1;
             double[] bands = null;
             try { bands = Spectrum.Read(); } catch { }
             double total = 0;
@@ -226,49 +253,70 @@ namespace IslandPlayer
             if (total < 0.08)
                 for (int i = 0; i < 4; i++) target[i] = 0.35 + 0.3 * Math.Sin(_phase * (2.1 + i * 0.7) + i * 1.3);
             for (int i = 0; i < 4; i++)
-                _bars[i] = target[i] > _bars[i] ? _bars[i] + (target[i] - _bars[i]) * 0.7 : _bars[i] * 0.78 + target[i] * 0.22;
-            SetFrame();
+                _bars[i] = target[i] > _bars[i] ? _bars[i] + (target[i] - _bars[i]) * 0.7 : _bars[i] * 0.75 + target[i] * 0.25;
+            Show();
         }
 
-        private void SetFrame()
+        /// <summary>Ikonka dla obecnych wysokości słupków - z pamięci, a do Windowsa tylko, gdy się zmieniła.</summary>
+        private void Show()
         {
-            try
+            int accent = _accentArgb;
+            if (accent != _framesAccent)
             {
-                var acc = App.Island?.AccentColor ?? System.Windows.Media.Color.FromRgb(255, 92, 160);
-                using var bmp = new Bitmap(32, 32);
-                using (var g = Graphics.FromImage(bmp))
-                {
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    g.Clear(Color.Transparent);
-                    using (var bg = new SolidBrush(Color.FromArgb(255, 14, 14, 16)))
-                    using (var path = RoundRect(new RectangleF(0, 0, 32, 32), 8))
-                        g.FillPath(bg, path);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        var c = i == 1 ? Color.FromArgb(255, acc.R, acc.G, acc.B) : Color.White;
-                        float h = 4f + (float)Math.Clamp(_bars[i], 0, 1) * 20f;
-                        float x = 6.5f + i * 5.2f;
-                        using var b = new SolidBrush(c);
-                        using var bar = RoundRect(new RectangleF(x, 16 - h / 2, 3.6f, h), 1.8f);
-                        g.FillPath(b, bar);
-                    }
-                }
-                IntPtr hIcon = bmp.GetHicon();
-                var icon = (Icon)Icon.FromHandle(hIcon).Clone();
-                DestroyIcon(hIcon);
-                _icon.Icon = icon;
-                _frame?.Dispose();
-                _frame = icon;
-                _animShown = true;
+                foreach (var f in _frames.Values) f.Dispose();
+                _frames.Clear();
+                _framesAccent = accent;
+                _lastKey = -1;
             }
-            catch (Exception ex) { Log.Info("ikonka: " + ex.Message); }
+            int key = 0;
+            for (int i = 0; i < 4; i++) key = key * Levels + (int)Math.Round(Math.Clamp(_bars[i], 0, 1) * (Levels - 1));
+            if (key == _lastKey) return;
+            if (!_frames.TryGetValue(key, out var icon))
+            {
+                icon = Render(key, Color.FromArgb(accent));
+                if (icon == null) return;
+                _frames[key] = icon;
+            }
+            try { _icon.Icon = icon; } catch { }
+            _lastKey = key;
+            _animShown = true;
+        }
+
+        private static Icon Render(int key, Color accent)
+        {
+            var lv = new int[4];
+            for (int i = 3; i >= 0; i--) { lv[i] = key % Levels; key /= Levels; }
+            using var bmp = new Bitmap(32, 32);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                using (var bg = new SolidBrush(Color.FromArgb(255, 14, 14, 16)))
+                using (var path = RoundRect(new RectangleF(0, 0, 32, 32), 8))
+                    g.FillPath(bg, path);
+                for (int i = 0; i < 4; i++)
+                {
+                    float h = 4f + lv[i] * (20f / (Levels - 1));
+                    float x = 6.5f + i * 5.2f;
+                    using var b = new SolidBrush(i == 1 ? accent : Color.White);
+                    using var bar = RoundRect(new RectangleF(x, 16 - h / 2, 3.6f, h), 1.8f);
+                    g.FillPath(b, bar);
+                }
+            }
+            IntPtr hIcon = bmp.GetHicon();
+            var icon = (Icon)Icon.FromHandle(hIcon).Clone();
+            DestroyIcon(hIcon);
+            return icon;
         }
 
         public void Dispose()
         {
-            _anim.Stop();
+            _state.Stop();
+            _stop = true;
+            try { _animThread.Join(500); } catch { }
             if (_spectrumOn) { Spectrum.Stop(); _spectrumOn = false; }
-            _frame?.Dispose();
+            foreach (var f in _frames.Values) f.Dispose();
+            _frames.Clear();
             _icon.Visible = false;
             _icon.Dispose();
             _image.Dispose();
