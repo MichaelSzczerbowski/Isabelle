@@ -102,9 +102,12 @@ namespace IslandPlayer
         private readonly GlassBackground _glass = new GlassBackground();
         private string _glassPath;
         private BitmapSource _glassLogo;
-        private readonly Border _tabHome, _tabMusic, _tabRadio, _tabPodcasts;
+        private readonly Border _tabHome, _tabSearch, _tabMusic, _tabRadio, _tabPodcasts;
         private HomeView _home;
-        private readonly Grid _pageHome = new Grid(), _pageMusic = new Grid(), _pageRadio = new Grid(), _pagePodcasts = new Grid();
+        private SearchView _searchView;
+        private RadioView _radioView;
+        private PodcastView _podcastView;
+        private readonly Grid _pageHome = new Grid(), _pageSearch = new Grid(), _pageMusic = new Grid(), _pageRadio = new Grid(), _pagePodcasts = new Grid();
         private readonly ListBox _tracksList = MakeList();
         private readonly TextBox _search = MakeBox();
         private readonly TextBlock _folderText = new TextBlock(), _status = new TextBlock();
@@ -163,10 +166,12 @@ namespace IslandPlayer
 
             var tabs = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 44, 0) };
             _tabHome = Tab(L.T("Główna", "Home"), () => ShowTab(3));
+            _tabSearch = Tab(L.T("Szukaj", "Search"), () => ShowTab(4));
             _tabMusic = Tab(L.T("Pliki", "Files"), () => ShowTab(0));
             _tabRadio = Tab(L.T("Radio", "Radio"), () => ShowTab(1));
             _tabPodcasts = Tab(L.T("Podcasty", "Podcasts"), () => ShowTab(2));
             tabs.Children.Add(_tabHome);
+            tabs.Children.Add(_tabSearch);
             tabs.Children.Add(_tabMusic);
             tabs.Children.Add(_tabRadio);
             tabs.Children.Add(_tabPodcasts);
@@ -190,6 +195,7 @@ namespace IslandPlayer
             var pages = new Grid();
             Grid.SetRow(pages, 1);
             pages.Children.Add(_pageHome);
+            pages.Children.Add(_pageSearch);
             pages.Children.Add(_pageMusic);
             pages.Children.Add(_pageRadio);
             pages.Children.Add(_pagePodcasts);
@@ -200,6 +206,8 @@ namespace IslandPlayer
             ShowTab(3);         // jak w Spotify: zawsze zaczynamy od strony głównej
 
             KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
+            // Ctrl+F / Ctrl+K = szukaj (jak w Spotify)
+            PreviewKeyDown += (s, e) => { if ((e.Key == Key.F || e.Key == Key.K) && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; ShowTab(4); } };
 
             // kolory tła za tym, co gra: logo stacji albo okładka z wyspy
             var colorTick = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -1091,7 +1099,7 @@ namespace IslandPlayer
         }
 
         // ================= radio =================
-        private void BuildRadio() => _pageRadio.Children.Add(new RadioView(_accent));
+        private void BuildRadio() => _pageRadio.Children.Add(_radioView = new RadioView(_accent));
 
         private void UpdateGlass()
         {
@@ -1134,8 +1142,20 @@ namespace IslandPlayer
             _pageRadio.Visibility = i == 1 ? Visibility.Visible : Visibility.Collapsed;
             _pagePodcasts.Visibility = i == 2 ? Visibility.Visible : Visibility.Collapsed;
             // podcasty budujemy dopiero przy pierwszym otwarciu zakładki (wczytują listę z internetu)
-            if (i == 2 && _pagePodcasts.Children.Count == 0) _pagePodcasts.Children.Add(new PodcastView(_accent));
+            if (i == 2 && _pagePodcasts.Children.Count == 0) _pagePodcasts.Children.Add(_podcastView = new PodcastView(_accent));
+            _pageSearch.Visibility = i == 4 ? Visibility.Visible : Visibility.Collapsed;
+            if (i == 4)
+            {
+                if (_searchView == null)
+                    _pageSearch.Children.Add(_searchView = new SearchView(_accent,
+                        v => { _view = v; _search.Text = ""; RefreshSidebar(); Filter(); ShowTab(0); },
+                        key => { ShowTab(1); _radioView?.OpenCategory(key); },
+                        show => { ShowTab(2); _podcastView?.OpenShow(show); },
+                        () => { ShowTab(2); _podcastView?.OpenHome(); }));
+                _searchView.FocusBox();
+            }
             PaintTab(_tabHome, i == 3);
+            PaintTab(_tabSearch, i == 4);
             PaintTab(_tabMusic, i == 0);
             PaintTab(_tabRadio, i == 1);
             PaintTab(_tabPodcasts, i == 2);

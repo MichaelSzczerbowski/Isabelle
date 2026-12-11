@@ -144,6 +144,10 @@ namespace IslandPlayer
         public string LastAutoWrapped { get; set; } = "";
         /// <summary>Obserwowani wykonawcy (strona wykonawcy → Obserwuj) - ich nowości trafiają do powiadomień.</summary>
         public List<string> FollowedArtists { get; set; } = new List<string>();
+        /// <summary>Ostatnie wyszukiwania (zakładka Szukaj).</summary>
+        public List<string> RecentSearches { get; set; } = new List<string>();
+        /// <summary>Inteligentne losowanie: bez tego samego wykonawcy pod rząd, świeże utwory najpierw, dopasowane dodatki.</summary>
+        public bool SmartShuffle { get; set; } = true;
         // korektor dźwięku (Moja muzyka)
         /// <summary>Głośność własnego odtwarzacza (Moja muzyka i radio), 0-1.</summary>
         public double LocalVolume { get; set; } = 1;

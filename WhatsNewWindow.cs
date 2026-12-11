@@ -22,6 +22,8 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- 🔍 **Search** like Spotify – songs, artists, albums, radio and podcasts as you type (Ctrl+F)\n" +
+              "- 🔀 **Smart shuffle** – no artist twice in a row, fresh songs first, fitting extras\n" +
               "- 🖼️ **Playlist covers** – a collage of your songs or your own picture\n" +
               "- ✨ **New look** for My music, radio and podcasts – headers, tiles and a Start page everywhere\n" +
               "- 🎶 **Home page** in My music – mixes, songs for right now, forgotten gems, new artists\n" +
@@ -38,6 +40,8 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- 🔍 **Wyszukiwarka** jak w Spotify – utwory, wykonawcy, albumy, radio i podcasty już podczas pisania (Ctrl+F)\n" +
+              "- 🔀 **Inteligentne losowanie** – bez wykonawcy dwa razy pod rząd, świeże utwory najpierw, pasujące dodatki\n" +
               "- 🖼️ **Okładki playlist** – kolaż z utworów albo własny obrazek\n" +
               "- ✨ **Nowy wygląd** Mojej muzyki, radia i podcastów – nagłówki, kafelki i strona Start wszędzie\n" +
               "- 🎶 **Strona główna** w Mojej muzyce – miksy, muzyka na teraz, zapomniane perełki, nowi wykonawcy\n" +

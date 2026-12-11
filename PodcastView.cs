@@ -154,6 +154,10 @@ namespace IslandPlayer
             return new Border { CornerRadius = new CornerRadius(14), Background = Hex("#17FFFFFF"), Padding = new Thickness(14, 9, 14, 9), Margin = new Thickness(0, 0, 0, 12), Child = g };
         }
 
+        /// <summary>Z wyszukiwarki: strona podcastu / start podcastów.</summary>
+        public void OpenShow(PodcastShow show) => _ = ShowEpisodes(show);
+        public void OpenHome() { _search.Text = ""; _ = ShowTop(); }
+
         /// <summary>Start podcastów jak strona główna: kontynuuj słuchanie, nowe odcinki z subskrypcji, Twoje podcasty i popularne.</summary>
         private async Task ShowTop()
         {

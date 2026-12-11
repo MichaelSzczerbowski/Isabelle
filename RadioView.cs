@@ -195,6 +195,9 @@ namespace IslandPlayer
             Show(list, list.Count == 0 ? empty : null);
         }
 
+        /// <summary>Z wyszukiwarki: otwiera wybraną kategorię (gatunek, ranking).</summary>
+        public void OpenCategory(string key) { _search.Text = ""; Load(key); }
+
         // ================= start =================
         private const double TileW = 112;
 

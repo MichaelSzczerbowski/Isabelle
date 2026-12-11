@@ -138,6 +138,14 @@ namespace IslandPlayer
         public static void PlayTracks(IReadOnlyList<LibraryTrack> tracks, int start, bool shuffle)
         {
             if (tracks == null || tracks.Count == 0) return;
+            // inteligentne losowanie: rozrzuceni wykonawcy, świeże utwory najpierw, co kilka utworów pasujący dodatek
+            if (shuffle && App.Config.SmartShuffle && tracks.Count > 2)
+            {
+                tracks = SmartShuffle.Order(tracks, start);
+                start = 0;
+                shuffle = false;
+                if (App.Config.AutoDj) { AutoDj.WarmUpLibrary(); tracks = AutoDj.Order(tracks, 0); }
+            }
             // Auto-DJ: „losowo” = kolejka ułożona tak, żeby tempo zmieniało się płynnie
             if (App.Config.AutoDj)
             {
