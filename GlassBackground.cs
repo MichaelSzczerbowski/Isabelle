@@ -50,7 +50,8 @@ namespace IslandPlayer
                 _host.Children.Add(img);
             }
             // szyba: przyciemnienie (czytelność) + połysk od góry + delikatna winieta
-            Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(118, 8, 8, 12)) });
+            // wysoki kontrast (Windows albo Isabelle): prawie nieprzezroczysta szyba - tekst zawsze czytelny
+            Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb((byte)(A11y.HighContrast ? 236 : 118), 8, 8, 12)) });
             Children.Add(new Border
             {
                 Background = new LinearGradientBrush(new GradientStopCollection
@@ -126,6 +127,8 @@ namespace IslandPlayer
             // kolory płyną bardzo wolno - 30 kl./s wygląda tak samo jak 144, a to kilka razy mniej pracy
             // (okno przezroczyste odświeża się programowo, więc każda klatka sporo kosztuje); w tle jeszcze rzadziej
             double minDt = _hostWindow != null && !_hostWindow.IsActive && !AlwaysSmooth ? 1.0 / 15 : 1.0 / 30;
+            if (Power.Saving) minDt = 1.0 / 8;                   // na baterii: kolory płyną dalej, ale dużo taniej
+            if (A11y.HighContrast) { _last = now; return; }      // wysoki kontrast: nieruchome tło
             if ((now - _last).TotalSeconds < minDt) return;
             double dt = Math.Min(0.1, (now - _last).TotalSeconds);
             _last = now;

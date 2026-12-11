@@ -105,10 +105,14 @@ namespace IslandPlayer
     {
         private static BugReportWindow _current;
 
-        public static void ShowWindow()
+        public static void ShowWindow() => ShowWindow(null);
+
+        /// <summary>Okno zgłoszenia z gotowym opisem (np. po awarii) i zaznaczonym dołączeniem dziennika.</summary>
+        public static void ShowWindow(string prefill)
         {
             if (_current != null) { _current.Activate(); return; }
             _current = new BugReportWindow();
+            if (!string.IsNullOrEmpty(prefill)) { _current._desc.Text = prefill; _current._log.IsChecked = true; }
             _current.Closed += (s, e) => _current = null;
             _current.Show();
             _current.Activate();

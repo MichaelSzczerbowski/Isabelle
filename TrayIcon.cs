@@ -86,6 +86,7 @@ namespace IslandPlayer
             if (up != null)
                 m.Item(L.T("Zainstaluj aktualizację ", "Install update ") + up.Version.ToString(3), UpdateIcon, async () => await UpdateService.InstallAsync(UpdateService.Available));
             m.Item(L.T("Moja muzyka i radio", "My music and radio"), NoteIcon, () => LibraryWindow.ShowWindow());
+            m.Item(L.T("Pomoc i skróty", "Help and shortcuts"), BugIcon, () => HelpWindow.ShowWindow());
             m.Item("Isabelle Wrapped", ChartIcon, () => WrappedWindow.ShowWindow());
             m.Item(PartyServer.Running ? L.T("Tryb imprezy (włączony)", "Party mode (on)") : L.T("Tryb imprezy", "Party mode"), PartyIcon, () => PartyWindow.ShowWindow());
             m.Item(L.T("Isabelle w telefonie", "Isabelle on your phone"), PhoneIcon, () => CompanionWindow.ShowWindow());
@@ -187,7 +188,7 @@ namespace IslandPlayer
 
         private void AnimTick()
         {
-            bool playing = App.Config.TrayAnimation && (App.Island?.PlayingNow ?? false);
+            bool playing = App.Config.TrayAnimation && !Power.Saving && (App.Island?.PlayingNow ?? false);
             if (!playing)
             {
                 if (_spectrumOn) { Spectrum.Stop(); _spectrumOn = false; }

@@ -357,6 +357,7 @@ namespace IslandPlayer
             card.MouseLeave += (s, e) => { card.Background = Glass; btn.Opacity = 0; };
             card.MouseLeftButtonDown += (s, e) => e.Handled = true;
             card.MouseLeftButtonUp += (s, e) => play();
+            A11y.Make(card, title, play);
             return card;
         }
 
@@ -462,6 +463,7 @@ namespace IslandPlayer
             sp.MouseLeave += (s, e) => { if (btn != null) btn.Opacity = 0; else sp.Opacity = 1; };
             sp.MouseLeftButtonDown += (s, e) => e.Handled = true;
             sp.MouseLeftButtonUp += (s, e) => click();
+            A11y.Make(sp, title + (string.IsNullOrEmpty(sub) ? "" : ", " + sub), click);
             return sp;
         }
 

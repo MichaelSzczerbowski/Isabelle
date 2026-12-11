@@ -117,3 +117,17 @@ Settings are stored in `%APPDATA%\Isabelle\settings.json`.
 
 © 2026 Michael Szczerbowski. All rights reserved — see [LICENSE](LICENSE).
 The source code is public for transparency; copying, modifying or redistributing it requires the author's permission.
+
+
+## 🌐 Website · Strona
+
+https://michaelszczerbowski.github.io/Isabelle/ – served from the `docs/` folder (GitHub Pages) · strona z folderu `docs/`.
+
+## 🧪 Tests · Testy
+
+Every push is built and tested on GitHub Actions (`.github/workflows/build.yml`). Locally: `dotnet test tests/Isabelle.Tests`.
+Każde wypchnięcie kodu jest kompilowane i testowane automatycznie.
+
+## 🔏 Code signing & Microsoft Store · Podpis i Microsoft Store
+
+See [STORE.md](store/STORE.md) · Zobacz [STORE.md](store/STORE.md).

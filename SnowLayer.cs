@@ -46,7 +46,7 @@ namespace IslandPlayer
             Unloaded += (s, e) => { _check.Stop(); Hook(false); };
         }
 
-        private bool ShouldRun() => Seasonal.Winter && IsVisible && ActualWidth >= 20 && Active();
+        private bool ShouldRun() => Seasonal.Winter && !Power.Saving && IsVisible && ActualWidth >= 20 && Active();
 
         private void Hook(bool on)
         {

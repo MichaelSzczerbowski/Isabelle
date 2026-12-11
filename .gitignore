@@ -11,3 +11,10 @@ installer_log.txt
 # klucz do podpisywania aktualizacji - NIGDY nie wrzucaj go na GitHuba
 keys/
 *.sig
+
+# certyfikat do podpisu cyfrowego programu
+*.pfx
+store/pkg/
+store/*.msix
+tests/**/bin/
+tests/**/obj/

@@ -34,9 +34,14 @@
     <EmbeddedResource Include="assets\logo.png" LogicalName="applogo.png" />
   </ItemGroup>
   <ItemGroup>
+    <!-- testy, pakiet do Microsoft Store i strona internetowa to osobne rzeczy - nie wchodzą do programu -->
+    <Compile Remove="tests\**" />
+    <Compile Remove="store\**" />
+    <None Remove="tests\**;store\**;docs\**" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="QRCoder" Version="1.6.0" />
-    <!-- teledyski na pełnym ekranie (odtwarzacz YouTube) -->
   </ItemGroup>
 
 </Project>

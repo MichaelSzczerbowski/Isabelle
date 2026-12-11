@@ -150,6 +150,16 @@ namespace IslandPlayer
         public bool SmartShuffle { get; set; } = true;
         /// <summary>Ikonka przy zegarze skacze w rytm muzyki, gdy coś gra.</summary>
         public bool TrayAnimation { get; set; } = true;
+        /// <summary>Kanał aktualizacji: "stable" albo "beta" (wcześniejsze wersje testowe).</summary>
+        public string UpdateChannel { get; set; } = "stable";
+        /// <summary>Po błędzie pytaj, czy wysłać raport.</summary>
+        public bool CrashPrompt { get; set; } = true;
+        /// <summary>Dostępność: powiększenie tekstu w oknach (1.0 / 1.15 / 1.3).</summary>
+        public double TextScale { get; set; } = 1.0;
+        /// <summary>Dostępność: wysoki kontrast (ciemniejsze, mniej przezroczyste tło).</summary>
+        public bool HighContrast { get; set; }
+        /// <summary>Na baterii: wolniejsze animacje tła, bez śniegu i animowanej ikonki.</summary>
+        public bool BatterySaver { get; set; } = true;
         // korektor dźwięku (Moja muzyka)
         /// <summary>Głośność własnego odtwarzacza (Moja muzyka i radio), 0-1.</summary>
         public double LocalVolume { get; set; } = 1;

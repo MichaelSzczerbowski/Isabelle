@@ -206,6 +206,9 @@ namespace IslandPlayer
             ShowTab(3);         // jak w Spotify: zawsze zaczynamy od strony głównej
 
             KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
+            // F1 = pomoc i skróty
+            PreviewKeyDown += (s, e) => { if (e.Key == Key.F1) { e.Handled = true; HelpWindow.ShowWindow(); } };
+            A11y.ApplyTextScale(this);
             // Ctrl+F / Ctrl+K = szukaj (jak w Spotify)
             PreviewKeyDown += (s, e) => { if ((e.Key == Key.F || e.Key == Key.K) && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; ShowTab(4); } };
 
@@ -596,7 +599,11 @@ namespace IslandPlayer
             b.MouseLeave += (s, e) => { if (!selected) b.Background = Brushes.Transparent; };
             b.MouseLeftButtonDown += (s, e) => e.Handled = true;
             if (key != null)
+            {
                 b.MouseLeftButtonUp += (s, e) => { _view = key; RefreshSidebar(); Filter(); };
+                A11y.Make(b, text, () => { _view = key; RefreshSidebar(); Filter(); });
+            }
+            else A11y.Make(b, text, () => b.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent }));
             return b;
         }
 
@@ -888,6 +895,7 @@ namespace IslandPlayer
             b.MouseLeave += (s, e) => b.Background = Brushes.Transparent;
             b.MouseLeftButtonDown += (s, e) => e.Handled = true;
             b.MouseLeftButtonUp += (s, e) => click();
+            A11y.Make(b, tip, click);
             return b;
         }
 
@@ -1171,6 +1179,7 @@ namespace IslandPlayer
             };
             b.MouseLeftButtonDown += (s, e) => e.Handled = true;
             b.MouseLeftButtonUp += (s, e) => click();
+            A11y.Make(b, text, click);
             return b;
         }
 
@@ -1258,6 +1267,7 @@ namespace IslandPlayer
             b.MouseLeave += (s, e) => b.Opacity = 1;
             b.MouseLeftButtonDown += (s, e) => e.Handled = true;
             b.MouseLeftButtonUp += (s, e) => click();
+            A11y.Make(b, text, click);
             return b;
         }
 

@@ -86,6 +86,7 @@ namespace IslandPlayer
                 _capture(k, Keyboard.Modifiers);
             };
             if (welcome) ShowWelcome();
+            A11y.ApplyTextScale(this);
             else ShowPage(_lastPage);
         }
 
@@ -775,6 +776,95 @@ namespace IslandPlayer
             };
             helpRow.Children.Add(notes);
             help.Children.Add(helpRow);
+            var helpRow2 = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 0, 16, 14) };
+            foreach (var (label, act) in new (string, Action)[]
+            {
+                (L.T("Pomoc i skróty (F1)", "Help and shortcuts (F1)"), HelpWindow.ShowWindow),
+                (L.T("Historia wersji", "Version history"), WhatsNewWindow.ShowHistory),
+                (L.T("Strona Isabelle", "Isabelle website"), () => HelpWindow.Open(HelpWindow.Website)),
+                (L.T("Przewodnik powitalny", "Welcome guide"), OnboardingWindow.ShowWindow),
+            })
+            {
+                var b = PillButton(label, false);
+                b.Padding = new Thickness(14, 6, 14, 7);
+                b.Margin = new Thickness(helpRow2.Children.Count == 0 ? 0 : 8, 0, 0, 0);
+                b.MouseLeftButtonUp += (s, e) => act();
+                helpRow2.Children.Add(b);
+            }
+            help.Children.Add(new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = helpRow2 });
+            Toggle(help, L.T("Pytaj o raport po błędzie", "Ask to report errors"), L.T("gdy coś się wysypie, Isabelle zaproponuje wysłanie raportu", "when something breaks, Isabelle offers to send a report"),
+                c.CrashPrompt, v => c.CrashPrompt = v);
+
+            // kanał aktualizacji
+            var ch = Group(p, L.T("KANAŁ AKTUALIZACJI", "UPDATE CHANNEL"));
+            Segment(ch, L.T("Wersje", "Versions"), L.T("beta – nowości wcześniej, ale mogą mieć błędy", "beta – new features earlier, but may have bugs"),
+                new[] { ("stable", L.T("Stabilne", "Stable")), ("beta", "Beta") }, c.UpdateChannel, v => { c.UpdateChannel = v; _ = UpdateService.CheckAsync(); });
+
+            // ---- dostępność ----
+            var acc = Group(p, L.T("DOSTĘPNOŚĆ", "ACCESSIBILITY"));
+            Segment(acc, L.T("Wielkość tekstu w oknach", "Text size in windows"), L.T("Moja muzyka, wykonawcy, pomoc – po ponownym otwarciu okna", "My music, artists, help – after reopening the window"),
+                new[] { ("1", "100%"), ("1.15", "115%"), ("1.3", "130%") }, c.TextScale >= 1.29 ? "1.3" : c.TextScale >= 1.14 ? "1.15" : "1",
+                v => c.TextScale = double.Parse(v, System.Globalization.CultureInfo.InvariantCulture));
+            Toggle(acc, L.T("Wysoki kontrast", "High contrast"), L.T("ciemne, nieruchome tło okien – tekst zawsze czytelny (włącza się też sam z kontrastem Windows)", "dark, still window background – text always readable (also follows Windows contrast)"),
+                c.HighContrast, v => c.HighContrast = v);
+            acc.Children.Add(new TextBlock
+            {
+                Text = L.T("Klawiatura: Tab przechodzi między przyciskami i kafelkami, Enter albo spacja je włącza. Narrator i NVDA czytają nazwy przycisków.",
+                           "Keyboard: Tab moves between buttons and tiles, Enter or Space activates them. Narrator and NVDA read button names."),
+                FontSize = 12, Foreground = TextSub, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 4, 16, 14),
+            });
+
+            // ---- wydajność ----
+            var perf = Group(p, L.T("WYDAJNOŚĆ", "PERFORMANCE"));
+            Toggle(perf, L.T("Oszczędzaj baterię", "Save battery"), L.T("bez zasilacza: wolniejsze tło, bez śniegu i animowanej ikonki", "on battery: slower background, no snow or animated tray icon"),
+                c.BatterySaver, v => c.BatterySaver = v);
+            var diag = new TextBlock { FontSize = 12, Foreground = TextSub, Margin = new Thickness(18, 6, 16, 14) };
+            void Diag()
+            {
+                try
+                {
+                    var pr = System.Diagnostics.Process.GetCurrentProcess();
+                    pr.Refresh();
+                    double mb = pr.WorkingSet64 / 1024.0 / 1024.0;
+                    diag.Text = L.T("Isabelle używa teraz ", "Isabelle is using ") + mb.ToString("0") + L.T(" MB pamięci", " MB of memory") +
+                                (Power.Saving ? L.T(" · tryb oszczędzania baterii", " · battery saver on") : "");
+                }
+                catch { }
+            }
+            Diag();
+            AddRow(perf, diag);
+
+            // ---- prywatność ----
+            var priv = Group(p, L.T("PRYWATNOŚĆ I DANE", "PRIVACY AND DATA"));
+            priv.Children.Add(new TextBlock
+            {
+                Text = L.T("Wszystko zostaje na tym komputerze (%AppData%\\Isabelle). Do internetu idą tylko zapytania o okładki, teksty, wykonawców i nowości (Deezer, Apple, Wikipedia, LRCLIB), stacje i ich logo (radio-browser, strony stacji, ikony Google), podcasty (Apple) oraz – jeśli je połączysz – Spotify, Last.fm i Discord. Isabelle nie zbiera statystyk o Tobie.",
+                           "Everything stays on this computer (%AppData%\\Isabelle). Only lookups for covers, lyrics, artists and releases (Deezer, Apple, Wikipedia, LRCLIB), stations and their logos (radio-browser, station sites, Google icons), podcasts (Apple) and – if you connect them – Spotify, Last.fm and Discord go online. Isabelle doesn't collect statistics about you."),
+                FontSize = 12, Foreground = TextSub, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 12, 16, 10),
+            });
+            var privRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 0, 16, 14) };
+            var export = PillButton(L.T("Eksportuj moje dane", "Export my data"), false);
+            export.Padding = new Thickness(14, 6, 14, 7);
+            export.MouseLeftButtonUp += (s, e) =>
+            {
+                try { var zip = PrivacyTools.Export(); PrivacyTools.Reveal(zip); }
+                catch (Exception ex) { Log.Error(ex); MessageBox.Show(this, L.T("Nie udało się wyeksportować danych.", "Couldn't export the data."), "Isabelle"); }
+            };
+            privRow.Children.Add(export);
+            var wipe = PillButton(L.T("Usuń wszystkie dane", "Delete all data"), false);
+            wipe.Padding = new Thickness(14, 6, 14, 7);
+            wipe.Margin = new Thickness(8, 0, 0, 0);
+            ((TextBlock)wipe.Child).Foreground = new SolidColorBrush(Color.FromRgb(255, 110, 100));
+            wipe.MouseLeftButtonUp += (s, e) =>
+            {
+                var r = MessageBox.Show(this,
+                    L.T("Usunąć historię słuchania, playlisty, polubione, Wrapped, połączenia z kontami i ustawienia?\n\nTwoje pliki z muzyką zostaną nietknięte. Isabelle uruchomi się od nowa jak świeżo zainstalowana. Najpierw możesz zrobić „Eksportuj moje dane”.",
+                        "Delete listening history, playlists, likes, Wrapped, account connections and settings?\n\nYour music files stay untouched. Isabelle restarts like a fresh install. You can “Export my data” first."),
+                    "Isabelle", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                if (r == MessageBoxResult.Yes) PrivacyTools.DeleteEverythingAndRestart();
+            };
+            privRow.Children.Add(wipe);
+            priv.Children.Add(privRow);
 
             void UpdateUi()
             {

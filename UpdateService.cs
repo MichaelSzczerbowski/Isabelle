@@ -23,7 +23,20 @@ namespace IslandPlayer
         /// <summary>Repozytorium na GitHubie: "login/nazwa". Ustaw po założeniu repozytorium.</summary>
         public const string Repo = "MichaelSzczerbowski/Isabelle";
 
-        public static bool Configured => !Repo.StartsWith("TWOJ-LOGIN", StringComparison.Ordinal);
+        public static bool Configured => !Repo.StartsWith("TWOJ-LOGIN", StringComparison.Ordinal) && !IsStorePackage;
+
+        /// <summary>Wersja z Microsoft Store aktualizuje się przez Store - własne aktualizacje są wtedy wyłączone.</summary>
+        public static bool IsStorePackage
+        {
+            get
+            {
+                if (_packaged.HasValue) return _packaged.Value;
+                try { _packaged = global::Windows.ApplicationModel.Package.Current?.Id != null; }
+                catch { _packaged = false; }
+                return _packaged.Value;
+            }
+        }
+        private static bool? _packaged;
         public static UpdateInfo Available { get; private set; }
         public static event Action<UpdateInfo> Found;
 
@@ -52,10 +65,26 @@ namespace IslandPlayer
             if (!Configured) return null;
             try
             {
-                string json = await Http.GetStringAsync("https://api.github.com/repos/" + Repo + "/releases/latest");
+                bool beta = App.Config?.UpdateChannel == "beta";
+                // kanał beta: najnowsze wydanie, także oznaczone jako „pre-release”; stabilny - tylko /latest
+                string json = await Http.GetStringAsync("https://api.github.com/repos/" + Repo + (beta ? "/releases?per_page=15" : "/releases/latest"));
                 using (var doc = JsonDocument.Parse(json))
                 {
                     var root = doc.RootElement;
+                    if (beta)
+                    {
+                        JsonElement best = default;
+                        Version bestVer = null;
+                        foreach (var r in root.EnumerateArray())
+                        {
+                            if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) continue;
+                            string t = r.GetProperty("tag_name").GetString() ?? "";
+                            if (!Version.TryParse(t.TrimStart('v', 'V'), out var v)) continue;
+                            if (bestVer == null || v > bestVer) { bestVer = v; best = r; }
+                        }
+                        if (bestVer == null) return null;
+                        root = best;
+                    }
                     string tag = root.GetProperty("tag_name").GetString() ?? "";
                     if (!Version.TryParse(tag.TrimStart('v', 'V'), out var ver)) return null;
                     ver = new Version(ver.Major, ver.Minor, Math.Max(0, ver.Build));

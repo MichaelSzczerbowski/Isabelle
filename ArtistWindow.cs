@@ -79,6 +79,7 @@ namespace IslandPlayer
             Content = outer;
 
             KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
+            A11y.ApplyTextScale(this);
             MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed && e.OriginalSource == inner) try { DragMove(); } catch { } };
             Deactivated += (s, e) => { if (IsLoaded && !_keepOpen) Close(); };   // klik poza okno zamyka, jak inne okna Isabelle
         }
@@ -649,6 +650,7 @@ namespace IslandPlayer
             b.MouseLeave += (s, e) => b.Opacity = 1;
             b.MouseLeftButtonDown += (s, e) => e.Handled = true;
             b.MouseLeftButtonUp += (s, e) => click();
+            A11y.Make(b, text, click);
             return b;
         }
 

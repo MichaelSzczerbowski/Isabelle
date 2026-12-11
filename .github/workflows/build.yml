@@ -1,0 +1,35 @@
+name: Build i testy
+
+# Przy każdym wypchnięciu kodu: kompilacja i testy. Przy tagu v* (np. v1.9.0): dodatkowo gotowy plik do wydania.
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Kompilacja
+        run: dotnet build IslandPlayer.csproj -c Release
+
+      - name: Testy
+        run: dotnet test tests/Isabelle.Tests/Isabelle.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Plik do wydania (tylko przy tagu)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: dotnet publish IslandPlayer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
+
+      - name: Zapisz plik (tylko przy tagu)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Isabelle-${{ github.ref_name }}
+          path: publish/Isabelle.exe

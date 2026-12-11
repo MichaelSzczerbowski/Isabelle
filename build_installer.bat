@@ -31,6 +31,21 @@ if not exist installer mkdir installer
 copy /y "publish\Isabelle.exe" "installer\Isabelle-Setup.exe" >nul
 if errorlevel 1 goto :fail
 
+rem ---- podpis cyfrowy (Authenticode): bez ostrzezenia "nieznany wydawca" w Windows ----
+rem Wystarczy polozyc certyfikat jako keys\codesign.pfx i ustawic haslo w zmiennej ISABELLE_SIGN_PASS.
+rem Bez certyfikatu ten krok jest po prostu pomijany.
+if not exist "keys\codesign.pfx" goto :nosign
+set "SIGNTOOL="
+for /f "delims=" %%i in ('dir /b /s "%ProgramFiles(x86)%\Windows Kits\10\bin\*signtool.exe" 2^>nul ^| findstr /i "x64"') do set "SIGNTOOL=%%i"
+if not defined SIGNTOOL (
+    echo Nie znaleziono signtool.exe - zainstaluj Windows SDK, zeby podpisywac program
+    goto :nosign
+)
+echo Podpisuje cyfrowo Isabelle-Setup.exe...
+"%SIGNTOOL%" sign /f "keys\codesign.pfx" /p "%ISABELLE_SIGN_PASS%" /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "Isabelle" "installer\Isabelle-Setup.exe" >> installer_log.txt 2>&1
+if errorlevel 1 echo Podpis cyfrowy sie nie udal - szczegoly w installer_log.txt
+:nosign
+
 echo [2/2] Podpisuje instalator...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$r = New-Object System.Security.Cryptography.RSACryptoServiceProvider; $r.FromXmlString([IO.File]::ReadAllText('keys\private.xml')); $d = [IO.File]::ReadAllBytes('installer\Isabelle-Setup.exe'); $s = $r.SignData($d, 'SHA256'); [IO.File]::WriteAllText('installer\Isabelle-Setup.exe.sig', [Convert]::ToBase64String($s))" >> installer_log.txt 2>&1
 if not exist "installer\Isabelle-Setup.exe.sig" goto :fail

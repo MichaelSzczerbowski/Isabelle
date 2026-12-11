@@ -84,8 +84,13 @@ namespace IslandPlayer
             {
                 Log.Error(ex.Exception);
                 ex.Handled = true;
+                CrashReporter.OnError(ex.Exception);
             };
-            AppDomain.CurrentDomain.UnhandledException += (s, ex) => Log.Error(ex.ExceptionObject as Exception);
+            AppDomain.CurrentDomain.UnhandledException += (s, ex) =>
+            {
+                Log.Error(ex.ExceptionObject as Exception);
+                CrashReporter.OnFatal(ex.ExceptionObject as Exception);   // program się zamyka - zapytamy przy następnym starcie
+            };
 
             Config = Settings.Load();
             L.Init(Config.Language);
@@ -110,8 +115,9 @@ namespace IslandPlayer
             {
                 Config.FirstRun = false;
                 Config.Save();
-                ShowSettings(true);
+                OnboardingWindow.ShowWindow();
             }
+            else CrashReporter.AskAfterCrash();
         }
 
         /// <summary>Sprawdza aktualizacje 20 s po starcie, potem co 12 godzin.</summary>

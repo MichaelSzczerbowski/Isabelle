@@ -22,6 +22,9 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- ✨ **Welcome guide** on first launch, help window (F1) and version history\n" +
+              "- 🐞 **Automatic error reports** – one click sends the details\n" +
+              "- 🔒 **Privacy** – export or delete all your data; accessibility and battery saver in settings\n" +
               "- 🎚️ **Animated tray icon** – the bars by the clock bounce to the music\n" +
               "- 🔍 **Search** like Spotify – songs, artists, albums, radio and podcasts as you type (Ctrl+F)\n" +
               "- 🔀 **Smart shuffle** – no artist twice in a row, fresh songs first, fitting extras\n" +
@@ -41,6 +44,9 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- ✨ **Przewodnik powitalny** przy pierwszym uruchomieniu, okno pomocy (F1) i historia wersji\n" +
+              "- 🐞 **Automatyczne raporty błędów** – jedno kliknięcie wysyła szczegóły\n" +
+              "- 🔒 **Prywatność** – eksport i usuwanie danych; dostępność i oszczędzanie baterii w ustawieniach\n" +
               "- 🎚️ **Animowana ikonka** – słupki przy zegarze skaczą w rytm muzyki\n" +
               "- 🔍 **Wyszukiwarka** jak w Spotify – utwory, wykonawcy, albumy, radio i podcasty już podczas pisania (Ctrl+F)\n" +
               "- 🔀 **Inteligentne losowanie** – bez wykonawcy dwa razy pod rząd, świeże utwory najpierw, pasujące dodatki\n" +
@@ -79,10 +85,16 @@ namespace IslandPlayer
         /// <summary>Z ustawień: „Co nowego w tej wersji”.</summary>
         public static void ShowNow() => new WhatsNewWindow().Show();
 
+        /// <summary>Historia wszystkich wersji (opisy wydań z GitHuba).</summary>
+        public static void ShowHistory() => new WhatsNewWindow(history: true).Show();
+
+        private readonly bool _history;
+
         private readonly StackPanel _content = new StackPanel();
 
-        private WhatsNewWindow()
+        private WhatsNewWindow(bool history = false)
         {
+            _history = history;
             Title = L.T("Isabelle – co nowego", "Isabelle – what's new");
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
@@ -129,8 +141,8 @@ namespace IslandPlayer
             var head = new Grid { Background = Brushes.Transparent };
             head.MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
             var titles = new StackPanel();
-            titles.Children.Add(new TextBlock { Text = L.T("Co nowego", "What's new"), FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = B("#B3FFFFFF") });
-            titles.Children.Add(new TextBlock { Text = "Isabelle " + UpdateService.Current.ToString(3), FontSize = 26, FontWeight = FontWeights.Bold });
+            titles.Children.Add(new TextBlock { Text = history ? "Isabelle" : L.T("Co nowego", "What's new"), FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = B("#B3FFFFFF") });
+            titles.Children.Add(new TextBlock { Text = history ? L.T("Historia wersji", "Version history") : "Isabelle " + UpdateService.Current.ToString(3), FontSize = 26, FontWeight = FontWeights.Bold });
             head.Children.Add(titles);
             sp.Children.Add(head);
 
@@ -148,7 +160,36 @@ namespace IslandPlayer
             sp.Children.Add(buttons);
 
             KeyDown += (s, e) => { if (e.Key == Key.Escape || e.Key == Key.Enter) Close(); };
-            Loaded += async (s, e) => Render(await LoadNotes() ?? Fallback);
+            Loaded += async (s, e) => Render((history ? await LoadHistory() : await LoadNotes()) ?? Fallback);
+        }
+
+        /// <summary>Opisy ostatnich wydań jako jeden tekst: „## 1.8.0 · 11 grudnia 2026” + lista zmian.</summary>
+        private static async Task<string> LoadHistory()
+        {
+            try
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("Isabelle/" + UpdateService.Current.ToString(3));
+                string json = await http.GetStringAsync("https://api.github.com/repos/MichaelSzczerbowski/Isabelle/releases?per_page=20");
+                using var doc = JsonDocument.Parse(json);
+                var sb = new System.Text.StringBuilder();
+                var culture = L.En ? new System.Globalization.CultureInfo("en-US") : new System.Globalization.CultureInfo("pl-PL");
+                foreach (var r in doc.RootElement.EnumerateArray())
+                {
+                    if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) continue;
+                    string tag = (r.GetProperty("tag_name").GetString() ?? "").TrimStart('v', 'V');
+                    string date = r.TryGetProperty("published_at", out var pa) && DateTime.TryParse(pa.GetString(), out var dt) ? " · " + dt.ToString("d MMMM yyyy", culture) : "";
+                    bool pre = r.TryGetProperty("prerelease", out var p) && p.GetBoolean();
+                    sb.Append("## ").Append(tag).Append(pre ? " (beta)" : "").Append(date).Append('\n');
+                    string body = r.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
+                    // nagłówki z opisu wydania spłaszczamy, żeby wersje były jedynymi nagłówkami
+                    foreach (var line in body.Replace("\r", "").Split('\n'))
+                        sb.Append(line.TrimStart().StartsWith("#") ? "- **" + line.TrimStart('#', ' ') + "**" : line).Append('\n');
+                    sb.Append('\n');
+                }
+                return sb.Length == 0 ? null : sb.ToString();
+            }
+            catch { return null; }
         }
 
         private static async Task<string> LoadNotes()
