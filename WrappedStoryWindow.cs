@@ -5,8 +5,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Interop;
 using System.Windows.Media.Effects;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Media.Core;
+using Windows.Storage;
 
 namespace IslandPlayer
 {
@@ -58,6 +61,7 @@ namespace IslandPlayer
         private double _offset;                 // przeskoki między planszami
         private Windows.Media.Playback.MediaPlayer _music;
         private bool _exporting, _closed;
+        private string _savedPath;              // filmik już zapisany - drugi raz nie renderujemy
 
         private WrappedStoryWindow(WrappedVideo.Data d, string period)
         {
@@ -112,7 +116,8 @@ namespace IslandPlayer
 
             // na koniec: zapisz / statystyki / jeszcze raz
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-            row.Children.Add(Button(L.T("Zapisz na TikToka", "Save for TikTok"), true, Export));
+            row.Children.Add(Button(L.T("Udostępnij", "Share"), true, Share));
+            row.Children.Add(Button(L.T("Zapisz", "Save"), false, Save));
             row.Children.Add(Button(L.T("Jeszcze raz", "Replay"), false, Replay));
             _end.Children.Add(row);
             var stats = new TextBlock { Text = L.T("Zobacz wszystkie statystyki", "See all stats"), FontSize = 13, Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0), Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline };
@@ -226,25 +231,79 @@ namespace IslandPlayer
             if (_music != null) { _music.Volume = 0.8; StartMusic(); }
         }
 
-        private async void Export()
+        /// <summary>Renderuje MP4 (raz) i zwraca ścieżkę, null przy błędzie.</summary>
+        private async Task<string> Export()
         {
-            if (_exporting) return;
+            if (_savedPath != null && System.IO.File.Exists(_savedPath)) return _savedPath;
+            if (_exporting) return null;
             _exporting = true;
             try
             {
-                string path = await WrappedVideo.ExportAsync(_data, (p, msg) => { if (!_closed) _status.Text = msg + "  " + Math.Round(p * 100) + "%"; });
-                if (!_closed) _status.Text = L.T("Zapisano w Wideo → Isabelle Wrapped", "Saved to Videos → Isabelle Wrapped");
-                WrappedVideo.Reveal(path);
+                _savedPath = await WrappedVideo.ExportAsync(_data, (p, msg) => { if (!_closed) _status.Text = msg + "  " + Math.Round(p * 100) + "%"; });
+                return _savedPath;
             }
             catch (Exception ex)
             {
                 Log.Error(ex);
                 if (!_closed) _status.Text = ex is InvalidOperationException ? ex.Message : L.T("Nie udało się zapisać filmiku.", "Couldn't save the video.");
+                return null;
             }
             finally
             {
                 _exporting = false;
                 if (_closed) WrappedVideo.Cleanup(_data);
+            }
+        }
+
+        private async void Save()
+        {
+            string path = await Export();
+            if (path == null) return;
+            if (!_closed) _status.Text = L.T("Zapisano w Wideo → Isabelle Wrapped", "Saved to Videos → Isabelle Wrapped");
+            WrappedVideo.Reveal(path);
+        }
+
+        [System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("3A3DCD6C-3EAB-43DC-BCDE-45671CE800C8"),
+         System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IDataTransferManagerInterop
+        {
+            IntPtr GetForWindow([System.Runtime.InteropServices.In] IntPtr appWindow, [System.Runtime.InteropServices.In] ref Guid riid);
+            void ShowShareUIForWindow(IntPtr appWindow);
+        }
+        private static Guid DtmIid = new Guid(0xa5caee9b, 0x8708, 0x49d1, 0x8d, 0x36, 0x67, 0xd2, 0x5a, 0x8d, 0xa0, 0x0c);
+
+        /// <summary>
+        /// Okno „Udostępnij” z Windowsa: WhatsApp, Messenger, poczta, wysyłanie na telefon (Łącze z telefonem),
+        /// udostępnianie w pobliżu - stamtąd filmik ląduje np. na story na Instagramie.
+        /// </summary>
+        private async void Share()
+        {
+            string path = await Export();
+            if (path == null || _closed) return;
+            try
+            {
+                var file = await StorageFile.GetFileFromPathAsync(path);
+                IntPtr hwnd = new WindowInteropHelper(this).Handle;
+                Topmost = false;                                   // okno udostępniania ma być nad filmikiem
+                var interop = DataTransferManager.As<IDataTransferManagerInterop>();
+                var dtm = WinRT.MarshalInterface<DataTransferManager>.FromAbi(interop.GetForWindow(hwnd, DtmIid));
+                void OnRequested(DataTransferManager sender, DataRequestedEventArgs args)
+                {
+                    sender.DataRequested -= OnRequested;
+                    var data = args.Request.Data;
+                    data.Properties.Title = "Isabelle Wrapped";
+                    data.Properties.Description = L.T("Mój Wrapped z Isabelle", "My Isabelle Wrapped");
+                    data.SetStorageItems(new IStorageItem[] { file });
+                }
+                dtm.DataRequested += OnRequested;
+                interop.ShowShareUIForWindow(hwnd);
+                _status.Text = L.T("Na story na Instagramie: wyślij filmik na telefon i wrzuć go z galerii.", "For an Instagram story: send the video to your phone and post it from the gallery.");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+                _status.Text = L.T("Nie udało się otworzyć udostępniania – filmik jest w Wideo → Isabelle Wrapped.", "Couldn't open sharing – the video is in Videos → Isabelle Wrapped.");
+                WrappedVideo.Reveal(path);
             }
         }
     }
