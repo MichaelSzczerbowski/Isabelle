@@ -26,7 +26,7 @@ namespace IslandPlayer
     {
         public const int W = 1080, H = 1920;
         private const int Fps = 20;
-        public const double SceneLen = 6.0;
+        public const double SceneLen = 5.0;
         public const double Duration = SceneLen * 5;
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
 
