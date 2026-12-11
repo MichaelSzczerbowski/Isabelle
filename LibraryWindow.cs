@@ -465,8 +465,7 @@ namespace IslandPlayer
                 };
                 _side.Children.Add(item);
             }
-            var add = SideItem("+  " + L.T("Nowa playlista", "New playlist"), -1, null, null);
-            ((TextBlock)((DockPanel)add.Child).Children[^1]).Foreground = TextSub;
+            var add = SideItem(L.T("Nowa playlista", "New playlist"), -1, null, null, SideArt(null, "add"), L.T("Utwórz pustą playlistę", "Create an empty playlist"));
             add.MouseLeftButtonUp += (s, e) =>
             {
                 var n = InputDialog.Ask(this, L.T("Nowa playlista", "New playlist"), "", L.T("Utwórz", "Create"));
@@ -477,8 +476,7 @@ namespace IslandPlayer
                 Filter();
             };
             _side.Children.Add(add);
-            var imp = SideItem("↓  " + L.T("Import ze Spotify", "Import from Spotify"), -1, null, null);
-            ((TextBlock)((DockPanel)imp.Child).Children[^1]).Foreground = TextSub;
+            var imp = SideItem(L.T("Import ze Spotify", "Import from Spotify"), -1, null, null, SideArt(null, "import"), L.T("Przenieś swoje playlisty", "Bring your playlists over"));
             imp.MouseLeftButtonUp += (s, e) => SpotifyImportWindow.Open(this);
             _side.Children.Add(imp);
         }
