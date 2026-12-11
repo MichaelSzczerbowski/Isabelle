@@ -32,7 +32,7 @@ namespace IslandPlayer
         private readonly TextBox _box = new TextBox();
         private readonly StackPanel _body = new StackPanel { Margin = new Thickness(0, 0, 0, 16) };
         private readonly ScrollViewer _scroll;
-        private readonly System.Windows.Threading.DispatcherTimer _debounce = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(280) };
+        private readonly System.Windows.Threading.DispatcherTimer _debounce = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(320) };
         private int _id;
 
         public SearchView(SolidColorBrush accent, Action<string> openView, Action<string> openRadio, Action<PodcastShow> openPodcast, Action openPodcasts)
@@ -235,28 +235,28 @@ namespace IslandPlayer
                     allArtists.Add((a.name, a.pic, a.fans > 0 ? a.fans.ToString("N0") + L.T(" fanów", " fans") : L.T("Wykonawca", "Artist")));
 
             // utwory: Twoje najpierw, potem z katalogu (bez tych, które już masz)
-            var songs = new List<(string title, string artist, ImageSource img, string time, Action play, bool local)>();
+            var songs = new List<(string title, string artist, string img, string time, Action play, bool local)>();
             for (int i = 0; i < tracks.Count && songs.Count < 4; i++)
             {
                 var t = tracks[i];
                 int idx = i;
-                songs.Add((t.Title, t.Artist, Local(t.CoverPath, 80), t.Time, () => { Remember(q); LocalPlayer.PlayTracks(tracks, idx, false); }, true));
+                songs.Add((t.Title, t.Artist, t.CoverPath, t.Time, () => { Remember(q); LocalPlayer.PlayTracks(tracks, idx, false); }, true));
             }
             foreach (var t in online.Tracks)
             {
                 if (songs.Count >= 4) break;
                 if (tracks.Any(x => N(x.Title) == N(t.title) && N(ListeningHistory.MainArtist(x.Artist)) == N(t.artist))) continue;
                 var tt = t;
-                songs.Add((t.title, t.artist + (SpotifyService.CanPlay ? "" : L.T("  ·  fragment", "  ·  preview")), Remote(t.cover),
+                songs.Add((t.title, t.artist + (SpotifyService.CanPlay ? "" : L.T("  ·  fragment", "  ·  preview")), t.cover,
                            t.sec > 0 ? (t.sec / 60) + ":" + (t.sec % 60).ToString("00") : "", () => { Remember(q); _ = PlayOutside(tt.title, tt.artist, tt.preview, tt.cover); }, false));
             }
 
             // ---- najlepszy wynik + utwory ----
             FrameworkElement top = null;
             var exactArtist = allArtists.FirstOrDefault(a => N(a.name) == N(q));
-            if (exactArtist.name != null) top = TopCard(exactArtist.name, L.T("Wykonawca", "Artist"), exactArtist.pic, null, true, () => { Remember(q); ArtistWindow.ShowArtist(exactArtist.name); });
-            else if (songs.Count > 0) { var s0 = songs[0]; top = TopCard(s0.title, L.T("Utwór · ", "Song · ") + ListeningHistory.MainArtist(s0.artist), null, s0.img, false, s0.play); }
-            else if (allArtists.Count > 0) { var a0 = allArtists[0]; top = TopCard(a0.name, L.T("Wykonawca", "Artist"), a0.pic, null, true, () => { Remember(q); ArtistWindow.ShowArtist(a0.name); }); }
+            if (exactArtist.name != null) top = TopCard(exactArtist.name, L.T("Wykonawca", "Artist"), exactArtist.pic, true, () => { Remember(q); ArtistWindow.ShowArtist(exactArtist.name); });
+            else if (songs.Count > 0) { var s0 = songs[0]; top = TopCard(s0.title, L.T("Utwór · ", "Song · ") + ListeningHistory.MainArtist(s0.artist), s0.img, false, s0.play); }
+            else if (allArtists.Count > 0) { var a0 = allArtists[0]; top = TopCard(a0.name, L.T("Wykonawca", "Artist"), a0.pic, true, () => { Remember(q); ArtistWindow.ShowArtist(a0.name); }); }
 
             if (top != null || songs.Count > 0)
             {
@@ -279,20 +279,20 @@ namespace IslandPlayer
             if (allArtists.Count > 0)
             {
                 _body.Children.Add(Section(L.T("Wykonawcy", "Artists")));
-                _body.Children.Add(Rows(allArtists.Take(5).Select(a => (FrameworkElement)Tile(a.name, a.sub, Remote(a.pic), true, () => { Remember(q); ArtistWindow.ShowArtist(a.name); })).ToList()));
+                _body.Children.Add(Rows(allArtists.Take(5).Select(a => (FrameworkElement)Tile(a.name, a.sub, a.pic, true, () => { Remember(q); ArtistWindow.ShowArtist(a.name); })).ToList()));
             }
             if (albums.Count > 0)
             {
                 _body.Children.Add(Section(L.T("Albumy", "Albums")));
                 _body.Children.Add(Rows(albums.Take(5).Select(al => (FrameworkElement)Tile(al[0].Album, ListeningHistory.MainArtist(al[0].Artist),
-                    Local(al.Select(t => t.CoverPath).FirstOrDefault(c => !string.IsNullOrEmpty(c) && System.IO.File.Exists(c)), 300), false,
+                    al.Select(t => t.CoverPath).FirstOrDefault(c => !string.IsNullOrEmpty(c)), false,
                     () => { Remember(q); LocalPlayer.PlayTracks(al, 0, false); }, play: true)).ToList()));
             }
             if (playlists.Count > 0)
             {
                 _body.Children.Add(Section(L.T("Playlisty", "Playlists")));
                 _body.Children.Add(Rows(playlists.Select(p => (FrameworkElement)Tile(p.Name, p.Paths.Count + L.T(" utworów", " songs"),
-                    !string.IsNullOrEmpty(p.Cover) && System.IO.File.Exists(p.Cover) ? Local(p.Cover, 300) : null, false, () => { Remember(q); _openView("pl:" + p.Id); })).ToList()));
+                    string.IsNullOrEmpty(p.Cover) ? null : p.Cover, false, () => { Remember(q); _openView("pl:" + p.Id); })).ToList()));
             }
             if (online.Stations.Count > 0)
             {
@@ -302,7 +302,7 @@ namespace IslandPlayer
             if (online.Podcasts.Count > 0)
             {
                 _body.Children.Add(Section(L.T("Podcasty", "Podcasts")));
-                _body.Children.Add(Rows(online.Podcasts.Select(p => (FrameworkElement)Tile(p.Title, p.Author, Remote(p.Art), false, () => { Remember(q); _openPodcast(p); })).ToList()));
+                _body.Children.Add(Rows(online.Podcasts.Select(p => (FrameworkElement)Tile(p.Title, p.Author, p.Art, false, () => { Remember(q); _openPodcast(p); })).ToList()));
             }
             if (online.Done && _body.Children.Count == 0)
                 _body.Children.Add(new TextBlock
@@ -344,18 +344,13 @@ namespace IslandPlayer
         private static Border PlayButton(double size) => new Border
         {
             Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), Background = Brushes.White, Opacity = 0, IsHitTestVisible = false,
-            Effect = new DropShadowEffect { BlurRadius = 10, ShadowDepth = 2, Opacity = 0.4, Direction = 270 },
             Child = new Path { Data = Geometry.Parse("M0,0 L9,5.5 L0,11 Z"), Fill = Brushes.Black, Width = size * 0.34, Height = size * 0.38, Stretch = Stretch.Uniform, Margin = new Thickness(size * 0.07, 0, 0, 0) },
         };
 
-        private FrameworkElement TopCard(string title, string kind, string picUrl, ImageSource img, bool round, Action click)
+        private FrameworkElement TopCard(string title, string kind, string src, bool round, Action click)
         {
             var sp = new StackPanel { Margin = new Thickness(20) };
-            var image = img ?? Remote(picUrl);
-            FrameworkElement pic = round
-                ? new Ellipse { Width = 92, Height = 92, Fill = image != null ? new ImageBrush(image) { Stretch = Stretch.UniformToFill } : (Brush)Hex("#22FFFFFF"), HorizontalAlignment = HorizontalAlignment.Left, Effect = new DropShadowEffect { BlurRadius = 18, ShadowDepth = 4, Opacity = 0.45, Direction = 270 } }
-                : new Border { Width = 92, Height = 92, CornerRadius = new CornerRadius(8), Background = image != null ? new ImageBrush(image) { Stretch = Stretch.UniformToFill } : (Brush)Hex("#22FFFFFF"), HorizontalAlignment = HorizontalAlignment.Left, Effect = new DropShadowEffect { BlurRadius = 18, ShadowDepth = 4, Opacity = 0.45, Direction = 270 } };
-            sp.Children.Add(pic);
+            sp.Children.Add(Pic(src, 92, round, round ? 46 : 8, 200));
             sp.Children.Add(new TextBlock { Text = title, FontSize = 28, FontWeight = FontWeights.Bold, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 16, 0, 4) });
             var tag = new Border { CornerRadius = new CornerRadius(12), Background = Hex("#40000000"), Padding = new Thickness(10, 3, 10, 4), HorizontalAlignment = HorizontalAlignment.Left, Child = new TextBlock { Text = kind, FontSize = 12.5, FontWeight = FontWeights.SemiBold } };
             sp.Children.Add(tag);
@@ -376,14 +371,16 @@ namespace IslandPlayer
             return card;
         }
 
-        private FrameworkElement SongRow(string title, string artist, ImageSource img, string time, Action play, bool local)
+        private FrameworkElement SongRow(string title, string artist, string img, string time, Action play, bool local)
         {
             var g = new Grid { Height = 52 };
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
             g.ColumnDefinitions.Add(new ColumnDefinition());
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var art = new Grid { Width = 40, Height = 40, Clip = new RectangleGeometry(new Rect(0, 0, 40, 40), 5, 5), HorizontalAlignment = HorizontalAlignment.Left };
-            art.Children.Add(new Border { Background = img != null ? new ImageBrush(img) { Stretch = Stretch.UniformToFill } : (Brush)Hex("#22FFFFFF") });
+            var cover = new Border { Background = Hex("#22FFFFFF") };
+            ImageCache.Load(img, 80, im => cover.Background = new ImageBrush(im) { Stretch = Stretch.UniformToFill });
+            art.Children.Add(cover);
             var dim = new Border { Background = Hex("#80000000"), Opacity = 0, Child = new Path { Data = Geometry.Parse("M0,0 L9,5.5 L0,11 Z"), Fill = Brushes.White, Width = 11, Height = 13, Stretch = Stretch.Uniform } };
             art.Children.Add(dim);
             g.Children.Add(art);
@@ -408,12 +405,12 @@ namespace IslandPlayer
             return row;
         }
 
-        private FrameworkElement Tile(string title, string sub, ImageSource img, bool round, Action click, bool play = false)
+        private FrameworkElement Tile(string title, string sub, string img, bool round, Action click, bool play = false)
         {
             var sp = new StackPanel { Width = TileW, Margin = new Thickness(0, 0, 16, 16), Cursor = Cursors.Hand, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left };
             var pic = new Grid { Width = TileW, Height = round ? TileW - 10 : TileW };
-            if (round) pic.Children.Add(new Ellipse { Width = TileW - 10, Height = TileW - 10, HorizontalAlignment = HorizontalAlignment.Left, Fill = img != null ? new ImageBrush(img) { Stretch = Stretch.UniformToFill } : (Brush)Hex("#22FFFFFF") });
-            else if (img != null) pic.Children.Add(new Border { CornerRadius = new CornerRadius(10), Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill } });
+            if (round) pic.Children.Add(Pic(img, TileW - 10, true, 0, 300));
+            else if (img != null) pic.Children.Add(Pic(img, TileW, false, 10, 300));
             else pic.Children.Add(LibIcons.Tile("playlist", TileW, _accent));
             Border btn = null;
             if (play)
@@ -453,8 +450,7 @@ namespace IslandPlayer
             {
                 string path = await RadioArt.LogoFile(st);
                 if (path == null) return;
-                var img = Local(path, 300);
-                if (img != null) { host.Child = null; host.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }; }
+                ImageCache.Load(path, 300, img => { host.Child = null; host.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }; });
             }
             catch { }
         }
@@ -481,37 +477,21 @@ namespace IslandPlayer
         }
 
         // ================= obrazki =================
-        private static ImageSource Local(string path, int w)
+        /// <summary>Kwadrat albo koło, w które obrazek wpada, gdy wczyta się w tle (bez przycinania okna).</summary>
+        private static FrameworkElement Pic(string src, double size, bool round, double radius, int px)
         {
-            if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return null;
-            try
+            if (round)
             {
-                var b = new BitmapImage();
-                b.BeginInit();
-                b.UriSource = new Uri(path);
-                b.DecodePixelWidth = w;
-                b.CacheOption = BitmapCacheOption.OnLoad;
-                b.EndInit();
-                b.Freeze();
-                return b;
+                var e = new Ellipse { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left, Fill = Hex("#22FFFFFF") };
+                ImageCache.Load(src, px, im => e.Fill = new ImageBrush(im) { Stretch = Stretch.UniformToFill });
+                return e;
             }
-            catch { return null; }
+            var b = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius), HorizontalAlignment = HorizontalAlignment.Left, Background = Hex("#22FFFFFF") };
+            ImageCache.Load(src, px, im => b.Background = new ImageBrush(im) { Stretch = Stretch.UniformToFill });
+            return b;
         }
 
-        private static ImageSource Remote(string url)
-        {
-            if (string.IsNullOrEmpty(url)) return null;
-            try
-            {
-                var b = new BitmapImage();
-                b.BeginInit();
-                b.UriSource = new Uri(url);
-                b.DecodePixelWidth = 300;
-                b.EndInit();
-                return b;
-            }
-            catch { return null; }
-        }
+
 
         private static SolidColorBrush Hex(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex);
     }

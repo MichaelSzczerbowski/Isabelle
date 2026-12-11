@@ -365,7 +365,6 @@ namespace IslandPlayer
             return new Border
             {
                 Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), Background = Brushes.White, Opacity = 0, VerticalAlignment = VerticalAlignment.Center,
-                Effect = new DropShadowEffect { BlurRadius = 10, ShadowDepth = 2, Opacity = 0.4, Direction = 270 },
                 Child = new System.Windows.Shapes.Path { Data = Geometry.Parse("M0,0 L9,5.5 L0,11 Z"), Fill = Brushes.Black, Width = size * 0.34, Height = size * 0.38, Stretch = Stretch.Uniform, Margin = new Thickness(size * 0.07, 0, 0, 0) },
             };
         }
