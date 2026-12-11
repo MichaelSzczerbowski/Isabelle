@@ -22,6 +22,7 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- 🖼️ **Playlist covers** – a collage of your songs or your own picture\n" +
               "- ✨ **New look** for My music, radio and podcasts – headers, tiles and a Start page everywhere\n" +
               "- 🎶 **Home page** in My music – mixes, songs for right now, forgotten gems, new artists\n" +
               "- 👤 **Artist profile** – follow, discography with albums, your stats, concerts\n" +
@@ -37,6 +38,7 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- 🖼️ **Okładki playlist** – kolaż z utworów albo własny obrazek\n" +
               "- ✨ **Nowy wygląd** Mojej muzyki, radia i podcastów – nagłówki, kafelki i strona Start wszędzie\n" +
               "- 🎶 **Strona główna** w Mojej muzyce – miksy, muzyka na teraz, zapomniane perełki, nowi wykonawcy\n" +
               "- 👤 **Profil wykonawcy** – obserwowanie, dyskografia z albumami, Twoje statystyki, koncerty\n" +

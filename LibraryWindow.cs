@@ -237,6 +237,7 @@ namespace IslandPlayer
             _heroArt.CornerRadius = new CornerRadius(12);
             _heroArt.Margin = new Thickness(0, 0, 20, 0);
             _heroArt.Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Opacity = 0.5, Direction = 270 };
+            _heroArt.MouseLeftButtonUp += (s, e) => { if (_view.StartsWith("pl:")) PickCover(_view.Substring(3)); };
             hero.Children.Add(_heroArt);
             var heroText = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             _heroKind.FontSize = 11.5;
@@ -439,9 +440,9 @@ namespace IslandPlayer
             _side.Children.Add(new TextBlock { Text = L.T("Playlisty", "Playlists"), FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 16, 0, 4) });
             foreach (var pl in PlaylistStore.Playlists)
             {
-                string cover = pl.Paths.Select(x => byPath.TryGetValue(x, out var t) ? t.CoverPath : null).FirstOrDefault(c => !string.IsNullOrEmpty(c) && System.IO.File.Exists(c));
+                var plTracks = pl.Paths.Where(byPath.ContainsKey).Select(x => byPath[x]).ToList();
                 var item = SideItem(pl.Name, pl.Paths.Count, "pl:" + pl.Id, null,
-                    SideArt(cover, "playlist"), L.T("Playlista · ", "Playlist · ") + pl.Paths.Count + L.T(" utw.", " songs"));
+                    PlaylistCover(pl, plTracks, 40), L.T("Playlista · ", "Playlist · ") + pl.Paths.Count + L.T(" utw.", " songs"));
                 string id = pl.Id, name = pl.Name;
                 item.MouseRightButtonUp += (s, e) =>
                 {
@@ -454,6 +455,9 @@ namespace IslandPlayer
                         var n = InputDialog.Ask(this, L.T("Zmień nazwę playlisty", "Rename playlist"), name, L.T("Zapisz", "Save"));
                         if (n != null) PlaylistStore.Rename(id, n);
                     });
+                    menu.Item(L.T("Zmień okładkę…", "Change cover…"), CoverIcon, () => PickCover(id));
+                    if (!string.IsNullOrEmpty(PlaylistStore.Find(id)?.Cover))
+                        menu.Item(L.T("Okładka z utworów", "Cover from songs"), CoverIcon, () => PlaylistStore.SetCover(id, null));
                     menu.Separator();
                     menu.Item(L.T("Usuń playlistę", "Delete playlist"), GlassMenu.TrashIcon, () =>
                     {
@@ -489,6 +493,49 @@ namespace IslandPlayer
             var g = new Grid { Width = 40, Height = 40, Clip = new RectangleGeometry(new Rect(0, 0, 40, 40), 6, 6) };
             g.Children.Add(new Border { Background = new ImageBrush(Thumb(cover, 80)) { Stretch = Stretch.UniformToFill } });
             return g;
+        }
+
+        private const string CoverIcon = "M4,5 H20 V19 H4 Z M4,15 L9,10 L14,15 L16,13 L20,17 M15.5,8.5 A1.2,1.2 0 1 1 15.49,8.5 Z";
+
+        /// <summary>
+        /// Okładka playlisty: własny obrazek, a bez niego kolaż 2×2 z okładek utworów (albo jedna okładka),
+        /// a gdy utwory nie mają okładek - szklany kafelek z ikoną playlisty.
+        /// </summary>
+        private FrameworkElement PlaylistCover(Playlist pl, List<LibraryTrack> tracks, double size)
+        {
+            double r = size >= 80 ? 12 : 6;
+            var g = new Grid { Width = size, Height = size, Clip = new RectangleGeometry(new Rect(0, 0, size, size), r, r) };
+            int px = (int)(size * 2);
+            if (!string.IsNullOrEmpty(pl.Cover) && System.IO.File.Exists(pl.Cover))
+            {
+                g.Children.Add(new Border { Background = new ImageBrush(Thumb(pl.Cover, px)) { Stretch = Stretch.UniformToFill } });
+                return g;
+            }
+            var covers = tracks.Select(t => t.CoverPath).Where(c => !string.IsNullOrEmpty(c) && System.IO.File.Exists(c)).Distinct().Take(4).ToList();
+            if (covers.Count >= 4)
+            {
+                var ug = new System.Windows.Controls.Primitives.UniformGrid { Rows = 2, Columns = 2 };
+                foreach (var c in covers) ug.Children.Add(new Border { Background = new ImageBrush(Thumb(c, px / 2)) { Stretch = Stretch.UniformToFill } });
+                g.Children.Add(ug);
+                return g;
+            }
+            if (covers.Count > 0)
+            {
+                g.Children.Add(new Border { Background = new ImageBrush(Thumb(covers[0], px)) { Stretch = Stretch.UniformToFill } });
+                return g;
+            }
+            return LibIcons.Tile("playlist", size, _accent);
+        }
+
+        /// <summary>Wybór obrazka na okładkę playlisty.</summary>
+        private void PickCover(string id)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = L.T("Wybierz okładkę playlisty", "Choose a playlist cover"),
+                Filter = L.T("Obrazy", "Images") + "|*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif",
+            };
+            if (dlg.ShowDialog(this) == true) PlaylistStore.SetCover(id, dlg.FileName);
         }
 
         /// <summary>Który rysunek pasuje do widoku (wszystkie / polubione / listy „dla Ciebie” / playlista).</summary>
@@ -783,12 +830,16 @@ namespace IslandPlayer
             if (_view == "all" && !string.IsNullOrEmpty(App.Config.LibraryFolder)) meta += "  ·  " + App.Config.LibraryFolder;
             _heroMeta.Text = meta;
             _heroArt.Child = HeroArt(list, _view);
+            bool isPl = _view.StartsWith("pl:");
+            _heroArt.Cursor = isPl ? Cursors.Hand : null;
+            _heroArt.ToolTip = isPl ? L.T("Kliknij, żeby zmienić okładkę", "Click to change the cover") : null;
         }
 
         private FrameworkElement HeroArt(List<LibraryTrack> list, string view)
         {
             const double size = 128;
             if (view == "liked" || view.StartsWith("smart:")) return LibIcons.Tile(IconKind(view), size, _accent);
+            if (view.StartsWith("pl:") && PlaylistStore.Find(view.Substring(3)) is Playlist pl) return PlaylistCover(pl, list, size);
             var covers = list.Select(t => t.CoverPath).Where(p => !string.IsNullOrEmpty(p) && System.IO.File.Exists(p)).Distinct().Take(4).ToList();
             var g = new Grid { Width = size, Height = size, Clip = new RectangleGeometry(new Rect(0, 0, size, size), 12, 12) };
             if (covers.Count >= 4)

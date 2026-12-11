@@ -12,6 +12,8 @@ namespace IslandPlayer
         public string Name { get; set; } = "";
         public List<string> Paths { get; set; } = new List<string>();
         public DateTime Created { get; set; } = DateTime.UtcNow;
+        /// <summary>Własna okładka (plik w folderze Isabelle); pusto = kolaż z okładek utworów.</summary>
+        public string Cover { get; set; } = "";
     }
 
     /// <summary>
@@ -98,9 +100,45 @@ namespace IslandPlayer
             Save();
         }
 
+        /// <summary>Ustawia własną okładkę: obrazek kopiowany (przycięty do kwadratu 600×600) do folderu Isabelle. null = kolaż.</summary>
+        public static void SetCover(string id, string imagePath)
+        {
+            var p = Find(id);
+            if (p == null) return;
+            string dir = System.IO.Path.Combine(Settings.Folder, "covers");
+            if (!string.IsNullOrEmpty(p.Cover)) { try { System.IO.File.Delete(p.Cover); } catch { } }
+            p.Cover = "";
+            if (!string.IsNullOrEmpty(imagePath))
+            {
+                try
+                {
+                    System.IO.Directory.CreateDirectory(dir);
+                    var src = new System.Windows.Media.Imaging.BitmapImage();
+                    src.BeginInit();
+                    src.UriSource = new Uri(imagePath);
+                    src.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    src.EndInit();
+                    int side = Math.Min(src.PixelWidth, src.PixelHeight);
+                    var crop = new System.Windows.Media.Imaging.CroppedBitmap(src, new System.Windows.Int32Rect((src.PixelWidth - side) / 2, (src.PixelHeight - side) / 2, side, side));
+                    double k = Math.Min(1.0, 600.0 / side);
+                    var scaled = new System.Windows.Media.Imaging.TransformedBitmap(crop, new System.Windows.Media.ScaleTransform(k, k));
+                    var enc = new System.Windows.Media.Imaging.JpegBitmapEncoder { QualityLevel = 92 };
+                    enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(scaled));
+                    // nowa nazwa przy każdej zmianie - stary obrazek nie zostaje w pamięci podręcznej
+                    string file = System.IO.Path.Combine(dir, p.Id + "-" + DateTime.UtcNow.Ticks + ".jpg");
+                    using (var fs = System.IO.File.Create(file)) enc.Save(fs);
+                    p.Cover = file;
+                }
+                catch (Exception ex) { Log.Error(ex); }
+            }
+            Save();
+        }
+
         public static void Delete(string id)
         {
             Ensure();
+            var gone = Find(id);
+            if (gone != null && !string.IsNullOrEmpty(gone.Cover)) { try { System.IO.File.Delete(gone.Cover); } catch { } }
             _data.Playlists.RemoveAll(p => p.Id == id);
             Save();
         }
