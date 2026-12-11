@@ -81,19 +81,6 @@ namespace IslandPlayer
                 EffectRow(fx, accent, L.T("Dźwięk przestrzenny", "Spatial sound"), L.T("do słuchawek: szersza scena, muzyka przed Tobą, nie w głowie", "for headphones: wider stage, music in front of you, not inside your head"),
                     1, () => Equalizer.Spatial, (v, save) => Equalizer.SetEffect("spatial", v, save), v => v < 0.01 ? L.T("wył.", "off") : Math.Round(v * 100) + "%"),
             };
-            // karaoke: wyciszenie wokalu
-            var kRow = new Grid { Margin = new Thickness(2, 4, 2, 4) };
-            kRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            kRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var kLabels = new StackPanel();
-            kLabels.Children.Add(new TextBlock { Text = L.T("Karaoke – bez wokalu", "Karaoke – no vocals"), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
-            kLabels.Children.Add(new TextBlock { Text = L.T("wycisza głos, zostaje muzyka – śpiewaj z tekstem", "mutes the voice, keeps the music – sing along with the lyrics"), FontSize = 11, Foreground = Hex("#80FFFFFF") });
-            kRow.Children.Add(kLabels);
-            var kToggle = Toggle(accent, Equalizer.Karaoke, on => Equalizer.SetKaraoke(on));
-            Grid.SetColumn(kToggle.Item1, 1);
-            kRow.Children.Add(kToggle.Item1);
-            fx.Children.Add(kRow);
-            fxRefresh.Add(() => kToggle.Item2(Equalizer.Karaoke));
             root.Children.Add(fx);
 
             void Refresh()

@@ -31,7 +31,6 @@ A tiny black pill at the top of your screen that shows what's playing and grows 
 | 🧹 | Library tidy-up: duplicates, missing tags, messy file names, quality | Porządkowanie biblioteki: duplikaty, brakujące tagi, nazwy plików, jakość |
 | 📱 | **Isabelle on your phone** — scan a QR code: remote, live lyrics, your library, radio and podcasts on the phone, search, Wrapped and party mode; your library downloads to the phone and keeps playing away from home, Spotify Premium works on mobile data (iPhone and Android) | **Isabelle w telefonie** — zeskanuj kod QR: pilot, tekst na żywo, biblioteka, radio i podcasty w telefonie, wyszukiwanie, Wrapped i impreza; biblioteka pobiera się na telefon i gra też poza domem, Spotify Premium działa na danych komórkowych (iPhone i Android) |
 | 🎛️ | **Auto-DJ** — tempo-matched 16-beat transitions, no silence between songs, shuffle ordered by tempo | **Auto-DJ** — przejścia przez 16 uderzeń dopasowane do tempa, bez ciszy między utworami, losowanie wg tempa |
-| 🎙️ | Karaoke without vocals — the voice is muted, the music stays | Karaoke bez wokalu — głos wyciszony, muzyka zostaje |
 | 📻 | **Song radio** — an endless station of similar music from one song | **Radio z utworu** — niekończąca się stacja podobnej muzyki z jednego utworu |
 | 👤 | Artist pages: photo, bio, popular songs, your albums, similar artists | Strony wykonawców: zdjęcie, opis, popularne utwory, Twoje albumy, podobni |
 | 🎚️ | Bass boost, vocal boost and spatial sound for headphones | Wzmocnienie basu i wokalu, dźwięk przestrzenny do słuchawek |

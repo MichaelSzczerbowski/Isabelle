@@ -433,8 +433,6 @@ namespace IslandPlayer
                 c.LyricsSize, v => c.LyricsSize = v);
             Toggle(g3, L.T("Tryb karaoke", "Karaoke mode"), L.T("w bieżącej linijce świeci słowo, które jest właśnie śpiewane", "the word being sung lights up in the current line"),
                 c.KaraokeWords, v => c.KaraokeWords = v);
-            Toggle(g3, L.T("Karaoke – bez wokalu", "Karaoke – no vocals"), L.T("w Mojej muzyce wycisza głos, zostaje muzyka – śpiewasz sam z tekstem", "in My music the voice is muted and the music stays – you sing with the lyrics"),
-                c.VocalRemove, v => Equalizer.SetKaraoke(v));
 
             var g4 = Group(p, L.T("PEŁNY EKRAN I WYGASZACZ", "FULLSCREEN AND SCREENSAVER"));
             Segment(g4, L.T("Widok", "View"), L.T("okładka albo kręcąca się płyta winylowa z okładką w środku", "the cover or a spinning vinyl record with the cover in the middle"),

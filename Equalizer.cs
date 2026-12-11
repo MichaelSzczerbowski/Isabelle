@@ -44,7 +44,7 @@ namespace IslandPlayer
             get
             {
                 if (!Enabled) return false;
-                if (Bass > 0.05 || Vocal > 0.05 || Spatial > 0.01 || Karaoke) return true;
+                if (Bass > 0.05 || Vocal > 0.05 || Spatial > 0.01) return true;
                 foreach (var g in _gains) if (Math.Abs(g) > 0.05) return true;
                 return false;
             }
@@ -55,17 +55,6 @@ namespace IslandPlayer
         public static double Bass => Math.Clamp(App.Config?.EqBass ?? 0, 0, MaxBass);
         public static double Vocal => Math.Clamp(App.Config?.EqVocal ?? 0, 0, MaxVocal);
         public static double Spatial => Math.Clamp(App.Config?.EqSpatial ?? 0, 0, 1);
-        /// <summary>Karaoke: wokal wyciszony (zostaje bas, perkusja i instrumenty z boków sceny).</summary>
-        public static bool Karaoke => App.Config?.VocalRemove == true;
-
-        public static void SetKaraoke(bool on)
-        {
-            App.Config.VocalRemove = on;
-            if (on) App.Config.EqEnabled = true;
-            App.Config.Save();
-            Bump();
-            if (on) LocalPlayer.RefreshEqualizer();   // od razu w granym utworze, nie dopiero w następnym
-        }
 
         /// <summary>kind: "bass" (dB), "vocal" (dB), "spatial" (0..1). Ruszenie efektu włącza korektor.</summary>
         public static void SetEffect(string kind, double v, bool save)
@@ -305,8 +294,7 @@ namespace IslandPlayer
         private Biquad _vocalMid, _xfL, _xfR;
         private readonly double[] _dl = new double[64], _dr = new double[64];
         private int _dPos, _delay = 12;
-        private bool _bass, _vocal, _spatial, _karaoke;
-        private Biquad _kLow, _kHigh;
+        private bool _bass, _vocal, _spatial;
         private double _width = 1, _cross;
         private double[] _frame = new double[8];
         private int _version = -1;
@@ -440,7 +428,7 @@ namespace IslandPlayer
                 try { _reader.Position = frame * inBlock; } catch (Exception ex) { Log.Info("korektor: przewijanie " + ex.Message); }
                 for (int i = 0; i < _filters.Length; i++) _filters[i].Reset();
                 for (int i = 0; i < _ch; i++) { _bassF[i].Reset(); _vocalF[i].Reset(); }
-                _vocalMid.Reset(); _xfL.Reset(); _xfR.Reset(); _kLow.Reset(); _kHigh.Reset();
+                _vocalMid.Reset(); _xfL.Reset(); _xfR.Reset();
                 Array.Clear(_dl, 0, _dl.Length); Array.Clear(_dr, 0, _dr.Length);
             }
             int need = frames * inBlock;
@@ -482,18 +470,11 @@ namespace IslandPlayer
                     if (_bass) x = _bassF[c].Process(x);
                     _frame[c] = x;
                 }
-                if (stereo && (_vocal || _spatial || _karaoke))
+                if (stereo && (_vocal || _spatial))
                 {
                     // środek sceny (M) i boki (S): wokal siedzi na środku, przestrzeń to szersze boki
                     double l = _frame[0], r = _frame[1], m = (l + r) * 0.5, s = (l - r) * 0.5;
-                    if (_karaoke)
-                    {
-                        // karaoke: ze środka zostaje tylko bas (stopa, gitara basowa) i najwyższe tony (talerze) -
-                        // głos, który prawie zawsze jest dokładnie na środku, znika; boki (instrumenty) zostają
-                        m = _kLow.Process(m) + _kHigh.Process(m) * 0.6;
-                        s *= 1.25;
-                    }
-                    else if (_vocal) m = _vocalMid.Process(m);
+                    if (_vocal) m = _vocalMid.Process(m);
                     if (_spatial) s *= _width;
                     l = m + s; r = m - s;
                     if (_spatial)
@@ -547,9 +528,6 @@ namespace IslandPlayer
             _bass = bass > 0.05;
             _vocal = vocal > 0.05;
             _spatial = sp > 0.01 && _ch == 2;
-            _karaoke = Equalizer.Karaoke && _ch == 2;
-            _kLow.Set(3, _rate, 170, 0.7, 0);
-            _kHigh.Set(4, _rate, 7500, 0.7, 0);
             for (int c = 0; c < _ch; c++)
             {
                 _bassF[c].Set(1, _rate, 90, 0.7, bass);           // półka basu poniżej ~90 Hz
