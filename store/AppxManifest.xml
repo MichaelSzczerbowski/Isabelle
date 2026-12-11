@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Pakiet Isabelle do Microsoft Store (MSIX).
-  Przed pierwszym wysłaniem wpisz tu dane z Partner Center (Produkt → Tożsamość produktu):
-  Identity Name, Publisher i PublisherDisplayName. Wersję uzupełnia build_msix.bat.
+  Dane z Partner Center (Isabelle Player, Store ID 9NBN7H1RFQ94). Wersję uzupełnia build_msix.bat.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -10,10 +9,10 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap rescap">
 
-  <Identity Name="WPISZ.Isabelle" Publisher="CN=WPISZ-Z-PARTNER-CENTER" Version="__VERSION__" ProcessorArchitecture="x64" />
+  <Identity Name="MichaelSzczerbowski.IsabellePlayer" Publisher="CN=B0816E6D-3FC2-495E-9D05-2267AD3907A6" Version="__VERSION__" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Isabelle</DisplayName>
+    <DisplayName>Isabelle Player</DisplayName>
     <PublisherDisplayName>Michael Szczerbowski</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Dynamic Island music player for Windows</Description>
@@ -30,7 +29,7 @@
 
   <Applications>
     <Application Id="Isabelle" Executable="Isabelle.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="Isabelle" Description="Dynamic Island music player for Windows"
+      <uap:VisualElements DisplayName="Isabelle Player" Description="Dynamic Island music player for Windows"
         BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
       </uap:VisualElements>
