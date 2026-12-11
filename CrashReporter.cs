@@ -27,7 +27,7 @@ namespace IslandPlayer
             if (ex == null || App.Config == null || !App.Config.CrashPrompt) return;
             // błędy sieci i „brak internetu” to nie usterki Isabelle
             if (ex is System.Net.Http.HttpRequestException || ex is TaskCanceledException || ex is OperationCanceledException) return;
-            string key = Key(ex);
+            string key = ErrorKey(ex);
             if (!Seen.Add(key) || _open || (DateTime.UtcNow - _lastPrompt).TotalMinutes < 10) return;
             _lastPrompt = DateTime.UtcNow;
             // pytamy chwilę później i poza obsługą błędu (np. gdy błąd przyszedł w trakcie rysowania okna)
@@ -56,7 +56,7 @@ namespace IslandPlayer
             catch { }
         }
 
-        private static string Key(Exception ex)
+        private static string ErrorKey(Exception ex)
         {
             string frame = (ex.StackTrace ?? "").Split('\n')[0].Trim();
             return ex.GetType().FullName + "|" + frame;
