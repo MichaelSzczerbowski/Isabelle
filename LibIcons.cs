@@ -8,8 +8,8 @@ using System.Windows.Shapes;
 namespace IslandPlayer
 {
     /// <summary>
-    /// Ręcznie narysowane ikony biblioteki (jak ikony aplikacji): kolorowy kafelek z gradientem, połyskiem i jasną krawędzią,
-    /// a na nim biały symbol z kilku warstw – nuty, serce z iskierką, podium z koroną, nuta z „+”, płyta z zegarem, lista z nutą.
+    /// Ręcznie narysowane ikony biblioteki w stylu szkła Isabelle: półprzezroczysty kafelek, a na nim symbol w kolorze akcentu –
+    /// nuty, serce z iskierką, podium z koroną, nuta z „+”, płyta z zegarem, lista z nutą.
     /// </summary>
     public static class LibIcons
     {
@@ -24,55 +24,39 @@ namespace IslandPlayer
             ["playlist"] = new (string, double, bool)[] { ("M4.1,5.2 H13.9 A1.1,1.1 0 0 1 15,6.300000000000001 V6.300000000000001 A1.1,1.1 0 0 1 13.9,7.4 H4.1 A1.1,1.1 0 0 1 3,6.300000000000001 V6.300000000000001 A1.1,1.1 0 0 1 4.1,5.2 Z", 0.7, false), ("M4.1,10.0 H13.9 A1.1,1.1 0 0 1 15,11.1 V11.1 A1.1,1.1 0 0 1 13.9,12.2 H4.1 A1.1,1.1 0 0 1 3,11.1 V11.1 A1.1,1.1 0 0 1 4.1,10.0 Z", 0.7, false), ("M4.1,14.8 H9.4 A1.1,1.1 0 0 1 10.5,15.9 V15.9 A1.1,1.1 0 0 1 9.4,17.0 H4.1 A1.1,1.1 0 0 1 3,15.9 V15.9 A1.1,1.1 0 0 1 4.1,14.8 Z", 0.7, false), ("M13.31,18.69 A2.9,2.3 -22 1 0 18.69,16.51 A2.9,2.3 -22 1 0 13.31,18.69 Z", 1.0, false), ("M18.799999999999997,4.6 H18.8 A0.9,0.9 0 0 1 19.7,5.5 V16.700000000000003 A0.9,0.9 0 0 1 18.8,17.6 H18.799999999999997 A0.9,0.9 0 0 1 17.9,16.700000000000003 V5.5 A0.9,0.9 0 0 1 18.799999999999997,4.6 Z", 1.0, false), ("M18.8,4.6 C20.1,6.5 22.4,6.9 22.2,9.6 C21.6,8.3 20.4,7.8 18.8,8.0 Z", 1.0, false) },
         };
 
-        private static readonly Dictionary<string, (string a, string b)> Grads = new Dictionary<string, (string, string)>
-        {
-            ["all"] = ("#F7B733", "#8A4F0A"),
-            ["liked"] = ("#5B3FE8", "#9FD3E8"),
-            ["top"] = ("#FF7A3C", "#E0287A"),
-            ["new"] = ("#1FCFAE", "#2A6CE6"),
-            ["old"] = ("#9A5CF2", "#3B2896"),
-            ["playlist"] = ("#4A4A56", "#24242C"),
-        };
 
-        public static Brush Gradient(string kind)
-        {
-            var (a, b) = Grads.TryGetValue(kind, out var g) ? g : Grads["playlist"];
-            return new LinearGradientBrush((Color)ColorConverter.ConvertFromString(a), (Color)ColorConverter.ConvertFromString(b), 45);
-        }
-
-        /// <summary>Sam biały symbol (skaluje się do podanego rozmiaru).</summary>
-        public static FrameworkElement Glyph(string kind, double size)
+        /// <summary>Sam symbol w podanym kolorze (warstwy z różnym kryciem), skalowany do rozmiaru.</summary>
+        public static FrameworkElement Glyph(string kind, double size, Brush color)
         {
             var canvas = new Canvas { Width = 24, Height = 24 };
-            var white = new LinearGradientBrush(Colors.White, Color.FromArgb(219, 255, 255, 255), 90);
-            white.Freeze();
             if (Glyphs.TryGetValue(kind, out var layers))
                 foreach (var (d, a, eo) in layers)
                 {
-                    Brush fill = a >= 0.99 ? white
-                               : a > 0 ? new SolidColorBrush(Color.FromArgb((byte)(255 * a), 255, 255, 255))
-                               : new SolidColorBrush(Color.FromArgb((byte)(255 * -a), 0, 0, 0));
-                    canvas.Children.Add(new Path { Data = Geometry.Parse((eo ? "F0 " : "F1 ") + d), Fill = fill });
+                    if (a <= 0) continue;           // przyciemnienia pasowały tylko do kolorowych kafelków
+                    canvas.Children.Add(new Path { Data = Geometry.Parse((eo ? "F0 " : "F1 ") + d), Fill = color, Opacity = a });
                 }
             return new Viewbox
             {
                 Width = size, Height = size, Child = canvas,
-                Effect = new DropShadowEffect { BlurRadius = size * 0.18, ShadowDepth = size * 0.03, Opacity = 0.28, Direction = 270 },
+                Effect = new DropShadowEffect { BlurRadius = size * 0.35, ShadowDepth = 0, Opacity = 0.35, Color = color is SolidColorBrush sb ? sb.Color : Colors.White },
             };
         }
 
-        /// <summary>Kafelek ikony: gradient (albo podany kolor), połysk u góry, cienka jasna krawędź i symbol na środku.</summary>
-        public static FrameworkElement Tile(string kind, double size, Brush background = null)
+        /// <summary>
+        /// Kafelek w stylu szkła Isabelle: półprzezroczysta szyba z połyskiem u góry i jasną krawędzią,
+        /// symbol w kolorze akcentu z delikatną poświatą.
+        /// </summary>
+        public static FrameworkElement Tile(string kind, double size, Brush accent)
         {
-            double r = size * 0.2;
+            double r = size * 0.25;
             var g = new Grid { Width = size, Height = size };
-            g.Children.Add(new Border { CornerRadius = new CornerRadius(r), Background = background ?? Gradient(kind) });
-            var gloss = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-            gloss.GradientStops.Add(new GradientStop(Color.FromArgb(70, 255, 255, 255), 0));
-            gloss.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.55));
-            g.Children.Add(new Border { CornerRadius = new CornerRadius(r), Background = gloss });
-            g.Children.Add(new Border { CornerRadius = new CornerRadius(r), BorderBrush = new SolidColorBrush(Color.FromArgb(46, 255, 255, 255)), BorderThickness = new Thickness(size >= 80 ? 1.5 : 1) });
-            var glyph = Glyph(kind, size * 0.58);
+            g.Children.Add(new Border { CornerRadius = new CornerRadius(r), Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)) });
+            var sheen = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+            sheen.GradientStops.Add(new GradientStop(Color.FromArgb(41, 255, 255, 255), 0));
+            sheen.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.5));
+            g.Children.Add(new Border { CornerRadius = new CornerRadius(r), Background = sheen });
+            g.Children.Add(new Border { CornerRadius = new CornerRadius(r), BorderBrush = new SolidColorBrush(Color.FromArgb(56, 255, 255, 255)), BorderThickness = new Thickness(size >= 80 ? 1.5 : 1) });
+            var glyph = Glyph(kind, size * 0.5, accent);
             glyph.HorizontalAlignment = HorizontalAlignment.Center;
             glyph.VerticalAlignment = VerticalAlignment.Center;
             g.Children.Add(glyph);

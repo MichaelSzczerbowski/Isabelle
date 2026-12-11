@@ -358,19 +358,6 @@ namespace IslandPlayer
         };
         private const int SmartLimit = 50;
 
-        /// <summary>Kolorowe tło ikony: każda lista ma swój gradient, jak okładki „Dla Ciebie” w Spotify.</summary>
-        private Brush ArtFill(string view)
-        {
-            (Color a, Color b) = view switch
-            {
-                "liked" => (Color.FromRgb(80, 60, 230), Color.FromRgb(160, 210, 230)),
-                "smart:top" => (Color.FromRgb(255, 120, 60), Color.FromRgb(230, 40, 120)),
-                "smart:new" => (Color.FromRgb(30, 200, 170), Color.FromRgb(40, 110, 230)),
-                "smart:old" => (Color.FromRgb(150, 90, 240), Color.FromRgb(60, 40, 150)),
-                _ => (_accent.Color, Color.FromRgb((byte)(_accent.Color.R * 0.35), (byte)(_accent.Color.G * 0.35), (byte)(_accent.Color.B * 0.35))),
-            };
-            return new LinearGradientBrush(a, b, 45);
-        }
 
         private void OnStatsChanged() => Dispatcher.BeginInvoke(new Action(() => { if (_view.StartsWith("smart:")) Filter(); }));
 
@@ -428,7 +415,7 @@ namespace IslandPlayer
             var byPath = tracksNow.GroupBy(t => t.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
             _side.Children.Add(new TextBlock { Text = L.T("Twoja biblioteka", "Your library"), FontSize = 15, FontWeight = FontWeights.Bold, Margin = new Thickness(10, 0, 0, 10) });
             _side.Children.Add(SideItem(L.T("Wszystkie utwory", "All songs"), all, "all", null,
-                SideArt(null, "all", ArtFill("all")),
+                SideArt(null, "all"),
                 all + L.T(" utworów", " songs")));
             _side.Children.Add(SideItem(L.T("Polubione utwory", "Liked songs"), PlaylistStore.LikedCount, "liked", null,
                 SideArt(null, "liked"),
@@ -498,9 +485,9 @@ namespace IslandPlayer
 
         /// <summary>Pozycja paska: nazwa, liczba utworów, opcjonalna ikonka; key = widok do pokazania po kliknięciu.</summary>
         /// <summary>Kwadratowa miniatura w bibliotece po lewej (jak w Spotify): okładka albo kolorowe tło z ikoną.</summary>
-        private static FrameworkElement SideArt(string cover, string kind, Brush background = null)
+        private FrameworkElement SideArt(string cover, string kind)
         {
-            if (cover == null) return LibIcons.Tile(kind, 40, background);
+            if (cover == null) return LibIcons.Tile(kind, 40, _accent);
             var g = new Grid { Width = 40, Height = 40, Clip = new RectangleGeometry(new Rect(0, 0, 40, 40), 6, 6) };
             g.Children.Add(new Border { Background = new ImageBrush(Thumb(cover, 80)) { Stretch = Stretch.UniformToFill } });
             return g;
@@ -803,7 +790,7 @@ namespace IslandPlayer
         private FrameworkElement HeroArt(List<LibraryTrack> list, string view)
         {
             const double size = 128;
-            if (view == "liked" || view.StartsWith("smart:")) return LibIcons.Tile(IconKind(view), size);
+            if (view == "liked" || view.StartsWith("smart:")) return LibIcons.Tile(IconKind(view), size, _accent);
             var covers = list.Select(t => t.CoverPath).Where(p => !string.IsNullOrEmpty(p) && System.IO.File.Exists(p)).Distinct().Take(4).ToList();
             var g = new Grid { Width = size, Height = size, Clip = new RectangleGeometry(new Rect(0, 0, size, size), 12, 12) };
             if (covers.Count >= 4)
@@ -813,7 +800,7 @@ namespace IslandPlayer
                 g.Children.Add(ug);
             }
             else if (covers.Count > 0) g.Children.Add(new Border { Background = new ImageBrush(Thumb(covers[0], 260)) { Stretch = Stretch.UniformToFill } });
-            else return LibIcons.Tile(IconKind(view), size, view == "all" ? ArtFill("all") : null);
+            else return LibIcons.Tile(IconKind(view), size, _accent);
             return g;
         }
 
