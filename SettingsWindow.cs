@@ -569,6 +569,18 @@ namespace IslandPlayer
             phRow.Children.Add(phBtn);
             AddRow(ph, phRow);
 
+            // ---- Wrapped ----
+            var wr = Group(p, "ISABELLE WRAPPED");
+            var wrLink = new TextBlock { Text = L.T("Otwórz Isabelle Wrapped ↗", "Open Isabelle Wrapped ↗"), FontSize = 13, Foreground = _accentBrush, Cursor = Cursors.Hand, Margin = new Thickness(18, 12, 16, 4) };
+            wrLink.MouseLeftButtonUp += (s, e) => WrappedWindow.ShowWindow();
+            AddRow(wr, wrLink);
+            AddRow(wr, new TextBlock
+            {
+                Text = L.T("Twoje statystyki słuchania ze wszystkich odtwarzaczy. Co miesiąc filmik Wrapped pokazuje się sam, a w styczniu – za cały rok.",
+                           "Your listening stats from every player. Each month the Wrapped video shows up on its own, and in January – for the whole year."),
+                FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(140, 255, 255, 255)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 0, 16, 14),
+            });
+
             // ---- nowości ----
             var nr = Group(p, L.T("NOWOŚCI", "NEW RELEASES"));
             Toggle(nr, L.T("Nowości od Twoich artystów", "New from your artists"),
@@ -667,9 +679,6 @@ namespace IslandPlayer
             Toggle(g, "Auto-DJ", L.T("przejścia przez 16 uderzeń dopasowane do tempa, bez ciszy na początku i końcu, a „losowo” układa utwory tempem jak DJ",
                                      "16-beat transitions matched to the tempo, no silence at the start or end, and shuffle orders songs by tempo like a DJ"),
                 c.AutoDj, v => { c.AutoDj = v; if (v) AutoDj.WarmUpLibrary(); });
-            Toggle(g, L.T("DJ z głosem", "DJ voice"), L.T("co kilka utworów głos zapowiada, co gra – z ciekawostką o wykonawcy albo z Twojej historii słuchania",
-                                                          "every few songs a voice announces what's playing – with a fact about the artist or from your listening history"),
-                c.DjVoice, v => { c.DjVoice = v; if (!v) DjVoice.Stop(); });
             Toggle(g, L.T("Autoplay podobnych", "Autoplay similar"), L.T("gdy skończy się playlista w Mojej muzyce, grają dalej podobne piosenki", "when a My music playlist ends, similar songs keep playing"),
                 c.Autoplay, v => c.Autoplay = v);
             Toggle(g, L.T("Tylko głośność muzyki", "Music volume only"),

@@ -172,8 +172,6 @@ namespace IslandPlayer
         public bool KaraokeWords { get; set; }
         /// <summary>Pełny ekran: "cover" (okładka) albo "vinyl" (kręcąca się płyta winylowa).</summary>
         public string FullscreenStyle { get; set; } = "cover";
-        /// <summary>DJ z głosem: zapowiedzi utworów w Mojej muzyce.</summary>
-        public bool DjVoice { get; set; }
         /// <summary>Wizualizacja na pełnym ekranie: "none", "bars", "ring", "particles".</summary>
         public string Visualizer { get; set; } = "none";
         /// <summary>Motyw zimowy / świąteczny: "auto" (1 grudnia – 6 stycznia), "on", "off".</summary>

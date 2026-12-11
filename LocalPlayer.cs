@@ -186,8 +186,6 @@ namespace IslandPlayer
                     NowPlaying = t.Artist + " – " + t.Title;
                     _ = LoadCover(e.NewItem, t);
                     _ = CountPlay(t, ++_playCountToken);
-                    var started = t;
-                    System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() => DjVoice.OnTrackStarted(started)));
                 }
                 Changed?.Invoke();
             };

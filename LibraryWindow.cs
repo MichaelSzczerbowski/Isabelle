@@ -352,11 +352,27 @@ namespace IslandPlayer
         /// <summary>Inteligentne playlisty - układają się same ze statystyk słuchania i dat dodania.</summary>
         private static readonly (string key, string pl, string en, string icon)[] SmartLists =
         {
-            ("smart:top", "Najczęściej grane", "Most played", "M12,2 L14.9,8.6 L22,9.3 L16.6,14 L18.2,21 L12,17.3 L5.8,21 L7.4,14 L2,9.3 L9.1,8.6 Z"),
-            ("smart:new", "Ostatnio dodane", "Recently added", "M12,2 C12.8,7.5 16.5,11.2 22,12 C16.5,12.8 12.8,16.5 12,22 C11.2,16.5 7.5,12.8 2,12 C7.5,11.2 11.2,7.5 12,2 Z"),
-            ("smart:old", "Dawno niesłuchane", "Not played lately", "M6,2 H18 V6.5 L13.6,12 L18,17.5 V22 H6 V17.5 L10.4,12 L6,6.5 Z"),
+            ("smart:top", "Najczęściej grane", "Most played", "M16,6 L18.29,8.29 L13.41,13.17 L9.41,9.17 L2,16.59 L3.41,18 L9.41,12 L13.41,16 L19.71,9.71 L22,12 V6 Z"),
+            ("smart:new", "Ostatnio dodane", "Recently added", "M19,9 L20.25,6.25 L23,5 L20.25,3.75 L19,1 L17.75,3.75 L15,5 L17.75,6.25 Z M11.5,9.5 L9,4 L6.5,9.5 L1,12 L6.5,14.5 L9,20 L11.5,14.5 L17,12 Z M19,15 L17.75,17.75 L15,19 L17.75,20.25 L19,23 L20.25,20.25 L23,19 L20.25,17.75 Z"),
+            ("smart:old", "Dawno niesłuchane", "Not played lately", "M13,3 C8.03,3 4,7.03 4,12 H1 L4.89,15.89 L4.96,16.03 L9,12 H6 C6,8.13 9.13,5 13,5 C16.87,5 20,8.13 20,12 C20,15.87 16.87,19 13,19 C11.07,19 9.32,18.21 8.06,16.94 L6.64,18.36 C8.27,19.99 10.51,21 13,21 C17.97,21 22,16.97 22,12 C22,7.03 17.97,3 13,3 Z M12,8 V13 L16.28,15.54 L17,14.33 L13.5,12.25 V8 Z"),
         };
         private const int SmartLimit = 50;
+        private const string NoteIcon = "M12,3 V13.55 C11.41,13.21 10.73,13 10,13 C7.79,13 6,14.79 6,17 C6,19.21 7.79,21 10,21 C12.21,21 14,19.21 14,17 V7 H18 V3 Z";
+        private const string PlaylistIcon = "M15,6 H3 V8 H15 Z M15,10 H3 V12 H15 Z M3,16 H11 V14 H3 Z M17,6 V14.18 C16.69,14.07 16.35,14 16,14 C14.34,14 13,15.34 13,17 C13,18.66 14.34,20 16,20 C17.66,20 19,18.66 19,17 V8 H22 V6 Z";
+
+        /// <summary>Kolorowe tło ikony: każda lista ma swój gradient, jak okładki „Dla Ciebie” w Spotify.</summary>
+        private Brush ArtFill(string view)
+        {
+            (Color a, Color b) = view switch
+            {
+                "liked" => (Color.FromRgb(80, 60, 230), Color.FromRgb(160, 210, 230)),
+                "smart:top" => (Color.FromRgb(255, 120, 60), Color.FromRgb(230, 40, 120)),
+                "smart:new" => (Color.FromRgb(30, 200, 170), Color.FromRgb(40, 110, 230)),
+                "smart:old" => (Color.FromRgb(150, 90, 240), Color.FromRgb(60, 40, 150)),
+                _ => (_accent.Color, Color.FromRgb((byte)(_accent.Color.R * 0.35), (byte)(_accent.Color.G * 0.35), (byte)(_accent.Color.B * 0.35))),
+            };
+            return new LinearGradientBrush(a, b, 45);
+        }
 
         private void OnStatsChanged() => Dispatcher.BeginInvoke(new Action(() => { if (_view.StartsWith("smart:")) Filter(); }));
 
@@ -412,19 +428,18 @@ namespace IslandPlayer
             int all = LibraryService.Tracks.Count;
             var tracksNow = LibraryService.Tracks.ToList();
             var byPath = tracksNow.GroupBy(t => t.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-            var ac = _accent.Color;
             _side.Children.Add(new TextBlock { Text = L.T("Twoja biblioteka", "Your library"), FontSize = 15, FontWeight = FontWeights.Bold, Margin = new Thickness(10, 0, 0, 10) });
             _side.Children.Add(SideItem(L.T("Wszystkie utwory", "All songs"), all, "all", null,
-                SideArt(null, new LinearGradientBrush(ac, Color.FromRgb((byte)(ac.R / 3), (byte)(ac.G / 3), (byte)(ac.B / 3)), 45), "M9,17 A3,3 0 1 1 9,16.99 Z M12,17 V4 L20,2 V14 A3,3 0 1 1 20,13.99 M12,8 L20,6", true),
+                SideArt(null, ArtFill("all"), NoteIcon, false),
                 all + L.T(" utworów", " songs")));
             _side.Children.Add(SideItem(L.T("Polubione utwory", "Liked songs"), PlaylistStore.LikedCount, "liked", null,
-                SideArt(null, new LinearGradientBrush(Color.FromRgb(80, 60, 230), Color.FromRgb(160, 210, 230), 45), GlassMenu.HeartIcon, false),
+                SideArt(null, ArtFill("liked"), GlassMenu.HeartIcon, false),
                 L.T("Playlista · ", "Playlist · ") + PlaylistStore.LikedCount + L.T(" utw.", " songs")));
             _side.Children.Add(new TextBlock { Text = L.T("Dla Ciebie", "Made for you"), FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 16, 0, 4) });
             foreach (var (key, pl, en, icon) in SmartLists)
             {
                 var smart = SideItem(L.T(pl, en), -1, key, null,
-                    SideArt(null, new SolidColorBrush(Color.FromArgb(70, ac.R, ac.G, ac.B)), icon, false), L.T("Układa się sama", "Updates itself"));
+                    SideArt(null, ArtFill(key), icon, false), L.T("Układa się sama", "Updates itself"));
                 string k = key;
                 smart.MouseRightButtonUp += (s, e) =>
                 {
@@ -436,23 +451,12 @@ namespace IslandPlayer
                 };
                 _side.Children.Add(smart);
             }
-            // okna: statystyki i impreza
-            var tidy = SideItem(L.T("Porządkuj bibliotekę", "Tidy up library"), -1, null, "M14,2 L20,8 L11,17 L5,11 Z M4,12 L10,18 L7,21 L2,21 L2,16 Z");
-            tidy.MouseLeftButtonUp += (s, e) => LibraryCleanupWindow.ShowWindow(this);
-            _side.Children.Add(tidy);
-            var wrapped = SideItem("Isabelle Wrapped", -1, null, "M3,21 V13 H7 V21 Z M10,21 V3 H14 V21 Z M17,21 V9 H21 V21 Z");
-            wrapped.MouseLeftButtonUp += (s, e) => WrappedWindow.ShowWindow();
-            _side.Children.Add(wrapped);
-            var party = SideItem(PartyServer.Running ? L.T("Tryb imprezy · włączony", "Party mode · on") : L.T("Tryb imprezy", "Party mode"), -1, null,
-                "M12,2 L14.5,8 L21,8.5 L16,12.8 L17.6,19.5 L12,15.9 L6.4,19.5 L8,12.8 L3,8.5 L9.5,8 Z");
-            party.MouseLeftButtonUp += (s, e) => PartyWindow.ShowWindow();
-            _side.Children.Add(party);
             _side.Children.Add(new TextBlock { Text = L.T("Playlisty", "Playlists"), FontSize = 12, Foreground = TextSub, Margin = new Thickness(12, 16, 0, 4) });
             foreach (var pl in PlaylistStore.Playlists)
             {
                 string cover = pl.Paths.Select(x => byPath.TryGetValue(x, out var t) ? t.CoverPath : null).FirstOrDefault(c => !string.IsNullOrEmpty(c) && System.IO.File.Exists(c));
                 var item = SideItem(pl.Name, pl.Paths.Count, "pl:" + pl.Id, null,
-                    SideArt(cover, Hex("#26FFFFFF"), "M4,6 H20 M4,12 H20 M4,18 H14", true), L.T("Playlista · ", "Playlist · ") + pl.Paths.Count + L.T(" utw.", " songs"));
+                    SideArt(cover, new LinearGradientBrush(Color.FromRgb(70, 70, 82), Color.FromRgb(36, 36, 44), 45), PlaylistIcon, false), L.T("Playlista · ", "Playlist · ") + pl.Paths.Count + L.T(" utw.", " songs"));
                 string id = pl.Id, name = pl.Name;
                 item.MouseRightButtonUp += (s, e) =>
                 {
@@ -503,7 +507,7 @@ namespace IslandPlayer
             g.Children.Add(new Border { Background = fill });
             if (icon != null)
             {
-                var path = new System.Windows.Shapes.Path { Data = Geometry.Parse(icon), Width = 17, Height = 17, Stretch = Stretch.Uniform };
+                var path = new System.Windows.Shapes.Path { Data = Geometry.Parse(icon), Width = 19, Height = 19, Stretch = Stretch.Uniform, Effect = new DropShadowEffect { BlurRadius = 6, ShadowDepth = 1, Opacity = 0.25, Direction = 270 } };
                 if (stroke) { path.Stroke = Brushes.White; path.StrokeThickness = 1.7; path.StrokeStartLineCap = path.StrokeEndLineCap = PenLineCap.Round; }
                 else path.Fill = Brushes.White;
                 g.Children.Add(path);
@@ -791,17 +795,18 @@ namespace IslandPlayer
             string meta = list.Count + L.T(" utworów", " songs") + (sec > 0 ? ", " + time : "") + (artists > 1 ? "  ·  " + artists + L.T(" wykonawców", " artists") : "");
             if (_view == "all" && !string.IsNullOrEmpty(App.Config.LibraryFolder)) meta += "  ·  " + App.Config.LibraryFolder;
             _heroMeta.Text = meta;
-            _heroArt.Child = HeroArt(list, _view == "liked");
+            _heroArt.Child = HeroArt(list, _view);
         }
 
-        private FrameworkElement HeroArt(List<LibraryTrack> list, bool liked)
+        private FrameworkElement HeroArt(List<LibraryTrack> list, string view)
         {
             const double size = 128;
-            if (liked)
+            string icon = view == "liked" ? GlassMenu.HeartIcon : view.StartsWith("smart:") ? SmartLists.FirstOrDefault(x => x.key == view).icon : null;
+            if (icon != null)
                 return new Border
                 {
-                    CornerRadius = new CornerRadius(12), Background = new LinearGradientBrush(Color.FromRgb(80, 60, 230), Color.FromRgb(160, 210, 230), 45),
-                    Child = new System.Windows.Shapes.Path { Data = Geometry.Parse(GlassMenu.HeartIcon), Fill = Brushes.White, Width = 44, Height = 44, Stretch = Stretch.Uniform },
+                    CornerRadius = new CornerRadius(12), Background = ArtFill(view),
+                    Child = new System.Windows.Shapes.Path { Data = Geometry.Parse(icon), Fill = Brushes.White, Width = 50, Height = 50, Stretch = Stretch.Uniform, Effect = new DropShadowEffect { BlurRadius = 12, ShadowDepth = 2, Opacity = 0.3, Direction = 270 } },
                 };
             var covers = list.Select(t => t.CoverPath).Where(p => !string.IsNullOrEmpty(p) && System.IO.File.Exists(p)).Distinct().Take(4).ToList();
             var g = new Grid { Width = size, Height = size, Clip = new RectangleGeometry(new Rect(0, 0, size, size), 12, 12) };
@@ -814,9 +819,8 @@ namespace IslandPlayer
             else if (covers.Count > 0) g.Children.Add(new Border { Background = new ImageBrush(Thumb(covers[0], 260)) { Stretch = Stretch.UniformToFill } });
             else
             {
-                var ac = _accent.Color;
-                g.Children.Add(new Border { Background = new LinearGradientBrush(ac, Color.FromRgb((byte)(ac.R / 3), (byte)(ac.G / 3), (byte)(ac.B / 3)), 45) });
-                g.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse("M9,17 A3,3 0 1 1 9,16.99 Z M12,17 V4 L20,2 V14 A3,3 0 1 1 20,13.99 M12,8 L20,6"), Stroke = Brushes.White, StrokeThickness = 1.6, Width = 46, Height = 46, Stretch = Stretch.Uniform });
+                g.Children.Add(new Border { Background = view.StartsWith("pl:") ? new LinearGradientBrush(Color.FromRgb(70, 70, 82), Color.FromRgb(36, 36, 44), 45) : ArtFill(view) });
+                g.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse(view.StartsWith("pl:") ? PlaylistIcon : NoteIcon), Fill = Brushes.White, Width = 50, Height = 50, Stretch = Stretch.Uniform, Effect = new DropShadowEffect { BlurRadius = 12, ShadowDepth = 2, Opacity = 0.3, Direction = 270 } });
             }
             return g;
         }

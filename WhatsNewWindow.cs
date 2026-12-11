@@ -25,7 +25,6 @@ namespace IslandPlayer
               "- ✨ **New look** for My music, radio and podcasts – headers, tiles and a Start page everywhere\n" +
               "- 🎶 **Home page** in My music – mixes, songs for right now, forgotten gems, new artists\n" +
               "- 👤 **Artist profile** – follow, discography with albums, your stats, concerts\n" +
-              "- 🎙️ **DJ voice** – a voice announces songs, with artist facts\n" +
               "- 📱 **Wrapped video** plays on its own each month (yearly in January), save or share it\n" +
               "- 🎛️ **Auto-DJ** – tempo-matched transitions, no silence between songs\n" +
               "- 📻 **Song radio** – an endless station of similar music from one song\n" +
@@ -41,7 +40,6 @@ namespace IslandPlayer
               "- ✨ **Nowy wygląd** Mojej muzyki, radia i podcastów – nagłówki, kafelki i strona Start wszędzie\n" +
               "- 🎶 **Strona główna** w Mojej muzyce – miksy, muzyka na teraz, zapomniane perełki, nowi wykonawcy\n" +
               "- 👤 **Profil wykonawcy** – obserwowanie, dyskografia z albumami, Twoje statystyki, koncerty\n" +
-              "- 🎙️ **DJ z głosem** – głos zapowiada utwory, z ciekawostkami o wykonawcach\n" +
               "- 📱 **Wrapped jako filmik** co miesiąc sam się odtwarza (w styczniu – roczny), z zapisem i udostępnianiem\n" +
               "- 🎛️ **Auto-DJ** – przejścia dopasowane do tempa, bez ciszy między utworami\n" +
               "- 📻 **Radio z utworu** – niekończąca się stacja podobnej muzyki z jednego utworu\n" +
