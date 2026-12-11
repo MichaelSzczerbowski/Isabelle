@@ -23,7 +23,7 @@ namespace IslandPlayer
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
               "- 🎙️ **DJ voice** – a voice announces songs, with artist facts\n" +
-              "- 📱 **Wrapped video** for TikTok and Instagram\n" +
+              "- 📊 **Monthly Wrapped** opens on its own each month, the yearly one in January\n" +
               "- 🎛️ **Auto-DJ** – tempo-matched transitions, no silence between songs\n" +
               "- 📻 **Song radio** – an endless station of similar music from one song\n" +
               "- 👤 **Artist pages** – photo, bio, popular songs, your albums and similar artists\n" +
@@ -36,7 +36,7 @@ namespace IslandPlayer
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
               "- 🎙️ **DJ z głosem** – głos zapowiada utwory, z ciekawostkami o wykonawcach\n" +
-              "- 📱 **Wrapped jako filmik** na TikToka i Instagram\n" +
+              "- 📊 **Wrapped co miesiąc** otwiera się sam, a w styczniu – podsumowanie roku\n" +
               "- 🎛️ **Auto-DJ** – przejścia dopasowane do tempa, bez ciszy między utworami\n" +
               "- 📻 **Radio z utworu** – niekończąca się stacja podobnej muzyki z jednego utworu\n" +
               "- 👤 **Strony wykonawców** – zdjęcie, opis, popularne utwory, Twoje albumy i podobni\n" +
@@ -49,7 +49,7 @@ namespace IslandPlayer
               "- 🔄 Aktualizacje z programu instalują się niezawodnie";
 
         /// <summary>Wołane po starcie: pokazuje okno, jeśli wersja jest nowsza niż ostatnio widziana.</summary>
-        public static void ShowIfUpdated()
+        public static bool ShowIfUpdated()
         {
             var c = App.Config;
             string current = UpdateService.Current.ToString(3);
@@ -57,10 +57,11 @@ namespace IslandPlayer
             c.LastSeenVersion = current;
             c.Save();
             // świeża instalacja - nic nie pokazujemy (nie ma „co nowego”, wszystko jest nowe)
-            if (seen.Length == 0 || !Version.TryParse(seen, out var old) || old >= UpdateService.Current) return;
+            if (seen.Length == 0 || !Version.TryParse(seen, out var old) || old >= UpdateService.Current) return false;
             var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
             t.Tick += (s, e) => { t.Stop(); new WhatsNewWindow().Show(); };
             t.Start();
+            return true;
         }
 
         /// <summary>Z ustawień: „Co nowego w tej wersji”.</summary>

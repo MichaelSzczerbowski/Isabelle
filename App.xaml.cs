@@ -96,7 +96,7 @@ namespace IslandPlayer
             Island = new IslandWindow();
             Island.Show();
             _tray = new TrayIcon();
-            WhatsNewWindow.ShowIfUpdated();
+            WrappedWindow.ShowMonthlyIfDue(WhatsNewWindow.ShowIfUpdated());
             Equalizer.Load();
             LibraryService.StartWatching();
             NewReleases.Start();

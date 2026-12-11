@@ -140,6 +140,8 @@ namespace IslandPlayer
         public string Language { get; set; } = "auto";
         /// <summary>Wersja, której „Co nowego” użytkownik już widział.</summary>
         public string LastSeenVersion { get; set; } = "";
+        /// <summary>Miesiąc (rrrr-MM), za który Wrapped pokazał się już sam po uruchomieniu.</summary>
+        public string LastAutoWrapped { get; set; } = "";
         // korektor dźwięku (Moja muzyka)
         /// <summary>Głośność własnego odtwarzacza (Moja muzyka i radio), 0-1.</summary>
         public double LocalVolume { get; set; } = 1;

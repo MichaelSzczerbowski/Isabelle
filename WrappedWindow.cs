@@ -20,19 +20,48 @@ namespace IslandPlayer
     {
         private static WrappedWindow _current;
 
-        public static void ShowWindow()
+        public static void ShowWindow() => ShowWindow(null);
+
+        private static void ShowWindow(string period)
         {
             if (_current != null) { _current.Activate(); return; }
             _current = new WrappedWindow();
+            if (period != null) { _current._period = period; _current.Render(); }
             _current.Closed += (s, e) => _current = null;
             _current.Show();
             _current.Activate();
         }
 
+        /// <summary>
+        /// Po włączeniu Isabelle w nowym miesiącu sam pokazuje Wrapped za miesiąc,
+        /// a w styczniu - podsumowanie całego roku.
+        /// </summary>
+        public static void ShowMonthlyIfDue(bool afterWhatsNew)
+        {
+            var c = App.Config;
+            string now = DateTime.Now.ToString("yyyy-MM");
+            string last = c.LastAutoWrapped ?? "";
+            if (last == now) return;
+            c.LastAutoWrapped = now;
+            c.Save();
+            if (last.Length == 0) return;               // świeża instalacja / pierwsze uruchomienie z tą funkcją - liczymy od teraz
+            string period = DateTime.Now.Month == 1 ? "year" : "month";
+            var since = DateTime.UtcNow.AddDays(period == "year" ? -365 : -30);
+            if (ListeningHistory.Since(since).Count == 0) return;   // nic nie grało - nie ma czego podsumowywać
+            var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(afterWhatsNew ? 9 : 3) };
+            t.Tick += (s, e) =>
+            {
+                t.Stop();
+                ShowWindow(period);
+                if (_current != null) _current._ignoreDeactivateUntil = DateTime.UtcNow.AddSeconds(2);
+            };
+            t.Start();
+        }
+
         private readonly StackPanel _body = new StackPanel();
         private readonly WrapPanel _chips = new WrapPanel { Margin = new Thickness(0, 14, 0, 6) };
         private readonly SolidColorBrush _accent;
-        private bool _closing, _makingVideo;
+        private bool _closing;
         // po włączeniu imprezy Windows może pokazać okno zapory - wtedy nie zamykamy
         private DateTime _ignoreDeactivateUntil = DateTime.MinValue;
         private string _period = "week";
@@ -88,37 +117,6 @@ namespace IslandPlayer
             head.Children.Add(titleRow);
             head.Children.Add(new TextBlock { Text = L.T("Twoja muzyka ze wszystkich odtwarzaczy – Spotify, przeglądarka, Moja muzyka i radio", "Your music from every player – Spotify, browser, My music and radio"), FontSize = 12.5, Foreground = Hex("#99FFFFFF"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
             head.Children.Add(_chips);
-            // filmik na TikToka / Instagram
-            var videoRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 6) };
-            var videoBtn = new Border
-            {
-                CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 6, 14, 7), Background = Brushes.White, Cursor = Cursors.Hand,
-                Child = new TextBlock { Text = L.T("Zrób filmik na TikToka", "Make a TikTok video"), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Black },
-            };
-            var videoStatus = new TextBlock { FontSize = 12, Foreground = Hex("#B3FFFFFF"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
-            videoRow.Children.Add(videoBtn);
-            videoRow.Children.Add(videoStatus);
-            head.Children.Add(videoRow);
-            videoBtn.MouseLeftButtonDown += (s, e) => e.Handled = true;
-            videoBtn.MouseLeftButtonUp += async (s, e) =>
-            {
-                if (_makingVideo) return;
-                _makingVideo = true;
-                videoBtn.Opacity = 0.5;
-                try
-                {
-                    string path = await WrappedVideo.CreateAsync(_period, (p, msg) => videoStatus.Text = msg + "  " + Math.Round(p * 100) + "%");
-                    videoStatus.Text = L.T("Zapisano w Wideo → Isabelle Wrapped", "Saved to Videos → Isabelle Wrapped");
-                    _ignoreDeactivateUntil = DateTime.UtcNow.AddSeconds(3);
-                    WrappedVideo.Reveal(path);
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex);
-                    videoStatus.Text = ex is InvalidOperationException ? ex.Message : L.T("Nie udało się zrobić filmu.", "Couldn't make the video.");
-                }
-                finally { _makingVideo = false; videoBtn.Opacity = 1; }
-            };
             layout.Children.Add(head);
 
             var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = _body, Margin = new Thickness(0, 6, 0, 0) };
@@ -128,7 +126,7 @@ namespace IslandPlayer
             // kliknięcie poza okno = zamknij (jak menu)
             Deactivated += (s, e) =>
             {
-                if (_closing || _makingVideo || DateTime.UtcNow < _ignoreDeactivateUntil) return;
+                if (_closing || DateTime.UtcNow < _ignoreDeactivateUntil) return;
                 _closing = true;
                 try { Close(); } catch { }
             };
