@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -92,6 +93,14 @@ namespace IslandPlayer
             public int Fans;
             public List<(string title, string preview, string cover)> Top = new List<(string, string, string)>();
             public List<(string name, string pic)> Similar = new List<(string, string)>();
+            public List<Album> Albums = new List<Album>();
+        }
+
+        private sealed class Album
+        {
+            public long Id;
+            public string Title, Cover, Date, Type;     // Type: album / single / ep / compile
+            public string Year => Date != null && Date.Length >= 4 ? Date.Substring(0, 4) : "";
         }
 
         private async void Load(string artist)
@@ -138,6 +147,24 @@ namespace IslandPlayer
                     foreach (var t in doc.RootElement.GetProperty("data").EnumerateArray())
                         info.Top.Add((t.GetProperty("title").GetString(), t.TryGetProperty("preview", out var pv) ? pv.GetString() : null,
                                       t.TryGetProperty("album", out var al) && al.TryGetProperty("cover_medium", out var cv) ? cv.GetString() : null));
+                }));
+                tasks.Add(Task.Run(async () =>
+                {
+                    using var doc = JsonDocument.Parse(await Http.GetStringAsync("https://api.deezer.com/artist/" + info.Id + "/albums?limit=100"));
+                    var seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
+                    foreach (var a in doc.RootElement.GetProperty("data").EnumerateArray())
+                    {
+                        string title = a.GetProperty("title").GetString();
+                        string type = a.TryGetProperty("record_type", out var rt) ? rt.GetString() : "album";
+                        if (!seen.Add(type + "|" + title)) continue;            // ta sama płyta w kilku wersjach
+                        info.Albums.Add(new Album
+                        {
+                            Id = a.GetProperty("id").GetInt64(), Title = title, Type = type,
+                            Cover = a.TryGetProperty("cover_medium", out var c) ? c.GetString() : null,
+                            Date = a.TryGetProperty("release_date", out var d) ? d.GetString() : "",
+                        });
+                    }
+                    info.Albums = info.Albums.OrderByDescending(x => x.Date).ToList();
                 }));
                 tasks.Add(Task.Run(async () =>
                 {
@@ -214,6 +241,14 @@ namespace IslandPlayer
                 string r = await AutoplayService.StartRadioAsync(seed?.Title ?? "", info.Name, seed?.Path);
                 Toast(r ?? L.T("Za mało podobnej muzyki", "Not enough similar music"));
             }));
+            Border follow = null;
+            follow = Pill(Following(info.Name) ? L.T("✓ Obserwujesz", "✓ Following") : L.T("Obserwuj", "Follow"), false, () =>
+            {
+                bool now = ToggleFollow(info.Name);
+                ((TextBlock)follow.Child).Text = now ? L.T("✓ Obserwujesz", "✓ Following") : L.T("Obserwuj", "Follow");
+                Toast(now ? L.T("Dostaniesz znać o nowych wydaniach", "You'll hear about new releases") : L.T("Już nie obserwujesz", "Unfollowed"));
+            });
+            btns.Children.Add(follow);
             if (mine.Count > 0)
             {
                 btns.Children.Add(Pill(L.T("Twoje utwory", "Your songs"), false, () => LocalPlayer.PlayTracks(mine, 0, false)));
@@ -243,6 +278,16 @@ namespace IslandPlayer
                 };
                 content.Children.Add(more);
             }
+
+            // najnowsze wydanie (z ostatniego roku)
+            var latest = info.Albums.FirstOrDefault();
+            if (latest != null && DateTime.TryParse(latest.Date, out var ld) && ld > DateTime.Now.AddDays(-365))
+            {
+                content.Children.Add(Section(L.T("Najnowsze wydanie", "Latest release")));
+                content.Children.Add(LatestCard(info, latest, mine));
+            }
+
+            YouAnd(content, info, mine);
 
             if (info.Top.Count > 0)
             {
@@ -282,6 +327,21 @@ namespace IslandPlayer
                 }
             }
 
+            Discography(content, info, mine, L.T("Albumy", "Albums"), info.Albums.Where(a => a.Type == "album" || a.Type == "compile").ToList());
+            Discography(content, info, mine, L.T("Single i EP", "Singles and EPs"), info.Albums.Where(a => a.Type == "single" || a.Type == "ep").ToList());
+
+            var gigs = ConcertService.Upcoming.Where(c => Same(ListeningHistory.MainArtist(c.Artist), info.Name)).Take(6).ToList();
+            if (gigs.Count > 0)
+            {
+                content.Children.Add(Section(L.T("Koncerty", "Concerts")));
+                foreach (var c in gigs)
+                {
+                    var cc = c;
+                    string when = DateTime.TryParse(c.Date, out var cd) ? cd.ToString("d MMM yyyy") : c.Date;
+                    content.Children.Add(TrackRow(0, c.City + (string.IsNullOrEmpty(c.Venue) ? "" : " · " + c.Venue), when + L.T("  ·  bilety ↗", "  ·  tickets ↗"), null, () => ConcertService.Open(cc)));
+                }
+            }
+
             if (info.Similar.Count > 0)
             {
                 content.Children.Add(Section(L.T("Podobni wykonawcy", "Similar artists")));
@@ -290,6 +350,201 @@ namespace IslandPlayer
                     wrap.Children.Add(Tile(name, null, string.IsNullOrEmpty(pic) ? null : Bitmap(pic), true, () => Load(name)));
                 content.Children.Add(wrap);
             }
+        }
+
+        // ================= obserwowani =================
+        private static bool Following(string artist) =>
+            (App.Config.FollowedArtists ?? new List<string>()).Any(a => string.Equals(a, artist, StringComparison.CurrentCultureIgnoreCase));
+
+        private static bool ToggleFollow(string artist)
+        {
+            var list = App.Config.FollowedArtists ??= new List<string>();
+            bool now;
+            if (Following(artist)) { list.RemoveAll(a => string.Equals(a, artist, StringComparison.CurrentCultureIgnoreCase)); now = false; }
+            else { list.Add(artist); now = true; }
+            App.Config.Save();
+            return now;
+        }
+
+        // ================= Ty i wykonawca =================
+        private void YouAnd(StackPanel content, Info info, List<LibraryTrack> mine)
+        {
+            var plays = ListeningHistory.Since(DateTime.MinValue)
+                .Where(x => x.S != "Radio" && x.S != "Podcast" && Same(ListeningHistory.MainArtist(x.A), info.Name)).ToList();
+            if (plays.Count < 3) return;
+            content.Children.Add(Section(L.T("Ty i ", "You and ") + info.Name));
+            var stats = new UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 6) };
+            double hours = plays.Sum(x => x.Sec) / 3600.0;
+            var first = new DateTime(plays.Min(x => x.D), DateTimeKind.Utc).ToLocalTime();
+            int rank = ListeningHistory.TopArtists(DateTime.UtcNow.AddDays(-365), 100).FindIndex(a => Same(a.artist, info.Name)) + 1;
+            stats.Children.Add(Stat(plays.Count.ToString("N0"), L.T("odsłuchań", "plays")));
+            stats.Children.Add(Stat(hours >= 10 ? Math.Round(hours).ToString("N0") + " h" : hours.ToString("0.0") + " h", L.T("razem", "in total")));
+            stats.Children.Add(rank > 0 ? Stat("#" + rank, L.T("w Twoim roku", "in your year")) : Stat(first.ToString("MMM yyyy"), L.T("pierwszy raz", "first listen")));
+            content.Children.Add(stats);
+            content.Children.Add(new TextBlock
+            {
+                Text = L.T("Słuchasz od ", "Listening since ") + first.ToString("d MMMM yyyy"),
+                FontSize = 12.5, Foreground = Hex("#80FFFFFF"), Margin = new Thickness(2, 2, 0, 4),
+            });
+            var yourTop = plays.GroupBy(x => x.T.ToLowerInvariant()).OrderByDescending(g => g.Count()).Take(5).ToList();
+            int n = 1;
+            foreach (var g in yourTop)
+            {
+                string title = g.First().T;
+                int count = g.Count();
+                var local = mine.FirstOrDefault(m => Same(m.Title, title));
+                var top = info.Top.FirstOrDefault(t => Same(t.title, title));
+                content.Children.Add(TrackRow(n++, title, count + L.T("× przez Ciebie", "× by you"), top.cover, () =>
+                {
+                    if (local != null) { LocalPlayer.PlayTracks(mine, mine.IndexOf(local), false); return; }
+                    _ = PlayOutside(info.Name, title, top.preview, top.cover);
+                }, local != null ? CoverOf(new List<LibraryTrack> { local }) : null));
+            }
+        }
+
+        private static FrameworkElement Stat(string big, string small)
+        {
+            var sp = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
+            sp.Children.Add(new TextBlock { Text = big, FontSize = 26, FontWeight = FontWeights.Bold });
+            sp.Children.Add(new TextBlock { Text = small, FontSize = 12, Foreground = Hex("#99FFFFFF") });
+            return new Border { Child = sp, CornerRadius = new CornerRadius(12), Background = Hex("#0FFFFFFF"), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(0, 0, 10, 0) };
+        }
+
+        // ================= dyskografia =================
+        private FrameworkElement LatestCard(Info info, Album a, List<LibraryTrack> mine)
+        {
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
+            g.ColumnDefinitions.Add(new ColumnDefinition());
+            g.Children.Add(new Border { Width = 96, Height = 96, CornerRadius = new CornerRadius(10), Background = a.Cover != null ? new ImageBrush(Bitmap(a.Cover)) { Stretch = Stretch.UniformToFill } : (Brush)Hex("#22FFFFFF"), HorizontalAlignment = HorizontalAlignment.Left });
+            var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            string when = DateTime.TryParse(a.Date, out var d) ? d.ToString("d MMMM yyyy") : a.Year;
+            txt.Children.Add(new TextBlock { Text = when.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = _accent });
+            txt.Children.Add(new TextBlock { Text = a.Title, FontSize = 18, FontWeight = FontWeights.Bold, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 2) });
+            txt.Children.Add(new TextBlock { Text = TypeName(a.Type), FontSize = 12.5, Foreground = Hex("#99FFFFFF") });
+            Grid.SetColumn(txt, 1);
+            g.Children.Add(txt);
+            var card = new Border { Child = g, CornerRadius = new CornerRadius(14), Background = Hex("#0FFFFFFF"), Padding = new Thickness(10), Cursor = Cursors.Hand };
+            card.MouseEnter += (s, e) => card.Background = Hex("#1AFFFFFF");
+            card.MouseLeave += (s, e) => card.Background = Hex("#0FFFFFFF");
+            card.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            card.MouseLeftButtonUp += (s, e) => ShowAlbum(info, a, mine);
+            return card;
+        }
+
+        private static string TypeName(string type) => type switch
+        {
+            "single" => L.T("Singiel", "Single"),
+            "ep" => "EP",
+            "compile" => L.T("Składanka", "Compilation"),
+            _ => "Album",
+        };
+
+        private void Discography(StackPanel content, Info info, List<LibraryTrack> mine, string title, List<Album> list)
+        {
+            if (list.Count == 0) return;
+            content.Children.Add(Section(title));
+            var wrap = new WrapPanel();
+            void Fill(int count)
+            {
+                wrap.Children.Clear();
+                foreach (var a in list.Take(count))
+                {
+                    var aa = a;
+                    wrap.Children.Add(Tile(a.Title, a.Year + " · " + TypeName(a.Type), string.IsNullOrEmpty(a.Cover) ? null : Bitmap(a.Cover), false, () => ShowAlbum(info, aa, mine)));
+                }
+            }
+            Fill(8);
+            content.Children.Add(wrap);
+            if (list.Count > 8)
+            {
+                var more = new TextBlock { Text = L.T("Pokaż wszystkie (", "Show all (") + list.Count + ")", FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = _accent, Cursor = Cursors.Hand, Margin = new Thickness(0, -4, 0, 4) };
+                more.MouseLeftButtonUp += (s, e) => { Fill(list.Count); more.Visibility = Visibility.Collapsed; };
+                content.Children.Add(more);
+            }
+        }
+
+        /// <summary>Strona płyty: okładka, rok, lista utworów (Twoje pliki grają całe, reszta - Spotify albo 30 s próbki).</summary>
+        private async void ShowAlbum(Info info, Album a, List<LibraryTrack> mine)
+        {
+            int id = ++_loadId;
+            double back = _scroll.VerticalOffset;
+            _body.Children.Clear();
+            _scroll.ScrollToTop();
+            var head = new Grid { Margin = new Thickness(28, 26, 28, 10) };
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
+            head.ColumnDefinitions.Add(new ColumnDefinition());
+            head.Children.Add(new Border
+            {
+                Width = 180, Height = 180, CornerRadius = new CornerRadius(12), HorizontalAlignment = HorizontalAlignment.Left,
+                Background = a.Cover != null ? new ImageBrush(Bitmap(a.Cover.Replace("250x250", "500x500"))) { Stretch = Stretch.UniformToFill } : (Brush)Hex("#22FFFFFF"),
+                Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Opacity = 0.5, Direction = 270 },
+            });
+            var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            var backBtn = new TextBlock { Text = "‹  " + info.Name, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Hex("#B3FFFFFF"), Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 0, 14) };
+            backBtn.MouseLeftButtonDown += (s, e) => e.Handled = true;
+            backBtn.MouseLeftButtonUp += (s, e) =>
+            {
+                ++_loadId;
+                _body.Children.Clear();
+                Render(info, mine, loading: false);
+                Dispatcher.BeginInvoke(new Action(() => _scroll.ScrollToVerticalOffset(back)), System.Windows.Threading.DispatcherPriority.Loaded);
+            };
+            txt.Children.Add(backBtn);
+            txt.Children.Add(new TextBlock { Text = TypeName(a.Type).ToUpperInvariant(), FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = Hex("#B3FFFFFF") });
+            txt.Children.Add(new TextBlock { Text = a.Title, FontSize = 30, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxHeight = 80, TextTrimming = TextTrimming.WordEllipsis });
+            var meta = new TextBlock { Text = info.Name + "  ·  " + a.Year, FontSize = 13, Foreground = Hex("#B3FFFFFF"), Margin = new Thickness(0, 4, 0, 0) };
+            txt.Children.Add(meta);
+            Grid.SetColumn(txt, 1);
+            head.Children.Add(txt);
+            _body.Children.Add(head);
+            var list = new StackPanel { Margin = new Thickness(28, 6, 28, 26) };
+            list.Children.Add(new TextBlock { Text = L.T("Wczytuję…", "Loading…"), Foreground = Hex("#80FFFFFF"), FontSize = 13 });
+            _body.Children.Add(list);
+
+            var tracks = new List<(string title, string preview, int sec)>();
+            string label = null;
+            try
+            {
+                using var doc = JsonDocument.Parse(await Http.GetStringAsync("https://api.deezer.com/album/" + a.Id));
+                var r = doc.RootElement;
+                label = r.TryGetProperty("label", out var lb) ? lb.GetString() : null;
+                foreach (var t in r.GetProperty("tracks").GetProperty("data").EnumerateArray())
+                    tracks.Add((t.GetProperty("title").GetString(), t.TryGetProperty("preview", out var pv) ? pv.GetString() : null,
+                                t.TryGetProperty("duration", out var du) ? du.GetInt32() : 0));
+            }
+            catch (Exception ex) { Log.Info("płyta: " + ex.Message); }
+            if (id != _loadId) return;
+            list.Children.Clear();
+            if (tracks.Count == 0)
+            {
+                list.Children.Add(new TextBlock { Text = L.T("Nie udało się wczytać utworów.", "Couldn't load the tracks."), Foreground = Hex("#80FFFFFF"), FontSize = 13 });
+                return;
+            }
+            int total = tracks.Sum(t => t.sec);
+            meta.Text = info.Name + "  ·  " + a.Year + "  ·  " + tracks.Count + L.T(" utw.", " songs") + ", " + (total / 60) + " min";
+            var localTracks = tracks.Select(t => mine.FirstOrDefault(m => Same(m.Title, t.title))).ToList();
+            var playable = localTracks.Where(t => t != null).ToList();
+            if (playable.Count > 0)
+            {
+                var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
+                btns.Children.Add(Pill(L.T("▶  Odtwórz", "▶  Play"), true, () => LocalPlayer.PlayTracks(playable, 0, false)));
+                btns.Children.Add(Pill(L.T("Losowo", "Shuffle"), false, () => LocalPlayer.PlayTracks(playable, 0, true)));
+                list.Children.Add(btns);
+            }
+            for (int i = 0; i < tracks.Count; i++)
+            {
+                var t = tracks[i];
+                var local = localTracks[i];
+                string sub = (local != null ? L.T("w Mojej muzyce  ·  ", "in My music  ·  ") : "") + (t.sec / 60) + ":" + (t.sec % 60).ToString("00");
+                list.Children.Add(TrackRow(i + 1, t.title, sub, null, () =>
+                {
+                    if (local != null) { LocalPlayer.PlayTracks(playable, playable.IndexOf(local), false); return; }
+                    _ = PlayOutside(info.Name, t.title, t.preview, a.Cover);
+                }));
+            }
+            if (!string.IsNullOrEmpty(label))
+                list.Children.Add(new TextBlock { Text = "℗ " + label, FontSize = 11.5, Foreground = Hex("#66FFFFFF"), Margin = new Thickness(4, 14, 0, 0) });
         }
 
         /// <summary>Utwór spoza biblioteki: Spotify Premium (cały), inaczej 30 s próbki z Deezera.</summary>
@@ -341,7 +596,7 @@ namespace IslandPlayer
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            g.Children.Add(new TextBlock { Text = n.ToString(), FontSize = 13, Foreground = Hex("#80FFFFFF"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
+            g.Children.Add(new TextBlock { Text = n > 0 ? n.ToString() : "", FontSize = 13, Foreground = Hex("#80FFFFFF"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
             var art = new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(6), Background = Hex("#22FFFFFF"), VerticalAlignment = VerticalAlignment.Center };
             var img = cover ?? (string.IsNullOrEmpty(coverUrl) ? null : Bitmap(coverUrl));
             if (img != null) art.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill };

@@ -142,6 +142,8 @@ namespace IslandPlayer
         public string LastSeenVersion { get; set; } = "";
         /// <summary>Miesiąc (rrrr-MM), za który Wrapped pokazał się już sam po uruchomieniu.</summary>
         public string LastAutoWrapped { get; set; } = "";
+        /// <summary>Obserwowani wykonawcy (strona wykonawcy → Obserwuj) - ich nowości trafiają do powiadomień.</summary>
+        public List<string> FollowedArtists { get; set; } = new List<string>();
         // korektor dźwięku (Moja muzyka)
         /// <summary>Głośność własnego odtwarzacza (Moja muzyka i radio), 0-1.</summary>
         public double LocalVolume { get; set; } = 1;

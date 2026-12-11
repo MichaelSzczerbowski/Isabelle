@@ -76,6 +76,8 @@ namespace IslandPlayer
             try
             {
                 var artists = ListeningHistory.TopArtists(DateTime.UtcNow.AddDays(-90), 10).Where(a => a.count >= 3).Select(a => a.artist).ToList();
+                foreach (var f in App.Config.FollowedArtists ?? new List<string>())       // + obserwowani
+                    if (!artists.Contains(f, StringComparer.CurrentCultureIgnoreCase)) artists.Add(f);
                 bool firstRun = Data.LastCheck == 0;
                 var found = new List<Release>();
                 foreach (var artist in artists)

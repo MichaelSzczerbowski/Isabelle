@@ -22,6 +22,8 @@ namespace IslandPlayer
         // gdy opisu wydania nie da się pobrać (brak internetu / wydanie jeszcze nieopublikowane)
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
+              "- 🎶 **Home page** in My music – mixes, songs for right now, forgotten gems, new artists\n" +
+              "- 👤 **Artist profile** – follow, discography with albums, your stats, concerts\n" +
               "- 🎙️ **DJ voice** – a voice announces songs, with artist facts\n" +
               "- 📱 **Wrapped video** plays on its own each month (yearly in January), save or share it\n" +
               "- 🎛️ **Auto-DJ** – tempo-matched transitions, no silence between songs\n" +
@@ -35,6 +37,8 @@ namespace IslandPlayer
               "- ❄️ **Winter theme** with falling snow\n" +
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
+              "- 🎶 **Strona główna** w Mojej muzyce – miksy, muzyka na teraz, zapomniane perełki, nowi wykonawcy\n" +
+              "- 👤 **Profil wykonawcy** – obserwowanie, dyskografia z albumami, Twoje statystyki, koncerty\n" +
               "- 🎙️ **DJ z głosem** – głos zapowiada utwory, z ciekawostkami o wykonawcach\n" +
               "- 📱 **Wrapped jako filmik** co miesiąc sam się odtwarza (w styczniu – roczny), z zapisem i udostępnianiem\n" +
               "- 🎛️ **Auto-DJ** – przejścia dopasowane do tempa, bez ciszy między utworami\n" +

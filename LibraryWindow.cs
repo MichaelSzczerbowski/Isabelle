@@ -102,8 +102,9 @@ namespace IslandPlayer
         private readonly GlassBackground _glass = new GlassBackground();
         private string _glassPath;
         private BitmapSource _glassLogo;
-        private readonly Border _tabMusic, _tabRadio, _tabPodcasts;
-        private readonly Grid _pageMusic = new Grid(), _pageRadio = new Grid(), _pagePodcasts = new Grid();
+        private readonly Border _tabHome, _tabMusic, _tabRadio, _tabPodcasts;
+        private HomeView _home;
+        private readonly Grid _pageHome = new Grid(), _pageMusic = new Grid(), _pageRadio = new Grid(), _pagePodcasts = new Grid();
         private readonly ListBox _tracksList = MakeList();
         private readonly TextBox _search = MakeBox();
         private readonly TextBlock _folderText = new TextBlock(), _status = new TextBlock();
@@ -159,9 +160,11 @@ namespace IslandPlayer
             head.Children.Add(titleRow);
 
             var tabs = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 44, 0) };
+            _tabHome = Tab(L.T("Główna", "Home"), () => ShowTab(3));
             _tabMusic = Tab(L.T("Pliki", "Files"), () => ShowTab(0));
             _tabRadio = Tab(L.T("Radio", "Radio"), () => ShowTab(1));
             _tabPodcasts = Tab(L.T("Podcasty", "Podcasts"), () => ShowTab(2));
+            tabs.Children.Add(_tabHome);
             tabs.Children.Add(_tabMusic);
             tabs.Children.Add(_tabRadio);
             tabs.Children.Add(_tabPodcasts);
@@ -184,6 +187,7 @@ namespace IslandPlayer
 
             var pages = new Grid();
             Grid.SetRow(pages, 1);
+            pages.Children.Add(_pageHome);
             pages.Children.Add(_pageMusic);
             pages.Children.Add(_pageRadio);
             pages.Children.Add(_pagePodcasts);
@@ -191,7 +195,7 @@ namespace IslandPlayer
 
             BuildMusic();
             BuildRadio();
-            ShowTab(App.Config.LibraryTab);
+            ShowTab(3);         // jak w Spotify: zawsze zaczynamy od strony głównej
 
             KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
 
@@ -901,11 +905,18 @@ namespace IslandPlayer
         // ================= wspólne =================
         private void ShowTab(int i)
         {
+            _pageHome.Visibility = i == 3 ? Visibility.Visible : Visibility.Collapsed;
+            if (i == 3)
+            {
+                if (_home == null) _pageHome.Children.Add(_home = new HomeView(_accent));
+                _home.Refresh();
+            }
             _pageMusic.Visibility = i == 0 ? Visibility.Visible : Visibility.Collapsed;
             _pageRadio.Visibility = i == 1 ? Visibility.Visible : Visibility.Collapsed;
             _pagePodcasts.Visibility = i == 2 ? Visibility.Visible : Visibility.Collapsed;
             // podcasty budujemy dopiero przy pierwszym otwarciu zakładki (wczytują listę z internetu)
             if (i == 2 && _pagePodcasts.Children.Count == 0) _pagePodcasts.Children.Add(new PodcastView(_accent));
+            PaintTab(_tabHome, i == 3);
             PaintTab(_tabMusic, i == 0);
             PaintTab(_tabRadio, i == 1);
             PaintTab(_tabPodcasts, i == 2);
