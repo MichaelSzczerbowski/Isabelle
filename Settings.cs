@@ -168,8 +168,6 @@ namespace IslandPlayer
         public bool KaraokeWords { get; set; }
         /// <summary>Pełny ekran: "cover" (okładka) albo "vinyl" (kręcąca się płyta winylowa).</summary>
         public string FullscreenStyle { get; set; } = "cover";
-        /// <summary>Teledysk na pełnym ekranie zamiast okładki (gdy da się go znaleźć).</summary>
-        public bool FullscreenVideo { get; set; }
         /// <summary>DJ z głosem: zapowiedzi utworów w Mojej muzyce.</summary>
         public bool DjVoice { get; set; }
         /// <summary>Wizualizacja na pełnym ekranie: "none", "bars", "ring", "particles".</summary>

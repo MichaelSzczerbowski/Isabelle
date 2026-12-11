@@ -438,9 +438,6 @@ namespace IslandPlayer
             Segment(g4, L.T("Widok", "View"), L.T("okładka albo kręcąca się płyta winylowa z okładką w środku", "the cover or a spinning vinyl record with the cover in the middle"),
                 new[] { ("cover", L.T("Okładka", "Cover")), ("vinyl", L.T("Winyl", "Vinyl")) },
                 c.FullscreenStyle, v => c.FullscreenStyle = v);
-            Toggle(g4, L.T("Teledyski", "Music videos"), L.T("zamiast okładki leci oficjalny teledysk z YouTube (bez dźwięku, zsynchronizowany z muzyką)",
-                                                              "the official YouTube video plays instead of the cover (muted, synced to the music)"),
-                c.FullscreenVideo, v => c.FullscreenVideo = v);
             Segment(g4, L.T("Wizualizacja", "Visualizer"), L.T("rusza się w rytm muzyki, która gra na komputerze", "moves to whatever music plays on your PC"),
                 new[] { ("none", L.T("Brak", "None")), ("bars", L.T("Słupki", "Bars")), ("ring", L.T("Pierścień", "Ring")), ("particles", L.T("Cząsteczki", "Particles")) },
                 c.Visualizer, v => c.Visualizer = v);

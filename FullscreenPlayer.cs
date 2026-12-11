@@ -112,12 +112,9 @@ namespace IslandPlayer
         private readonly List<KaraokeLine> _karaoke = new List<KaraokeLine>();
         private readonly Grid _artHost = new Grid();
         private readonly VinylView _vinyl = new VinylView();
-        private readonly MusicVideoView _video = new MusicVideoView();
-        private bool VideoOn => App.Config.FullscreenVideo;
         private readonly VisualizerControl _viz = new VisualizerControl();
         private readonly SnowLayer _snow = new SnowLayer { Count = 160, Strength = 0.9 };
         private bool Vinyl => App.Config.FullscreenStyle == "vinyl";
-        private string _videoKey;
         private bool Viz => App.Config.Visualizer is "bars" or "ring" or "particles";   // tryb karaoke: słowa w linijkach (null = bez)
         private DateTime _keyAt = DateTime.MinValue;
 
@@ -200,15 +197,6 @@ namespace IslandPlayer
             // okładka albo kręcąca się płyta winylowa (Ustawienia → Wygląd)
             _artHost.Children.Add(_art);
             _artHost.Children.Add(_vinyl);
-            _artHost.Children.Add(_video);
-            // teledysk znaleziony → zamiast okładki / płyty
-            _video.HasVideoChanged += () =>
-            {
-                bool v = _video.HasVideo;
-                _art.Visibility = !v && !Vinyl ? Visibility.Visible : Visibility.Collapsed;
-                _vinyl.Visibility = !v && Vinyl ? Visibility.Visible : Visibility.Collapsed;
-                Layout();
-            };
             _art.Visibility = Vinyl ? Visibility.Collapsed : Visibility.Visible;
             _vinyl.Visibility = Vinyl ? Visibility.Visible : Visibility.Collapsed;
             left.Children.Add(_artHost);
@@ -311,7 +299,6 @@ namespace IslandPlayer
             {
                 CompositionTarget.Rendering -= OnFrame;
                 if (Viz) Spectrum.Stop();
-                _video.Shutdown();
                 _island.KeepPlayingAfter(_wasPlaying);
                 App.TrimMemorySoon();
             };
@@ -357,14 +344,9 @@ namespace IslandPlayer
             size = Math.Max(200, size);
             _art.Width = _art.Height = size;
             _vinyl.Width = _vinyl.Height = size;
-            // teledysk 16:9 - szerszy niż okładka, ale w swojej kolumnie
-            double vw = Math.Max(320, Math.Min(size * 1.7, (lyrics ? w * 0.44 : w * 0.72) - 60));
-            _video.Width = vw;
-            _video.Height = vw * 9 / 16;
             _viz.Radius = size / 2 * (Vinyl ? 1.03 : 1.12);
-            double baseW = _video.HasVideo ? vw : size;
             foreach (var el in new FrameworkElement[] { _title, _artist, _track })
-                el.Width = Math.Max(baseW, lyrics ? baseW : Math.Min(w * 0.5, baseW * 1.5));
+                el.Width = Math.Max(size, lyrics ? size : Math.Min(w * 0.5, size * 1.5));
             ((FrameworkElement)_tPos.Parent).Width = _track.Width;
             // kwadrat większy niż przekątna ekranu - obrócony nigdy nie odsłania rogów
             double bgSize = Math.Sqrt(w * w + h * h) * 1.05;
@@ -444,11 +426,6 @@ namespace IslandPlayer
             _sc2.ScaleX = _sc2.ScaleY = 1.85 + Math.Cos(_phase * 0.7) * 0.2;
 
             UpdateLyrics(pos, dt);
-            if (VideoOn)
-            {
-                if (_videoKey != _key) { _videoKey = _key; _video.Load(snap.Title, snap.Artist, pos, playing); }
-                _video.Sync(pos, playing);
-            }
             if (Vinyl) _vinyl.Tick(dt, playing);
             if (Viz)
             {

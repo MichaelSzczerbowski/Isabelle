@@ -23,7 +23,6 @@ namespace IslandPlayer
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
               "- 🎙️ **DJ voice** – a voice announces songs, with artist facts\n" +
-              "- 🎬 **Music videos** in full screen, synced to the music\n" +
               "- 📱 **Wrapped video** for TikTok and Instagram\n" +
               "- 🎛️ **Auto-DJ** – tempo-matched transitions, no silence between songs\n" +
               "- 📻 **Song radio** – an endless station of similar music from one song\n" +
@@ -37,7 +36,6 @@ namespace IslandPlayer
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
               "- 🎙️ **DJ z głosem** – głos zapowiada utwory, z ciekawostkami o wykonawcach\n" +
-              "- 🎬 **Teledyski** na pełnym ekranie, zsynchronizowane z muzyką\n" +
               "- 📱 **Wrapped jako filmik** na TikToka i Instagram\n" +
               "- 🎛️ **Auto-DJ** – przejścia dopasowane do tempa, bez ciszy między utworami\n" +
               "- 📻 **Radio z utworu** – niekończąca się stacja podobnej muzyki z jednego utworu\n" +
