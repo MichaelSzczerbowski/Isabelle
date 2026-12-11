@@ -323,7 +323,6 @@ namespace IslandPlayer
             double e = Ease((t - 1.4) / 0.7);
             Logo(dc, 1460, e);
             Text(dc, "Isabelle Wrapped", 54, Bold, W / 2, 1560, e);
-            Text(dc, L.T("Dynamic Island do muzyki na Windows", "Dynamic Island music player for Windows"), 38, Semi, W / 2, 1640, e * 0.7);
         }
 
         // ================= obrazki i muzyka =================
