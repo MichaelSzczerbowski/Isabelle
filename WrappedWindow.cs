@@ -22,6 +22,8 @@ namespace IslandPlayer
 
         public static void ShowWindow() => ShowWindow(null);
 
+        public static void ShowPeriod(string period) => ShowWindow(period);
+
         private static void ShowWindow(string period)
         {
             if (_current != null) { _current.Activate(); return; }
@@ -33,8 +35,8 @@ namespace IslandPlayer
         }
 
         /// <summary>
-        /// Po włączeniu Isabelle w nowym miesiącu sam pokazuje Wrapped za miesiąc,
-        /// a w styczniu - podsumowanie całego roku.
+        /// Po włączeniu Isabelle w nowym miesiącu sam odtwarza filmik Wrapped za miesiąc,
+        /// a w styczniu - za cały rok.
         /// </summary>
         public static void ShowMonthlyIfDue(bool afterWhatsNew)
         {
@@ -46,14 +48,11 @@ namespace IslandPlayer
             c.Save();
             if (last.Length == 0) return;               // świeża instalacja / pierwsze uruchomienie z tą funkcją - liczymy od teraz
             string period = DateTime.Now.Month == 1 ? "year" : "month";
-            var since = DateTime.UtcNow.AddDays(period == "year" ? -365 : -30);
-            if (ListeningHistory.Since(since).Count == 0) return;   // nic nie grało - nie ma czego podsumowywać
             var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(afterWhatsNew ? 9 : 3) };
             t.Tick += (s, e) =>
             {
                 t.Stop();
-                ShowWindow(period);
-                if (_current != null) _current._ignoreDeactivateUntil = DateTime.UtcNow.AddSeconds(2);
+                _ = WrappedStoryWindow.ShowAsync(period);   // nic nie grało = nic się nie pokaże
             };
             t.Start();
         }

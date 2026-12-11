@@ -23,7 +23,7 @@ namespace IslandPlayer
         private static string Fallback => L.En
             ? "## ✨ What's new\n" +
               "- 🎙️ **DJ voice** – a voice announces songs, with artist facts\n" +
-              "- 📊 **Monthly Wrapped** opens on its own each month, the yearly one in January\n" +
+              "- 📱 **Wrapped video** plays on its own each month (yearly in January), save it for TikTok\n" +
               "- 🎛️ **Auto-DJ** – tempo-matched transitions, no silence between songs\n" +
               "- 📻 **Song radio** – an endless station of similar music from one song\n" +
               "- 👤 **Artist pages** – photo, bio, popular songs, your albums and similar artists\n" +
@@ -36,7 +36,7 @@ namespace IslandPlayer
               "- 🔄 In-app updates install reliably"
             : "## ✨ Nowości\n" +
               "- 🎙️ **DJ z głosem** – głos zapowiada utwory, z ciekawostkami o wykonawcach\n" +
-              "- 📊 **Wrapped co miesiąc** otwiera się sam, a w styczniu – podsumowanie roku\n" +
+              "- 📱 **Wrapped jako filmik** co miesiąc sam się odtwarza (w styczniu – roczny), z zapisem na TikToka\n" +
               "- 🎛️ **Auto-DJ** – przejścia dopasowane do tempa, bez ciszy między utworami\n" +
               "- 📻 **Radio z utworu** – niekończąca się stacja podobnej muzyki z jednego utworu\n" +
               "- 👤 **Strony wykonawców** – zdjęcie, opis, popularne utwory, Twoje albumy i podobni\n" +
