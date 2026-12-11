@@ -184,7 +184,7 @@ namespace IslandPlayer
 
         // ================= animowana ikonka =================
         // Stan z wątku okna (co 0,4 s), a animacja w osobnym wątku. Klatki są w pamięci (każdy słupek ma
-        // 7 wysokości), więc nie rysujemy ikonki od nowa, a Windows dostaje nową ikonkę tylko, gdy coś się zmieniło.
+        // 13 wysokości), więc nie rysujemy ikonki od nowa, a Windows dostaje nową ikonkę tylko, gdy coś się zmieniło.
         private readonly System.Windows.Threading.DispatcherTimer _state;
         private readonly System.Threading.Thread _animThread;
         private volatile bool _wantAnim, _stop;
@@ -193,7 +193,7 @@ namespace IslandPlayer
         private double _phase;
         private bool _spectrumOn, _animShown;
         private int _lastKey = -1;
-        private const int Levels = 7;
+        private const int Levels = 13;
         private readonly System.Collections.Generic.Dictionary<int, Icon> _frames = new System.Collections.Generic.Dictionary<int, Icon>();
         private int _framesAccent;
         private static readonly int[][] BandRanges = { new[] { 1, 6 }, new[] { 7, 18 }, new[] { 19, 34 }, new[] { 35, 54 } };
@@ -212,8 +212,8 @@ namespace IslandPlayer
             {
                 long start = sw.ElapsedMilliseconds;
                 try { AnimStep(); } catch (Exception ex) { Log.Info("ikonka: " + ex.Message); }
-                long wait = 100 - (sw.ElapsedMilliseconds - start);      // równe 10 klatek na sekundę
-                System.Threading.Thread.Sleep((int)Math.Max(15, wait));
+                long wait = 33 - (sw.ElapsedMilliseconds - start);       // równe ~30 klatek na sekundę
+                System.Threading.Thread.Sleep((int)Math.Max(8, wait));
             }
         }
 
@@ -225,7 +225,7 @@ namespace IslandPlayer
                 if (!_animShown) { System.Threading.Thread.Sleep(200); return; }
                 // pauza: słupki opadają i wraca zwykła ikona
                 bool any = false;
-                for (int i = 0; i < 4; i++) { _bars[i] *= 0.6; any |= _bars[i] > 0.05; }
+                for (int i = 0; i < 4; i++) { _bars[i] *= 0.82; any |= _bars[i] > 0.04; }
                 if (any) { Show(); return; }
                 try { _icon.Icon = _image; } catch { }
                 _animShown = false;
@@ -233,7 +233,7 @@ namespace IslandPlayer
                 return;
             }
             if (!_spectrumOn) { Spectrum.Start(); _spectrumOn = true; }
-            _phase += 0.1;
+            _phase += 0.033;
             double[] bands = null;
             try { bands = Spectrum.Read(); } catch { }
             double total = 0;
@@ -253,7 +253,8 @@ namespace IslandPlayer
             if (total < 0.08)
                 for (int i = 0; i < 4; i++) target[i] = 0.35 + 0.3 * Math.Sin(_phase * (2.1 + i * 0.7) + i * 1.3);
             for (int i = 0; i < 4; i++)
-                _bars[i] = target[i] > _bars[i] ? _bars[i] + (target[i] - _bars[i]) * 0.7 : _bars[i] * 0.75 + target[i] * 0.25;
+                // szybko w górę (od razu na uderzenie), płynnie w dół
+                _bars[i] = target[i] > _bars[i] ? _bars[i] + (target[i] - _bars[i]) * 0.85 : _bars[i] + (target[i] - _bars[i]) * 0.35;
             Show();
         }
 
@@ -273,6 +274,11 @@ namespace IslandPlayer
             if (key == _lastKey) return;
             if (!_frames.TryGetValue(key, out var icon))
             {
+                if (_frames.Count > 900)                         // pamięć klatek nie rośnie bez końca
+                {
+                    foreach (var f in _frames.Values) if (!ReferenceEquals(f, _icon.Icon)) f.Dispose();
+                    _frames.Clear();
+                }
                 icon = Render(key, Color.FromArgb(accent));
                 if (icon == null) return;
                 _frames[key] = icon;
