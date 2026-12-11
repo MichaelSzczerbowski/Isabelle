@@ -86,8 +86,8 @@ namespace IslandPlayer
                 _capture(k, Keyboard.Modifiers);
             };
             if (welcome) ShowWelcome();
-            A11y.ApplyTextScale(this);
             else ShowPage(_lastPage);
+            A11y.ApplyTextScale(this);
         }
 
         // ============================ szkielet okna ============================
