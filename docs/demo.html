@@ -23,18 +23,21 @@
   .tbtns{display:flex;gap:8px}
   .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,16,18,.6);backdrop-filter:blur(14px);color:#fff;font:inherit;font-size:13.5px;font-weight:650;text-decoration:none;cursor:pointer}
   .chip:hover{background:rgba(255,255,255,.1)}
+  .pbar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:41;background:var(--grad);transform-origin:0 50%;transform:scaleX(0)}
 
-  /* przewijana scena */
-  .scroller{height:1100vh;position:relative}
+  .scroller{height:1200vh;position:relative}
   .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:48px;padding:70px 40px 30px;overflow:hidden}
+  .glow{position:absolute;inset:-20%;pointer-events:none;
+    background:radial-gradient(40% 40% at 25% 30%,var(--gA,rgba(255,122,89,.35)),transparent 70%),radial-gradient(40% 40% at 80% 60%,var(--gB,rgba(139,108,255,.3)),transparent 70%);filter:blur(40px)}
   .stagebox{position:relative;flex:none}
-  .glow{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 25% 30%,rgba(255,122,89,.35),transparent 70%),radial-gradient(40% 40% at 80% 60%,rgba(139,108,255,.3),transparent 70%);filter:blur(40px);transition:opacity .4s}
-  .stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
-  .screen{position:absolute;inset:0;border-radius:28px;overflow:hidden;border:1px solid var(--line);
-    background:radial-gradient(120% 90% at 20% 10%,#3a2230 0%,transparent 55%),radial-gradient(90% 80% at 90% 30%,#241d44 0%,transparent 60%),linear-gradient(180deg,#1a1416,#0f0c10);
-    box-shadow:0 50px 140px -30px rgba(0,0,0,.85)}
-  .screen::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 110%,rgba(255,122,89,.25),transparent 70%)}
+  .stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;border-radius:28px;overflow:hidden;
+    box-shadow:0 50px 140px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.1)}
+  .cam{position:absolute;inset:0;will-change:transform}
+  .screen{position:absolute;inset:0;overflow:hidden;
+    background:radial-gradient(120% 90% at 20% 10%,#3a2230 0%,transparent 55%),radial-gradient(90% 80% at 90% 30%,#241d44 0%,transparent 60%),linear-gradient(180deg,#1a1416,#0f0c10)}
+  .screen::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 110%,var(--glowC,rgba(255,122,89,.25)),transparent 70%)}
   .win{position:absolute;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .win i{position:absolute;left:18px;right:40%;height:10px;border-radius:5px;background:rgba(255,255,255,.06)}
   .taskbar{position:absolute;left:0;right:0;bottom:0;height:52px;background:rgba(20,18,22,.85);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;gap:12px;z-index:5}
   .taskbar>i{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.13)}
   .taskbar>i:first-child{background:linear-gradient(135deg,#4cc2ff,#0078d4)}
@@ -42,11 +45,13 @@
   .tray{display:flex;gap:2px;align-items:flex-end;height:16px;width:16px}
   .tray b{flex:1;border-radius:2px;background:var(--a1);height:4px}
   .tray b:nth-child(even){background:#fff}
+  .trayhalo{position:absolute;right:92px;bottom:10px;width:34px;height:34px;border-radius:10px;border:2px solid var(--a1);z-index:6;opacity:0;box-shadow:0 0 18px rgba(255,122,89,.6)}
 
-  /* wyspa */
-  .island{position:absolute;left:50%;bottom:66px;z-index:6;background:rgba(8,8,10,.94);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden;transform-origin:50% 100%}
+  .island{position:absolute;left:50%;bottom:66px;z-index:6;background:rgba(8,8,10,.94);border:1px solid rgba(255,255,255,.09);overflow:hidden;transform-origin:50% 100%;
+    box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 60px -10px var(--ig,rgba(255,122,89,.35))}
   .mini{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 16px 0 9px}
-  .art{flex:none;border-radius:11px;background:var(--c);transition:background .5s}
+  .art{flex:none;border-radius:11px;background:var(--c);position:relative;overflow:hidden}
+  .art::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.35),transparent 45%)}
   .mini .art{width:38px;height:38px}
   .mini .t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bars{display:flex;gap:3px;align-items:center;height:24px}
@@ -58,9 +63,9 @@
   .ti{flex:1;min-width:0}
   .ti b{display:block;font-size:19px}
   .ti span{color:var(--sub);font-size:14px}
-  .lyr{margin-top:6px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden}
-  .lyr w{color:rgba(255,255,255,.35);transition:color .15s}
-  .lyr w.on{color:#fff;text-shadow:0 0 12px rgba(255,122,89,.8)}
+  .lyr{margin-top:6px;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden}
+  .lyr w{display:inline-block;background:linear-gradient(90deg,#fff 0 var(--f,0%),rgba(255,255,255,.3) var(--f,0%) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .2s}
+  .lyr w.cur{transform:translateY(-1px) scale(1.06)}
   .prog{display:flex;align-items:center;gap:12px;margin:18px 0 10px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
   .track{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
   .track div{height:100%;background:#fff;border-radius:5px}
@@ -69,53 +74,62 @@
   .ctrls span.pp{background:#fff;color:#000;width:46px;height:46px}
   .ctrls svg{width:20px;height:20px;fill:currentColor}
 
-  /* kursor */
-  .cursor{position:absolute;z-index:20;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
-  .ripple{position:absolute;z-index:19;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid #fff;pointer-events:none}
+  .cursor{position:absolute;z-index:20;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));transform-origin:4px 2px}
+  .ripple{position:absolute;z-index:19;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid #fff;pointer-events:none;opacity:0}
+  .pad{position:absolute;left:50%;top:300px;margin-left:-110px;width:220px;height:140px;border-radius:22px;z-index:12;background:rgba(30,26,32,.85);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);opacity:0}
+  .pad .f{position:absolute;top:52px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.6)}
+  .pad .trail{position:absolute;top:60px;height:10px;border-radius:5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5))}
 
-  /* lupa przy zegarze */
-  .lens{position:absolute;right:30px;bottom:70px;width:190px;height:190px;border-radius:50%;z-index:8;background:rgba(18,16,20,.95);border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.6);display:grid;place-items:center;transform-origin:85% 100%}
-  .lens .tray{width:90px;height:90px;gap:9px}
-  .lens .tray b{border-radius:6px}
-  .lens::after{content:"";position:absolute;right:58px;bottom:-34px;width:2px;height:34px;background:rgba(255,255,255,.25)}
+  .lib{position:absolute;left:50%;top:44px;width:820px;height:581px;margin-left:-410px;z-index:7;transform-origin:50% 100%;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
+  .lib img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s,transform .45s;transform:scale(.985)}
+  .lib img.on{opacity:1;transform:none}
 
-  /* okno Mojej muzyki */
-  .lib{position:absolute;left:50%;top:44px;width:820px;height:581px;margin-left:-410px;z-index:7;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
-  .lib img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
-  .lib img.on{opacity:1}
-  .typing{position:absolute;left:50%;top:6px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+  .fs{position:absolute;inset:0;z-index:9;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:80px;padding-bottom:60px;background:#0a0809}
+  .fsbg{position:absolute;inset:-10%;background:var(--c);filter:blur(80px) saturate(1.2);opacity:.45}
+  .fsbg2{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,rgba(20,10,18,.3),#0a0809 85%)}
+  .deck{position:relative;width:380px;height:380px;flex:none}
+  .vinyl{position:absolute;inset:0;border-radius:50%;
+    background:repeating-radial-gradient(circle at 50% 50%,#0d0d0d 0 1.5px,#1c1c1c 1.5px 3px);box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
+  .shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 30deg,rgba(255,255,255,.1) 45deg,transparent 60deg 210deg,rgba(255,255,255,.08) 225deg,transparent 240deg)}
+  .label{position:absolute;inset:31%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 4px rgba(0,0,0,.25)}
+  .label::after{content:"";position:absolute;inset:45%;border-radius:50%;background:#0a0809}
+  .arm{position:absolute;right:-34px;top:-18px;width:26px;height:250px;transform-origin:13px 13px;z-index:2}
+  .arm::before{content:"";position:absolute;left:4px;top:0;width:18px;height:18px;border-radius:50%;background:#bbb;box-shadow:0 0 0 5px #333}
+  .arm::after{content:"";position:absolute;left:10px;top:12px;width:6px;height:220px;border-radius:3px;background:linear-gradient(#ddd,#999)}
+  .arm i{position:absolute;left:3px;bottom:-6px;width:20px;height:34px;border-radius:4px;background:#222;border:1px solid #555}
+  .fsmeta{position:relative;max-width:360px}
+  .fsmeta small{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--sub)}
+  .fsmeta b{display:block;font-size:46px;letter-spacing:-1.2px;line-height:1.05;margin:8px 0 6px}
+  .fsmeta span{color:var(--sub);font-size:19px}
+  .fsmeta .lyr2{margin-top:22px;font-size:20px;font-weight:650;color:rgba(255,255,255,.9)}
+  .fsbars{position:absolute;left:0;right:0;bottom:0;height:130px;display:flex;align-items:flex-end;gap:5px;padding:0 40px}
+  .fsbars i{flex:1;border-radius:5px 5px 0 0;background:var(--grad);background-size:100% 130px;opacity:.9}
+  .dots{position:absolute;inset:0;pointer-events:none}
+  .dots i{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:#fff}
 
-  /* pełny ekran */
-  .fs{position:absolute;inset:0;z-index:9;border-radius:28px;overflow:hidden;background:radial-gradient(70% 70% at 50% 45%,#2b1828,#0a0809);display:flex;align-items:center;justify-content:center;gap:70px}
-  .vinyl{width:330px;height:330px;border-radius:50%;position:relative;
-    background:repeating-radial-gradient(circle at 50% 50%,#111 0 2px,#1b1b1b 2px 4px);box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
-  .vinyl .label{position:absolute;inset:32%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 4px rgba(0,0,0,.25)}
-  .vinyl .label::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#0a0809}
-  .fsmeta b{display:block;font-size:40px;letter-spacing:-1px}
-  .fsmeta span{color:var(--sub);font-size:18px}
-  .fsbars{position:absolute;left:0;right:0;bottom:0;height:120px;display:flex;align-items:flex-end;gap:5px;padding:0 40px}
-  .fsbars i{flex:1;border-radius:5px 5px 0 0;background:var(--grad);background-size:100% 120px;opacity:.85}
-
-  /* telefon z Wrapped */
-  .phone{position:absolute;right:120px;top:50%;width:300px;height:580px;margin-top:-290px;z-index:10;border-radius:38px;padding:11px;background:#000;box-shadow:0 40px 100px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.14)}
+  .dim{position:absolute;inset:0;z-index:8;background:rgba(5,4,6,.75);pointer-events:none;opacity:0}
+  .persp{position:absolute;inset:0;z-index:10;perspective:1400px;pointer-events:none}
+  .phone{position:absolute;right:150px;top:50%;width:300px;height:580px;margin-top:-290px;border-radius:38px;padding:11px;background:#000;opacity:0;
+    box-shadow:0 40px 100px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.14),0 0 80px -20px var(--pg,rgba(255,79,139,.6))}
   .story{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden}
   .sbars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
   .sbars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
   .sbars i{display:block;height:100%;width:0;background:#fff}
-  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:30px 26px;opacity:0;transition:opacity .4s}
-  .slide.on{opacity:1}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:30px 26px;opacity:0;transform:scale(1.06);transition:opacity .45s,transform .6s}
+  .slide.on{opacity:1;transform:none}
   .slide small{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.85}
-  .slide strong{font-size:48px;line-height:1;letter-spacing:-1.5px;margin:12px 0 10px}
+  .slide strong{font-size:50px;line-height:1;letter-spacing:-1.5px;margin:12px 0 10px;font-variant-numeric:tabular-nums}
   .slide p{font-size:15px;opacity:.88}
   .s1{background:linear-gradient(160deg,#ff7a59,#ff4f8b)}.s2{background:linear-gradient(160deg,#8b6cff,#2b1d6b)}
   .s3{background:linear-gradient(160deg,#ff4f8b,#2a1020)}.s4{background:linear-gradient(160deg,#1f2b6b,#8b6cff 120%);align-items:center;text-align:center}
   .s4 img{width:70px;height:70px;border-radius:18px;margin-bottom:14px}
-  .dim{position:absolute;inset:0;z-index:8;background:rgba(5,4,6,.72);border-radius:28px;pointer-events:none}
+  .s2 .av{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#ffb347,#ff4f8b);margin-bottom:18px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 
-  /* podpisy rozdziałów */
   .caps{position:relative;flex:none;width:330px;align-self:stretch;z-index:30;pointer-events:none}
-  .cap{position:absolute;left:0;right:0;top:50%;transform:translateY(-40%);opacity:0;transition:opacity .45s,transform .45s}
-  .cap.on{opacity:1;transform:translateY(-50%)}
+  .cap{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+  .cap>*{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
+  .cap.on>*{opacity:1;transform:none;filter:none}
+  .cap.on>*:nth-child(2){transition-delay:.07s}.cap.on>*:nth-child(3){transition-delay:.14s}
   .cap .n{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px}
   .cap h2{font-size:34px;line-height:1.08;letter-spacing:-1px;margin-bottom:12px}
   .cap p{color:var(--sub);font-size:16.5px;line-height:1.55}
@@ -128,7 +142,6 @@
   .mouse{margin-top:34px;width:26px;height:42px;border:2px solid rgba(255,255,255,.5);border-radius:14px;position:relative}
   .mouse::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:wheel 1.6s ease-in-out infinite}
   @keyframes wheel{0%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
-  @keyframes spin{to{transform:rotate(360deg)}}
 
   .end{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px}
   .end img{width:84px;height:84px;border-radius:22px;margin-bottom:24px;box-shadow:0 20px 60px -10px rgba(255,79,139,.6)}
@@ -143,13 +156,14 @@
   @media (max-width:900px){
     .sticky{flex-direction:column-reverse;gap:18px;padding:70px 16px 20px;justify-content:center}
     .caps{width:100%;height:170px;align-self:auto}
-    .cap{top:auto;bottom:0;transform:translateY(10px)}.cap.on{transform:none}
+    .cap{top:auto;bottom:0;transform:none}
     .cap h2{font-size:24px}.cap p{font-size:14.5px}
     .rail{display:none}
   }
 </style>
 </head>
 <body>
+<div class="pbar" id="pbar"></div>
 <div class="top">
   <a class="brand" href="index.html"><img src="img/logo.png" alt="">Isabelle</a>
   <div class="tbtns"><a class="chip" href="index.html" data-t="back">← Website</a><button class="chip" id="lang" type="button">PL</button></div>
@@ -168,13 +182,15 @@
       <div class="cap" data-t="cap6"><div class="n g">07 · Full screen</div><h2>Turn your PC into a record player</h2><p>One shortcut and the screen fills with a spinning vinyl and a visualizer – perfect for a party or a quiet evening.</p></div>
       <div class="cap" data-t="cap7"><div class="n g">08 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
     </div>
-    <div class="stagebox" id="stagebox"><div class="stage" id="stage">
+
+    <div class="stagebox" id="stagebox"><div class="stage" id="stage"><div class="cam" id="cam">
       <div class="screen" id="screen">
-        <div class="win" style="left:90px;top:110px;width:470px;height:330px"></div>
-        <div class="win" style="left:640px;top:160px;width:540px;height:300px;opacity:.7"></div>
+        <div class="win" style="left:90px;top:110px;width:470px;height:330px"><i style="top:24px"></i><i style="top:46px;right:55%"></i></div>
+        <div class="win" style="left:640px;top:160px;width:540px;height:300px;opacity:.7"><i style="top:24px"></i></div>
         <div class="taskbar"><i></i><i></i><i></i><i></i><i></i>
-          <div class="clock"><span class="tray" id="tray"><b></b><b></b><b></b><b></b></span><span id="clk">21:37<br>12.12.2026</span></div>
+          <div class="clock"><span class="tray"><b></b><b></b><b></b><b></b></span><span id="clk">21:37<br>12.12.2026</span></div>
         </div>
+        <div class="trayhalo" id="halo"></div>
       </div>
 
       <div class="island" id="island">
@@ -194,7 +210,7 @@
         </div>
       </div>
 
-      <div class="lens" id="lens"><span class="tray" id="tray2"><b></b><b></b><b></b><b></b></span></div>
+      <div class="pad" id="pad"><i class="trail" id="trail"></i><i class="f" id="f1"></i><i class="f" id="f2"></i></div>
 
       <div class="lib" id="lib">
         <img class="on" src="img/home.webp" alt="">
@@ -203,32 +219,33 @@
       </div>
 
       <div class="fs" id="fs">
-        <div class="vinyl" id="vinyl"><div class="label" id="vlabel"></div></div>
-        <div class="fsmeta"><b id="fsT"></b><span id="fsA"></span></div>
+        <div class="fsbg" id="fsbg"></div><div class="fsbg2"></div>
+        <div class="dots" id="dots"></div>
+        <div class="deck"><div class="vinyl" id="vinyl"><div class="label" id="vlabel"></div></div><div class="shine"></div><div class="arm" id="arm"><i></i></div></div>
+        <div class="fsmeta"><small data-t="np">Now playing</small><b id="fsT"></b><span id="fsA"></span><div class="lyr2" id="lyr2"></div></div>
         <div class="fsbars" id="fsbars"></div>
       </div>
 
       <div class="dim" id="dim"></div>
-      <div class="phone" id="phone">
+      <div class="persp"><div class="phone" id="phone">
         <div class="story">
           <div class="sbars"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
-          <div class="slide s1" data-t="w1"><small>This month</small><strong>2,417</strong><p>minutes of music – almost 40 hours</p></div>
-          <div class="slide s2" data-t="w2"><small>Your #1 artist</small><strong>City After Rain</strong><p>312 minutes together</p></div>
-          <div class="slide s3" data-t="w3"><small>Song of the month</small><strong>Night Shift</strong><p>played 48 times</p></div>
+          <div class="slide s1"><small data-t="w1a">This month</small><strong id="mins">0</strong><p data-t="w1b">minutes of music – almost 40 hours</p></div>
+          <div class="slide s2"><div class="av"></div><small data-t="w2a">Your #1 artist</small><strong id="wArt" style="font-size:38px"></strong><p data-t="w2b">312 minutes together</p></div>
+          <div class="slide s3"><small data-t="w3a">Song of the month</small><strong id="wSong" style="font-size:42px"></strong><p data-t="w3b">played 48 times</p></div>
           <div class="slide s4"><img src="img/logo.png" alt=""><small>Isabelle Wrapped</small><p style="margin-top:8px" data-t="w4">See you next month</p></div>
         </div>
-      </div>
+      </div></div>
 
       <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 3.8 7-2.6 1.3-3.7-7.1L5 20z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
       <div class="ripple" id="ripple"></div>
-    </div></div>
+    </div></div></div>
 
     <div class="intro" id="intro">
       <h1 data-t="i1">Isabelle <span class="g">in action</span></h1>
       <p data-t="i2">Scroll down and watch it work.</p>
       <div class="mouse" aria-hidden="true"></div>
     </div>
-
     <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </div>
@@ -249,10 +266,11 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const back = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const out = t => 1 - Math.pow(1 - t, 3);
+  const back = t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
   const lerp = (a, b, t) => a + (b - a) * t;
+  const bump = (p, a, b) => Math.sin(seg(p, a, b) * Math.PI);
 
-  // ---------- języki ----------
   const PL = {
     back: "← Strona", i1: 'Isabelle <span class="g">w akcji</span>', i2: "Przewiń w dół i zobacz, jak działa.",
     cap0: '<div class="n g">01 · Wyspa</div><h2>Muzyka tuż nad paskiem zadań</h2><p>Włącz cokolwiek – Spotify, YouTube w przeglądarce, swoje pliki. Isabelle pokaże to w małej wyspie, która pulsuje w rytm muzyki.</p>',
@@ -263,21 +281,20 @@
     cap5: '<div class="n g">06 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
     cap6: '<div class="n g">07 · Pełny ekran</div><h2>Zamień komputer w gramofon</h2><p>Jeden skrót i cały ekran wypełnia kręcąca się płyta z wizualizacją – na imprezę albo spokojny wieczór.</p>',
     cap7: '<div class="n g">08 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
-    w1: "<small>W tym miesiącu</small><strong>2 417</strong><p>minut muzyki – to prawie 40 godzin</p>",
-    w2: "<small>Twój wykonawca nr 1</small><strong>Miasto po deszczu</strong><p>312 minut razem</p>",
-    w3: "<small>Utwór miesiąca</small><strong>Nocna zmiana</strong><p>odtworzony 48 razy</p>",
-    w4: "Do zobaczenia za miesiąc",
+    np: "Teraz gra", w1a: "W tym miesiącu", w1b: "minut muzyki – to prawie 40 godzin", w2a: "Twój wykonawca nr 1", w2b: "312 minut razem",
+    w3a: "Utwór miesiąca", w3b: "odtworzony 48 razy", w4: "Do zobaczenia za miesiąc",
     e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę",
   };
   const EN = {}; document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
   const SONGS = {
-    en: [{ t: "Night Shift", a: "City After Rain", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", l: "The city lights go out one by one tonight" },
-         { t: "Last Tram", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", l: "Headphones on and the whole world on pause" }],
-    pl: [{ t: "Nocna zmiana", a: "Miasto po deszczu", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", l: "Światła miasta gasną dziś po kolei" },
-         { t: "Ostatni tramwaj", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", l: "Słuchawki na uszach, cały świat na pauzie" }],
+    en: [{ t: "Night Shift", a: "City After Rain", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", g: "rgba(255,122,89,.45)", l: "The city lights go out one by one tonight" },
+         { t: "Last Tram", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", g: "rgba(255,179,71,.45)", l: "Headphones on and the whole world on pause" }],
+    pl: [{ t: "Nocna zmiana", a: "Miasto po deszczu", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", g: "rgba(255,122,89,.45)", l: "Światła miasta gasną dziś po kolei" },
+         { t: "Ostatni tramwaj", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", g: "rgba(255,179,71,.45)", l: "Słuchawki na uszach, cały świat na pauzie" }],
   };
   let lang = "en";
   try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
+  let lastSong = -1;
   function applyLang() {
     const d = lang === "pl" ? PL : EN;
     document.documentElement.lang = lang;
@@ -285,16 +302,18 @@
     document.querySelectorAll("[data-t]").forEach(el => { if (d[el.dataset.t] != null) el.innerHTML = d[el.dataset.t]; });
     $("lang").textContent = lang === "pl" ? "EN" : "PL";
     $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
-    lastSong = -1; render(true);
+    $("wArt").textContent = SONGS[lang][0].a; $("wSong").textContent = SONGS[lang][0].t;
+    lastSong = -1; lastCh = -2; clk();
   }
   $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
 
-  // ---------- elementy ----------
-  const stage = $("stage"), isl = $("island"), mini = $("mini"), full = $("full"), lyr = $("lyr"),
-        lens = $("lens"), lib = $("lib"), libImgs = lib.querySelectorAll("img"), fs = $("fs"), phone = $("phone"), dim = $("dim"),
-        cursor = $("cursor"), ripple = $("ripple"), caps = document.querySelectorAll(".cap"), rail = document.querySelectorAll(".rail i"),
-        slides = document.querySelectorAll(".slide"), sbars = document.querySelectorAll(".sbars i"), intro = $("intro"), glow = $("glow");
-  const fsb = $("fsbars"); for (let k = 0; k < 48; k++) fsb.appendChild(document.createElement("i"));
+  const stage = $("stage"), cam = $("cam"), isl = $("island"), mini = $("mini"), full = $("full"), lyr = $("lyr"),
+        lib = $("lib"), libImgs = lib.querySelectorAll("img"), fs = $("fs"), phone = $("phone"), dim = $("dim"),
+        cursor = $("cursor"), ripple = $("ripple"), pad = $("pad"), caps = document.querySelectorAll(".cap"), rail = document.querySelectorAll(".rail i"),
+        slides = document.querySelectorAll(".slide"), sbars = document.querySelectorAll(".sbars i"), intro = $("intro"), glow = $("glow"), screen = $("screen");
+  const fsb = $("fsbars"); for (let k = 0; k < 56; k++) fsb.appendChild(document.createElement("i"));
+  const dotsBox = $("dots"), DOTS = [];
+  for (let k = 0; k < 40; k++) { const d = document.createElement("i"); dotsBox.appendChild(d); DOTS.push({ el: d, x: Math.random() * 1280, y: Math.random() * 720, v: .2 + Math.random() * .8, s: .5 + Math.random() * 1.5 }); }
   const fsBars = fsb.querySelectorAll("i"), islBars = isl.querySelectorAll(".bars i"), trays = document.querySelectorAll(".tray b");
 
   function fit() {
@@ -307,121 +326,145 @@
   }
   addEventListener("resize", fit); fit();
 
-  // rozdziały: [od, do]
-  const CH = [[.05, .15], [.15, .24], [.24, .33], [.33, .42], [.42, .50], [.50, .66], [.66, .80], [.80, .96]];
-  let lastSong = -1;
-
-  function progress() {
-    const sc = $("scroller"), r = sc.getBoundingClientRect();
-    return clamp(-r.top / (sc.offsetHeight - innerHeight));
+  // kamera: [postęp, przybliżenie, środek x, środek y]
+  const CAM = [[0, 1, 640, 360], [.07, 1, 640, 600], [.13, 1.5, 640, 600], [.335, 1.5, 640, 560], [.355, 1.25, 640, 520], [.42, 1.25, 640, 560],
+               [.45, 3.2, 1238, 694], [.49, 3.2, 1238, 694], [.515, 1, 640, 360], [.80, 1, 640, 360], [.84, 1.06, 980, 360], [.96, 1.06, 980, 360], [1, 1, 640, 360]];
+  function camAt(p) {
+    let k = 0; while (k < CAM.length - 2 && p > CAM[k + 1][0]) k++;
+    const a = CAM[k], b = CAM[k + 1], t = ease(seg(p, a[0], b[0]));
+    return [lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
   }
 
-  function render(force) {
-    const p = progress();
+  const CH = [[.05, .15], [.15, .24], [.24, .33], [.33, .42], [.42, .50], [.50, .66], [.66, .80], [.80, .96]];
+  const scroller = $("scroller");
+  const target = () => clamp(-scroller.getBoundingClientRect().top / (scroller.offsetHeight - innerHeight));
+  let sp = target(), t0 = performance.now(), lastCh = -2;
 
-    // wstęp
-    intro.style.opacity = 1 - seg(p, 0, .04);
-    $("screen").style.opacity = .35 + .65 * seg(p, 0, .05);
-    glow.style.opacity = .6 + .4 * seg(p, 0, .05);
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    const tg = target();
+    sp += (tg - sp) * .11;
+    if (Math.abs(tg - sp) < .0002) sp = tg;
+    const p = sp;
+    $("pbar").style.transform = "scaleX(" + p + ")";
 
-    // wyspa: pojawia się, rozwija, wraca do małej
-    const appear = back(seg(p, .06, .11));
-    const open = ease(seg(p, .175, .205)) * (1 - ease(seg(p, .425, .455)));
-    const w = lerp(270, 560, open), h = lerp(56, 214, open);
-    let shift = 0;
-    const g = seg(p, .35, .40);                                   // gest w bok
-    if (g > 0 && g < 1) shift = Math.sin(g * Math.PI) * -90;
-    isl.style.width = w + "px"; isl.style.height = h + "px"; isl.style.marginLeft = (-w / 2 + shift) + "px";
-    isl.style.borderRadius = lerp(28, 34, open) + "px";
-    isl.style.transform = "scale(" + appear + ")";
-    isl.style.opacity = clamp(appear) * (1 - seg(p, .66, .69));
-    mini.style.opacity = 1 - clamp(open * 2.2);
-    full.style.opacity = clamp(open * 1.6 - .6);
+    intro.style.opacity = 1 - seg(p, 0, .035);
+    intro.style.transform = "scale(" + (1 + seg(p, 0, .05) * .15) + ")";
+    screen.style.filter = "brightness(" + (.45 + .55 * seg(p, 0, .05)) + ")";
 
-    // utwór
-    const si = p > .375 ? 1 : 0, S = SONGS[lang][si];
-    if (si !== lastSong || force) {
+    const [z, fx, fy] = camAt(p);
+    cam.style.transformOrigin = fx + "px " + fy + "px";
+    cam.style.transform = "scale(" + z + ")";
+
+    const si = p > .372 ? 1 : 0, S = SONGS[lang][si];
+    if (si !== lastSong) {
       lastSong = si;
       $("miniT").textContent = $("fT").textContent = $("fsT").textContent = S.t;
       $("fA").textContent = $("fsA").textContent = S.a;
-      isl.querySelectorAll(".art").forEach(a => a.style.setProperty("--c", S.c));
-      $("vlabel").style.setProperty("--c", S.c);
+      document.querySelectorAll(".art,#vlabel,#fsbg").forEach(a => a.style.setProperty("--c", S.c));
+      isl.style.setProperty("--ig", S.g); screen.style.setProperty("--glowC", S.g.replace(".45", ".28"));
       lyr.innerHTML = S.l.split(" ").map(x => "<w>" + x + "</w>").join(" ");
+      $("lyr2").textContent = S.l;
     }
-    const words = lyr.querySelectorAll("w"), lit = si === 0 ? Math.floor(seg(p, .245, .325) * (words.length + .99)) : 0;
-    words.forEach((x, k) => x.classList.toggle("on", k < lit));
-    const secs = si === 0 ? 40 + p * 520 : (p - .375) * 900;
+    const appear = back(seg(p, .06, .105));
+    const press = bump(p, .165, .18) * .06;
+    const open = out(seg(p, .175, .215)) * (1 - ease(seg(p, .425, .455)));
+    const w = lerp(270, 560, back(clamp(open))), h = lerp(56, 214, open);
+    const g = seg(p, .35, .395);
+    let shift = 0, gOp = 1;
+    if (g > 0 && g < 1) {
+      if (g < .5) { shift = -ease(g * 2) * 260; gOp = 1 - ease(g * 2); }
+      else { shift = (1 - out((g - .5) * 2)) * 260; gOp = out((g - .5) * 2); }
+    }
+    const beat = Math.pow(Math.max(0, Math.sin(t * 7.2)), 8) * .012 * seg(p, .1, .12);
+    isl.style.width = w + "px"; isl.style.height = h + "px"; isl.style.marginLeft = (-w / 2 + shift) + "px";
+    isl.style.borderRadius = lerp(28, 34, open) + "px";
+    isl.style.transform = "scale(" + (appear - press + beat) + ")";
+    isl.style.opacity = clamp(appear) * gOp * (1 - seg(p, .50, .53));
+    mini.style.opacity = 1 - clamp(open * 2.2);
+    full.style.opacity = clamp(open * 1.6 - .6);
+
+    const words = lyr.querySelectorAll("w"), wp = si === 0 ? seg(p, .245, .325) * words.length : 0;
+    words.forEach((x, k) => { const f = clamp(wp - k); x.style.setProperty("--f", (f * 100).toFixed(1) + "%"); x.classList.toggle("cur", f > 0 && f < 1); });
+    const secs = si === 0 ? 30 + p * 460 : (p - .372) * 900 + 3;
     $("cur").textContent = Math.floor(secs / 60) + ":" + String(Math.floor(secs % 60)).padStart(2, "0");
     $("bar").style.width = clamp(secs / 204) * 100 + "%";
 
-    // kursor: podjeżdża do wyspy i klika, potem pstryka w bok
-    let cx = 980, cy = 560, cOp = 0;
-    const m1 = ease(seg(p, .14, .17));
-    if (p > .13 && p < .23) { cOp = seg(p, .13, .145) * (1 - seg(p, .21, .23)); cx = lerp(980, 690, m1); cy = lerp(560, 612, m1); }
-    if (p > .33 && p < .42) { cOp = seg(p, .33, .345) * (1 - seg(p, .405, .42)); cx = 720 + (g > 0 ? -150 * ease(g) : 0); cy = 560; }
-    cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px";
-    const rp = seg(p, .17, .19);
-    ripple.style.left = "694px"; ripple.style.top = "616px";
-    ripple.style.opacity = rp > 0 && rp < 1 ? 1 - rp : 0; ripple.style.transform = "scale(" + (.3 + rp * 1.2) + ")";
+    let cx = 1000, cy = 560, cOp = 0, cs = 1;
+    const m1 = ease(seg(p, .135, .165));
+    if (p > .125 && p < .235) { cOp = seg(p, .125, .14) * (1 - seg(p, .215, .235)); cx = lerp(1000, 690, m1); cy = lerp(520, 612, m1); cs = 1 - bump(p, .165, .18) * .18; }
+    if (p > .495 && p < .66) {
+      cOp = seg(p, .52, .535) * (1 - seg(p, .64, .655));
+      const a = ease(seg(p, .54, .565)), b = ease(seg(p, .585, .605));
+      cx = lerp(lerp(900, 882, a), 824, b); cy = lerp(lerp(360, 80, a), 80, b);
+      cs = 1 - (bump(p, .566, .576) + bump(p, .606, .616)) * .18;
+    }
+    cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px"; cursor.style.transform = "scale(" + cs + ")";
+    const clicks = [[.168, 694, 616], [.567, 886, 84], [.607, 828, 84]];
+    let rOp = 0, rS = 1, rx = 0, ry = 0;
+    clicks.forEach(c => { const r = seg(p, c[0], c[0] + .022); if (r > 0 && r < 1) { rOp = 1 - r; rS = .2 + out(r) * 1.3; rx = c[1]; ry = c[2]; } });
+    ripple.style.opacity = rOp; ripple.style.left = rx + "px"; ripple.style.top = ry + "px"; ripple.style.transform = "scale(" + rS + ")";
 
-    // lupa przy zegarze
-    const ln = back(seg(p, .43, .46)) * (1 - seg(p, .49, .51));
-    lens.style.transform = "scale(" + Math.max(0, ln) + ")"; lens.style.opacity = clamp(ln * 3);
+    const pd = bump(p, .34, .40);
+    pad.style.opacity = clamp(pd * 2.5); pad.style.transform = "translateY(" + (1 - clamp(pd * 2)) * 20 + "px)";
+    const fx2 = 150 - ease(seg(p, .352, .378)) * 110;
+    $("f1").style.left = fx2 + "px"; $("f2").style.left = (fx2 + 34) + "px";
+    $("trail").style.left = (fx2 + 30) + "px"; $("trail").style.width = Math.max(0, 150 - fx2) + "px"; $("trail").style.opacity = seg(p, .352, .36) * (1 - seg(p, .378, .39));
 
-    // okno Mojej muzyki
-    const li = ease(seg(p, .50, .545)), lo = ease(seg(p, .64, .675));
-    lib.style.opacity = li * (1 - lo);
-    lib.style.transform = "translateY(" + (1 - li) * 520 + "px) scale(" + (1 - lo * .08) + ")";
-    const tab = p < .57 ? 0 : p < .61 ? 1 : 2;
+    const hb = bump(p, .435, .505);
+    $("halo").style.opacity = hb > .2 ? clamp(hb * 1.5) * (.6 + .4 * Math.sin(t * 5)) : 0;
+
+    const li = out(seg(p, .50, .545)), lo = ease(seg(p, .645, .675));
+    lib.style.opacity = clamp(li * 1.5) * (1 - lo);
+    lib.style.transform = "translateY(" + (1 - li) * 260 + "px) scale(" + (lerp(.25, 1, li) - lo * .06) + ")";
+    const tab = p < .568 ? 0 : p < .608 ? 1 : 2;
     libImgs.forEach((im, k) => im.classList.toggle("on", k === tab));
 
-    // pełny ekran
     const fi = ease(seg(p, .665, .70)), fo = ease(seg(p, .78, .81));
     fs.style.opacity = fi * (1 - fo);
-    fs.style.transform = "scale(" + (1.06 - fi * .06) + ")";
-    $("vinyl").style.transform = "rotate(" + (p * 2600) + "deg) scale(" + (.8 + fi * .2) + ")";
+    fs.style.transform = "scale(" + (1.08 - fi * .08 + fo * .04) + ")";
+    if (fi > 0 && fo < 1) {
+      $("vinyl").style.transform = "rotate(" + (t * 200) + "deg)";
+      $("arm").style.transform = "rotate(" + lerp(-8, 24, ease(seg(p, .69, .72))) + "deg)";
+      fsBars.forEach((b, k) => b.style.height = (12 + 118 * Math.abs(Math.sin(t * 2.6 + k * .42) * Math.cos(t * 1.15 + k * .21))) + "px");
+      DOTS.forEach(d => { d.y -= d.v; if (d.y < -10) { d.y = 730; d.x = Math.random() * 1280; } d.el.style.transform = "translate(" + d.x + "px," + d.y + "px) scale(" + d.s + ")"; d.el.style.opacity = .15 + .35 * Math.abs(Math.sin(t + d.x)); });
+    }
 
-    // Wrapped
-    const ph = ease(seg(p, .80, .835)), po = ease(seg(p, .955, .99));
-    phone.style.transform = "translateX(" + ((1 - ph) * 520 + po * 520) + "px) rotate(" + ((1 - ph) * 8) + "deg)";
+    const ph = out(seg(p, .80, .84)), po = ease(seg(p, .955, .99));
+    phone.style.transform = "translateX(" + ((1 - ph) * 560 + po * 560) + "px) rotateY(" + ((1 - ph) * -38 + po * 30 + Math.sin(t * .8) * 3 * ph) + "deg) rotateZ(" + ((1 - ph) * 6) + "deg)";
     phone.style.opacity = clamp(ph * 2) * (1 - po);
     dim.style.opacity = ph * (1 - po) * .9;
-    const sp = seg(p, .835, .955) * 4, sI = Math.min(3, Math.floor(sp));
+    const spp = seg(p, .84, .955) * 4, sI = Math.min(3, Math.floor(spp));
     slides.forEach((s, k) => s.classList.toggle("on", k === sI));
-    sbars.forEach((b, k) => b.style.width = clamp(sp - k) * 100 + "%");
+    sbars.forEach((b, k) => b.style.width = clamp(spp - k) * 100 + "%");
+    $("mins").textContent = Math.round(out(clamp(spp)) * 2417).toLocaleString(lang === "pl" ? "pl-PL" : "en-US");
+    phone.style.setProperty("--pg", ["rgba(255,79,139,.6)", "rgba(139,108,255,.6)", "rgba(255,79,139,.6)", "rgba(139,108,255,.6)"][sI]);
 
-    // podpisy i kropki
-    let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k; });
-    caps.forEach((c, k) => c.classList.toggle("on", k === ch));
-    rail.forEach((r, k) => r.classList.toggle("on", k === ch));
-  }
+    const warm = clamp(1 - seg(p, .64, .7) + seg(p, .8, .84));
+    glow.style.setProperty("--gA", "rgba(255,122,89," + (.2 + .2 * warm).toFixed(2) + ")");
+    glow.style.setProperty("--gB", "rgba(139,108,255," + (.22 + .18 * (1 - warm)).toFixed(2) + ")");
 
-  // ---------- ciągłe animacje (słupki, korektor) ----------
-  let t0 = performance.now();
-  function loop(now) {
-    const t = (now - t0) / 1000, p = progress(), playing = p > .08;
-    const lv = k => playing ? .25 + .75 * Math.abs(Math.sin(t * (3.1 + k * .7) + k * 1.9) * Math.sin(t * 1.3 + k)) : .15;
+    const playing = p > .085;
+    const lv = k => playing ? .25 + .75 * Math.abs(Math.sin(t * (3.1 + k * .7) + k * 1.9) * Math.sin(t * 1.3 + k)) : .12;
     islBars.forEach((b, k) => b.style.height = (5 + lv(k % 4) * 19) + "px");
     trays.forEach((b, k) => b.style.height = (18 + lv(k) * 82) + "%");
-    if (fs.style.opacity > 0) fsBars.forEach((b, k) => b.style.height = (10 + 110 * Math.abs(Math.sin(t * 2.4 + k * .45) * Math.cos(t * 1.1 + k * .2))) + "px");
-    requestAnimationFrame(loop);
+
+    let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k; });
+    if (ch !== lastCh) { lastCh = ch; caps.forEach((c, k) => c.classList.toggle("on", k === ch)); rail.forEach((r, k) => r.classList.toggle("on", k === ch)); }
+
+    requestAnimationFrame(frame);
   }
 
-  // zegar
-  const clk = () => { const d = new Date(); $("clk").innerHTML = d.toLocaleTimeString(lang === "pl" ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString(lang === "pl" ? "pl-PL" : "en-GB"); };
-  clk(); setInterval(clk, 30000);
+  function clk() { const d = new Date(), loc = lang === "pl" ? "pl-PL" : "en-GB"; $("clk").innerHTML = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString(loc); }
+  setInterval(clk, 30000);
 
-  let ticking = false;
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); } }, { passive: true });
-
-  // bezpośredni link do instalatora
   fetch("https://api.github.com/repos/MichaelSzczerbowski/Isabelle/releases/latest").then(r => r.ok ? r.json() : null).then(rel => {
     const exe = rel && (rel.assets || []).find(a => /Setup\.exe$/i.test(a.name));
     if (exe) $("dl").href = exe.browser_download_url;
   }).catch(() => {});
 
   applyLang();
-  requestAnimationFrame(loop);
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
