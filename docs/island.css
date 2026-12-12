@@ -1,0 +1,44 @@
+/* Wierna makieta wyspy Isabelle – wymiary i kolory jak w IslandWindow.xaml */
+.isl-wrap{position:absolute;left:50%;top:0;width:0;height:0;z-index:6;pointer-events:none}
+.isl-pill{position:absolute;left:0;top:8px;overflow:hidden;background:#000;pointer-events:auto;
+  box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 26px -6px var(--isl-acc-glow,transparent);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;text-align:left;line-height:normal}
+.isl-bg{position:absolute;left:50%;top:50%;width:720px;height:720px;margin:-360px 0 0 -360px;background:var(--isl-cover);filter:blur(60px);opacity:0}
+.isl-dim{position:absolute;inset:0;background:rgba(0,0,0,.63);opacity:0}
+.isl-cover{background:var(--isl-cover);position:relative;overflow:hidden}
+.isl-cover::after{content:"";position:absolute;inset:0;background:var(--isl-cover-fx,none)}
+/* mała wyspa 180×32 */
+.isl-compact{position:absolute;left:50%;top:0;width:180px;height:32px;margin-left:-90px}
+.isl-compact .isl-cover{position:absolute;left:7px;top:6px;width:20px;height:20px;border-radius:6px}
+.isl-compact .isl-bars{position:absolute;right:12px;top:9px;width:17px;height:14px}
+/* pełny odtwarzacz 370 szerokości */
+.isl-exp{position:absolute;left:50%;top:0;width:370px;margin-left:-185px}
+.isl-head{display:flex;align-items:center;height:52px;margin:18px 18px 0}
+.isl-head .isl-cover{width:52px;height:52px;border-radius:12px;flex:none}
+.isl-info{flex:1;min-width:0;margin:0 8px 0 12px}
+.isl-title{font-size:15px;font-weight:600;line-height:22px;white-space:nowrap;overflow:hidden}
+.isl-artist{font-size:12.5px;color:rgba(255,255,255,.7);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isl-side{display:flex;flex-direction:column;align-items:flex-end}
+.isl-side-top{display:flex;align-items:center}
+.isl-search{width:12px;height:12px;margin-right:13px;opacity:.7}
+.isl-head .isl-bars{width:20px;height:16px}
+.isl-chips{display:flex;gap:5px;margin-top:9px}
+.isl-chip{display:flex;align-items:center;justify-content:center;height:18px;padding:0 8px;border-radius:9px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font-size:10.5px;font-weight:600}
+.isl-chip.on{background:rgba(255,255,255,.85);color:#000}
+.isl-chip svg{width:10px;height:10px}
+.isl-lyrics{position:relative;margin:0 18px;height:0;overflow:hidden;
+  -webkit-mask:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.isl-lines{position:absolute;left:0;right:0;top:0;will-change:transform}
+.isl-line{font-size:15.5px;font-weight:700;line-height:1.25;margin-bottom:8px;opacity:.28;transition:opacity .25s}
+.isl-line.cur{opacity:1}
+.isl-line w{background:linear-gradient(90deg,#fff 0 var(--f,0%),rgba(255,255,255,.45) var(--f,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.isl-seek{position:relative;height:14px;margin:14px 18px 0}
+.isl-seek i{position:absolute;left:0;top:5px;height:4px;border-radius:2px}
+.isl-seek .bg{right:0;background:rgba(255,255,255,.2)}
+.isl-seek .fill{background:#fff}
+.isl-times{display:flex;justify-content:space-between;margin:1px 18px 0;font-size:10.5px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+.isl-ctrls{display:grid;grid-template-columns:repeat(5,1fr);height:44px;margin:0 18px 14px;align-items:center;justify-items:center}
+.isl-ctrls span{display:grid;place-items:center;width:44px;height:44px}
+.isl-ctrls svg{fill:#fff}
+.isl-play{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.isl-play svg{fill:#000}
+.isl-handle{position:absolute;left:50%;bottom:5px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.35)}

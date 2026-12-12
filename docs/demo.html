@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0c0a0b">
 <meta property="og:image" content="https://michaelszczerbowski.github.io/Isabelle/img/og.jpg">
 <link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="island.css">
+<script src="island.js"></script>
 <style>
   :root{--bg:#0c0a0b;--sub:rgba(255,255,255,.64);--faint:rgba(255,255,255,.4);--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);
     --a1:#ff7a59;--a2:#ff4f8b;--a3:#8b6cff;--grad:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3))}
@@ -74,13 +76,14 @@
   .ctrls span.pp{background:#fff;color:#000;width:46px;height:46px}
   .ctrls svg{width:20px;height:20px;fill:currentColor}
 
+  #islHost{transform-origin:0 0}
   .cursor{position:absolute;z-index:20;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));transform-origin:4px 2px}
   .ripple{position:absolute;z-index:19;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid #fff;pointer-events:none;opacity:0}
-  .pad{position:absolute;left:50%;top:300px;margin-left:-110px;width:220px;height:140px;border-radius:22px;z-index:12;background:rgba(30,26,32,.85);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);opacity:0}
+  .pad{position:absolute;left:50%;top:420px;margin-left:-110px;width:220px;height:140px;border-radius:22px;z-index:12;background:rgba(30,26,32,.85);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);opacity:0}
   .pad .f{position:absolute;top:52px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.6)}
   .pad .trail{position:absolute;top:60px;height:10px;border-radius:5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5))}
 
-  .lib{position:absolute;left:50%;top:44px;width:820px;height:581px;margin-left:-410px;z-index:7;transform-origin:50% 100%;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
+  .lib{position:absolute;left:50%;top:70px;width:820px;height:581px;margin-left:-410px;z-index:7;transform-origin:50% 0;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
   .lib img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s,transform .45s;transform:scale(.985)}
   .lib img.on{opacity:1;transform:none}
 
@@ -173,9 +176,9 @@
   <div class="sticky">
     <div class="glow" id="glow"></div>
     <div class="caps" id="caps">
-      <div class="cap" data-t="cap0"><div class="n g">01 · The island</div><h2>Music, right above the taskbar</h2><p>Play anything – Spotify, YouTube in your browser, your own files. Isabelle shows it in a small island that pulses to the beat.</p></div>
+      <div class="cap" data-t="cap0"><div class="n g">01 · The island</div><h2>Music at the top of your screen</h2><p>Play anything – Spotify, YouTube in your browser, your own files. Isabelle shows the cover and bars that bounce to the beat in a small island – at the top, the bottom or the side, wherever you put it.</p></div>
       <div class="cap" data-t="cap1"><div class="n g">02 · One click</div><h2>Open it. Keep it open.</h2><p>Hover to peek, or click once and the full player stays open – cover, progress and controls – until you click again.</p></div>
-      <div class="cap" data-t="cap2"><div class="n g">03 · Lyrics</div><h2>Sing along, word by word</h2><p>Synced lyrics light up the exact word being sung, right in the island.</p></div>
+      <div class="cap" data-t="cap2"><div class="n g">03 · Lyrics</div><h2>Sing along, word by word</h2><p>Tap the lyrics chip and the island grows. Synced lines scroll by, and the current one fills in word by word.</p></div>
       <div class="cap" data-t="cap3"><div class="n g">04 · Gestures</div><h2>Flick to skip</h2><p>Flick the island sideways – or swipe with two fingers on a touchpad – and the next song starts.</p></div>
       <div class="cap" data-t="cap4"><div class="n g">05 · Tray</div><h2>Even the clock dances</h2><p>The tray icon next to your clock turns into tiny bars that bounce to the music.</p></div>
       <div class="cap" data-t="cap5"><div class="n g">06 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
@@ -193,22 +196,7 @@
         <div class="trayhalo" id="halo"></div>
       </div>
 
-      <div class="island" id="island">
-        <div class="mini" id="mini"><div class="art"></div><div class="t" id="miniT"></div><div class="bars"><i></i><i></i><i></i><i></i></div></div>
-        <div class="full" id="full">
-          <div class="row">
-            <div class="art"></div>
-            <div class="ti"><b id="fT"></b><span id="fA"></span><div class="lyr" id="lyr"></div></div>
-            <div class="bars"><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="prog"><span id="cur">0:00</span><div class="track"><div id="bar"></div></div><span id="len">3:24</span></div>
-          <div class="ctrls">
-            <span><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></span>
-            <span class="pp"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span>
-            <span><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></span>
-          </div>
-        </div>
-      </div>
+      <div class="isl-wrap" id="islHost"></div>
 
       <div class="pad" id="pad"><i class="trail" id="trail"></i><i class="f" id="f1"></i><i class="f" id="f2"></i></div>
 
@@ -273,9 +261,9 @@
 
   const PL = {
     back: "← Strona", i1: 'Isabelle <span class="g">w akcji</span>', i2: "Przewiń w dół i zobacz, jak działa.",
-    cap0: '<div class="n g">01 · Wyspa</div><h2>Muzyka tuż nad paskiem zadań</h2><p>Włącz cokolwiek – Spotify, YouTube w przeglądarce, swoje pliki. Isabelle pokaże to w małej wyspie, która pulsuje w rytm muzyki.</p>',
+    cap0: '<div class="n g">01 · Wyspa</div><h2>Muzyka na górze ekranu</h2><p>Włącz cokolwiek – Spotify, YouTube w przeglądarce, swoje pliki. Isabelle pokaże okładkę i skaczące słupki w małej wyspie – na górze, na dole albo z boku, gdzie tylko chcesz.</p>',
     cap1: '<div class="n g">02 · Jedno kliknięcie</div><h2>Otwórz. Zostaw otwartą.</h2><p>Najedź, żeby zerknąć, albo kliknij raz – pełny odtwarzacz z okładką i przyciskami zostanie otwarty, aż klikniesz znowu.</p>',
-    cap2: '<div class="n g">03 · Teksty</div><h2>Śpiewaj słowo po słowie</h2><p>Zsynchronizowany tekst podświetla dokładnie to słowo, które właśnie leci – prosto w wyspie.</p>',
+    cap2: '<div class="n g">03 · Teksty</div><h2>Śpiewaj słowo po słowie</h2><p>Kliknij przycisk tekstu, a wyspa się powiększy. Linijki przewijają się same, a bieżąca wypełnia się słowo po słowie.</p>',
     cap3: '<div class="n g">04 · Gesty</div><h2>Pstryknij, żeby przewinąć</h2><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie – i leci następny utwór.</p>',
     cap4: '<div class="n g">05 · Zasobnik</div><h2>Nawet zegar tańczy</h2><p>Ikonka obok zegara zamienia się w małe słupki, które skaczą w rytm muzyki.</p>',
     cap5: '<div class="n g">06 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
@@ -286,11 +274,17 @@
     e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę",
   };
   const EN = {}; document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
+  const COV1 = "radial-gradient(circle at 28% 30%,#ffc7a8 0,transparent 32%),radial-gradient(circle at 75% 80%,#5b3cc4 0,transparent 55%),linear-gradient(135deg,#ff7a59,#c2417e 60%,#3b2a7a)";
+  const COV2 = "radial-gradient(circle at 70% 25%,#fff1c2 0,transparent 30%),radial-gradient(circle at 20% 85%,#ff4f8b 0,transparent 55%),linear-gradient(160deg,#ffb347,#e2576b 70%)";
   const SONGS = {
-    en: [{ t: "Night Shift", a: "City After Rain", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", g: "rgba(255,122,89,.45)", l: "The city lights go out one by one tonight" },
-         { t: "Last Tram", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", g: "rgba(255,179,71,.45)", l: "Headphones on and the whole world on pause" }],
-    pl: [{ t: "Nocna zmiana", a: "Miasto po deszczu", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", g: "rgba(255,122,89,.45)", l: "Światła miasta gasną dziś po kolei" },
-         { t: "Ostatni tramwaj", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", g: "rgba(255,179,71,.45)", l: "Słuchawki na uszach, cały świat na pauzie" }],
+    en: [{ title: "Night Shift", artist: "City After Rain", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
+           lyrics: ["The city lights go out one by one", "and we're still at the same old stop", "night shift, nobody asks where to", "just the radio and you"] },
+         { title: "Last Tram", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
+           lyrics: ["The last tram is running just for us", "headphones on, the whole world on pause"] }],
+    pl: [{ title: "Nocna zmiana", artist: "Miasto po deszczu", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
+           lyrics: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd", "tylko radio i ty"] },
+         { title: "Ostatni tramwaj", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
+           lyrics: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie"] }],
   };
   let lang = "en";
   try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
@@ -302,19 +296,20 @@
     document.querySelectorAll("[data-t]").forEach(el => { if (d[el.dataset.t] != null) el.innerHTML = d[el.dataset.t]; });
     $("lang").textContent = lang === "pl" ? "EN" : "PL";
     $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
-    $("wArt").textContent = SONGS[lang][0].a; $("wSong").textContent = SONGS[lang][0].t;
+    $("wArt").textContent = SONGS[lang][0].artist; $("wSong").textContent = SONGS[lang][0].title;
     lastSong = -1; lastCh = -2; clk();
   }
   $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
 
-  const stage = $("stage"), cam = $("cam"), isl = $("island"), mini = $("mini"), full = $("full"), lyr = $("lyr"),
+  const stage = $("stage"), cam = $("cam"), islHost = $("islHost"), ISL = IslandMock(islHost),
         lib = $("lib"), libImgs = lib.querySelectorAll("img"), fs = $("fs"), phone = $("phone"), dim = $("dim"),
         cursor = $("cursor"), ripple = $("ripple"), pad = $("pad"), caps = document.querySelectorAll(".cap"), rail = document.querySelectorAll(".rail i"),
         slides = document.querySelectorAll(".slide"), sbars = document.querySelectorAll(".sbars i"), intro = $("intro"), glow = $("glow"), screen = $("screen");
   const fsb = $("fsbars"); for (let k = 0; k < 56; k++) fsb.appendChild(document.createElement("i"));
   const dotsBox = $("dots"), DOTS = [];
   for (let k = 0; k < 40; k++) { const d = document.createElement("i"); dotsBox.appendChild(d); DOTS.push({ el: d, x: Math.random() * 1280, y: Math.random() * 720, v: .2 + Math.random() * .8, s: .5 + Math.random() * 1.5 }); }
-  const fsBars = fsb.querySelectorAll("i"), islBars = isl.querySelectorAll(".bars i"), trays = document.querySelectorAll(".tray b");
+  const fsBars = fsb.querySelectorAll("i"), trays = document.querySelectorAll(".tray b");
+  const ISCALE = 1.45; islHost.style.transform = "scale(" + ISCALE + ")";
 
   function fit() {
     const wide = innerWidth > 900;
@@ -327,7 +322,7 @@
   addEventListener("resize", fit); fit();
 
   // kamera: [postęp, przybliżenie, środek x, środek y]
-  const CAM = [[0, 1, 640, 360], [.07, 1, 640, 600], [.13, 1.5, 640, 600], [.335, 1.5, 640, 560], [.355, 1.25, 640, 520], [.42, 1.25, 640, 560],
+  const CAM = [[0, 1, 640, 360], [.07, 1, 640, 60], [.13, 1.7, 640, 40], [.235, 1.55, 640, 60], [.25, 1.35, 640, 40], [.33, 1.35, 640, 40], [.355, 1.2, 640, 120], [.42, 1.2, 640, 120],
                [.45, 3.2, 1238, 694], [.49, 3.2, 1238, 694], [.515, 1, 640, 360], [.80, 1, 640, 360], [.84, 1.06, 980, 360], [.96, 1.06, 980, 360], [1, 1, 640, 360]];
   function camAt(p) {
     let k = 0; while (k < CAM.length - 2 && p > CAM[k + 1][0]) k++;
@@ -359,48 +354,42 @@
     const si = p > .372 ? 1 : 0, S = SONGS[lang][si];
     if (si !== lastSong) {
       lastSong = si;
-      $("miniT").textContent = $("fT").textContent = $("fsT").textContent = S.t;
-      $("fA").textContent = $("fsA").textContent = S.a;
-      document.querySelectorAll(".art,#vlabel,#fsbg").forEach(a => a.style.setProperty("--c", S.c));
-      isl.style.setProperty("--ig", S.g); screen.style.setProperty("--glowC", S.g.replace(".45", ".28"));
-      lyr.innerHTML = S.l.split(" ").map(x => "<w>" + x + "</w>").join(" ");
-      $("lyr2").textContent = S.l;
+      ISL.setSong(S);
+      $("fsT").textContent = S.title; $("fsA").textContent = S.artist; $("lyr2").textContent = S.lyrics[0];
+      document.querySelectorAll("#vlabel,#fsbg").forEach(a => a.style.setProperty("--c", S.cover));
+      screen.style.setProperty("--glowC", S.g.replace(".45", ".28"));
     }
     const appear = back(seg(p, .06, .105));
-    const press = bump(p, .165, .18) * .06;
+    const press = bump(p, .165, .18) * .05;
     const open = out(seg(p, .175, .215)) * (1 - ease(seg(p, .425, .455)));
-    const w = lerp(270, 560, back(clamp(open))), h = lerp(56, 214, open);
+    const lyricsOn = ease(seg(p, .235, .255)) * (1 - ease(seg(p, .325, .345)));
     const g = seg(p, .35, .395);
     let shift = 0, gOp = 1;
     if (g > 0 && g < 1) {
-      if (g < .5) { shift = -ease(g * 2) * 260; gOp = 1 - ease(g * 2); }
-      else { shift = (1 - out((g - .5) * 2)) * 260; gOp = out((g - .5) * 2); }
+      if (g < .5) { shift = -ease(g * 2) * 200; gOp = 1 - ease(g * 2); }
+      else { shift = (1 - out((g - .5) * 2)) * 200; gOp = out((g - .5) * 2); }
     }
-    const beat = Math.pow(Math.max(0, Math.sin(t * 7.2)), 8) * .012 * seg(p, .1, .12);
-    isl.style.width = w + "px"; isl.style.height = h + "px"; isl.style.marginLeft = (-w / 2 + shift) + "px";
-    isl.style.borderRadius = lerp(28, 34, open) + "px";
-    isl.style.transform = "scale(" + (appear - press + beat) + ")";
-    isl.style.opacity = clamp(appear) * gOp * (1 - seg(p, .50, .53));
-    mini.style.opacity = 1 - clamp(open * 2.2);
-    full.style.opacity = clamp(open * 1.6 - .6);
-
-    const words = lyr.querySelectorAll("w"), wp = si === 0 ? seg(p, .245, .325) * words.length : 0;
-    words.forEach((x, k) => { const f = clamp(wp - k); x.style.setProperty("--f", (f * 100).toFixed(1) + "%"); x.classList.toggle("cur", f > 0 && f < 1); });
-    const secs = si === 0 ? 30 + p * 460 : (p - .372) * 900 + 3;
-    $("cur").textContent = Math.floor(secs / 60) + ":" + String(Math.floor(secs % 60)).padStart(2, "0");
-    $("bar").style.width = clamp(secs / 204) * 100 + "%";
+    const secs = si === 0 ? 30 + p * 300 : (p - .372) * 600 + 3;
+    ISL.render({ open, lyrics: lyricsOn, pos: secs, line: si === 0 ? seg(p, .255, .33) * 3.999 : 0, playing: p > .085, t, x: shift, press,
+                 opacity: clamp(appear * 1.5) * gOp * (1 - seg(p, .50, .53)) });
+    islHost.style.transform = "scale(" + (ISCALE * Math.max(.001, appear)) + ")";
 
     let cx = 1000, cy = 560, cOp = 0, cs = 1;
     const m1 = ease(seg(p, .135, .165));
-    if (p > .125 && p < .235) { cOp = seg(p, .125, .14) * (1 - seg(p, .215, .235)); cx = lerp(1000, 690, m1); cy = lerp(520, 612, m1); cs = 1 - bump(p, .165, .18) * .18; }
+    if (p > .125 && p < .265) {
+      const m2 = ease(seg(p, .205, .228));
+      cOp = seg(p, .125, .14) * (1 - seg(p, .25, .265));
+      cx = lerp(lerp(1000, 655, m1), 783, m2); cy = lerp(lerp(300, 34, m1), 94, m2);
+      cs = 1 - (bump(p, .165, .18) + bump(p, .228, .24)) * .18;
+    }
     if (p > .495 && p < .66) {
       cOp = seg(p, .52, .535) * (1 - seg(p, .64, .655));
       const a = ease(seg(p, .54, .565)), b = ease(seg(p, .585, .605));
-      cx = lerp(lerp(900, 882, a), 824, b); cy = lerp(lerp(360, 80, a), 80, b);
+      cx = lerp(lerp(900, 882, a), 824, b); cy = lerp(lerp(380, 106, a), 106, b);
       cs = 1 - (bump(p, .566, .576) + bump(p, .606, .616)) * .18;
     }
     cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px"; cursor.style.transform = "scale(" + cs + ")";
-    const clicks = [[.168, 694, 616], [.567, 886, 84], [.607, 828, 84]];
+    const clicks = [[.168, 659, 36], [.23, 785, 96], [.567, 886, 110], [.607, 828, 110]];
     let rOp = 0, rS = 1, rx = 0, ry = 0;
     clicks.forEach(c => { const r = seg(p, c[0], c[0] + .022); if (r > 0 && r < 1) { rOp = 1 - r; rS = .2 + out(r) * 1.3; rx = c[1]; ry = c[2]; } });
     ripple.style.opacity = rOp; ripple.style.left = rx + "px"; ripple.style.top = ry + "px"; ripple.style.transform = "scale(" + rS + ")";
@@ -446,7 +435,6 @@
 
     const playing = p > .085;
     const lv = k => playing ? .25 + .75 * Math.abs(Math.sin(t * (3.1 + k * .7) + k * 1.9) * Math.sin(t * 1.3 + k)) : .12;
-    islBars.forEach((b, k) => b.style.height = (5 + lv(k % 4) * 19) + "px");
     trays.forEach((b, k) => b.style.height = (18 + lv(k) * 82) + "%");
 
     let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k; });
