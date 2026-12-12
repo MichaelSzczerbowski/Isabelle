@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Isabelle – a music player island for Windows</title>
-<meta name="description" content="Isabelle is a free music player for Windows 10 and 11. An island at the top of your screen shows what is playing – from Spotify, your browser, your own files, radio and podcasts. No ads, no account.">
-<meta name="theme-color" content="#0c0a0b">
+<meta name="description" content="Isabelle is a free music player for Windows 10 and 11. An island on your screen shows what is playing – with lyrics, gestures, your library, a full screen mode and Wrapped. No ads, no account.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Isabelle – your music in an island on your Windows screen">
 <meta property="og:description" content="A free music player for Windows. Album art, lyrics and a live visualizer in a glass island. No ads, no account.">
-<meta property="og:image" content="https://michaelszczerbowski.github.io/Isabelle/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0a0b">
+<meta property="og:image" content="https://michaelszczerbowski.github.io/Isabelle/img/og.jpg">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="island.css">
 <script src="island.js"></script>
@@ -20,176 +20,115 @@
 <link rel="stylesheet" href="desktop.css">
 <script src="desktop.js"></script>
 <style>
-  :root{
-    --bg:#0c0a0b; --text:#fff; --sub:rgba(255,255,255,.64); --faint:rgba(255,255,255,.4);
-    --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --line:rgba(255,255,255,.12);
-    --a1:#ff7a59; --a2:#ff4f8b; --a3:#8b6cff;
-    --grad:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3));
-    --r:22px;
-  }
+  :root{--bg:#0c0a0b;--sub:rgba(255,255,255,.64);--faint:rgba(255,255,255,.4);--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);
+    --a1:#ff7a59;--a2:#ff4f8b;--a3:#8b6cff;--grad:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3))}
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth;scroll-padding-top:84px}
-  body{font-family:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   a{color:inherit}
-  img{display:block;max-width:100%}
-  ::selection{background:var(--a2);color:#fff}
-  :focus-visible{outline:2px solid var(--a1);outline-offset:3px;border-radius:8px}
-
-  /* tło */
-  .aura{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-  .aura span{position:absolute;border-radius:50%;filter:blur(110px);opacity:.42;animation:drift 30s ease-in-out infinite alternate}
-  .aura span:nth-child(1){width:52vw;height:52vw;left:-8vw;top:-12vw;background:var(--a1)}
-  .aura span:nth-child(2){width:46vw;height:46vw;right:-10vw;top:8vh;background:var(--a3);animation-duration:36s}
-  .aura span:nth-child(3){width:38vw;height:38vw;left:28vw;top:60vh;background:var(--a2);opacity:.28;animation-duration:42s}
-  @keyframes drift{to{transform:translate(5vw,6vh) scale(1.15)}}
-  .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-
-  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-
-  /* nawigacja */
-  .nav{position:sticky;top:0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-  .nav.scrolled{background:rgba(12,10,11,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
-  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.2px}
-  .brand img{width:30px;height:30px;border-radius:8px}
-  .links{display:flex;align-items:center;gap:4px}
-  .links a{padding:8px 14px;border-radius:999px;color:var(--sub);text-decoration:none;font-size:14.5px;transition:color .2s,background .2s}
-  .links a:hover{color:#fff;background:var(--glass)}
-  .links .gh{display:flex;gap:8px;align-items:center;color:#fff;background:var(--glass);border:1px solid var(--line);margin-left:8px}
-  .links .gh svg{width:16px;height:16px}
-  .lang{display:flex;align-items:center;gap:6px;margin-left:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#fff;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:background .2s}
-  .lang:hover{background:var(--glass2)}
-  .lang svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-
-  /* przyciski */
-  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:650;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
-  .btn svg{width:18px;height:18px;flex:none}
-  .btn.primary{background:#fff;color:#111;box-shadow:0 10px 40px -10px rgba(255,122,89,.7)}
-  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(255,79,139,.8)}
-  .btn.ghost{background:var(--glass);color:#fff;border:1px solid var(--line);backdrop-filter:blur(10px)}
-  .btn.ghost:hover{background:var(--glass2);transform:translateY(-2px)}
-  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--grad);color:#fff}
-
-  /* hero */
-  .hero{padding:64px 0 30px;text-align:center}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;color:var(--sub);text-decoration:none;margin-bottom:26px}
-  .eyebrow:hover{color:#fff}
-  h1{font-size:clamp(40px,6.4vw,78px);line-height:1.02;letter-spacing:-2px;font-weight:750}
   .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lead{color:var(--sub);font-size:clamp(17px,1.6vw,20px);max-width:640px;margin:22px auto 34px}
-  .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .meta{color:var(--faint);font-size:13.5px;margin-top:16px}
-  .meta b{color:var(--sub);font-weight:600}
 
-  /* pulpit z wyspą */
-  .desk{position:relative;margin:56px auto 0;max-width:980px;aspect-ratio:16/9;border-radius:24px;overflow:hidden;border:1px solid var(--line);
-    background:radial-gradient(120% 90% at 20% 10%,#3a2230 0%,transparent 55%),radial-gradient(90% 80% at 90% 30%,#241d44 0%,transparent 60%),linear-gradient(180deg,#1a1416,#0f0c10);
-    box-shadow:0 40px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.03) inset}
-  .desk::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 110%,rgba(255,122,89,.28),transparent 70%)}
-  .taskbar{position:absolute;left:0;right:0;bottom:0;height:7.5%;min-height:34px;background:rgba(20,18,22,.82);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;gap:10px}
-  .taskbar i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.14)}
-  .taskbar i:first-child{background:linear-gradient(135deg,#4cc2ff,#0078d4)}
-  .taskbar .clock{position:absolute;right:16px;font-size:11px;color:rgba(255,255,255,.75);text-align:right;line-height:1.25;display:flex;align-items:center;gap:10px}
-  .tray{display:flex;gap:2px;align-items:flex-end;height:14px}
-  .tray b{width:3px;border-radius:2px;background:var(--a1);animation:eq .8s ease-in-out infinite alternate}
-  .tray b:nth-child(2){animation-delay:.25s;background:#fff}.tray b:nth-child(3){animation-delay:.5s}
-  .win{position:absolute;left:7%;top:16%;width:38%;height:52%;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
-  .win.b{left:50%;top:24%;width:42%;height:48%;opacity:.7}
+  .top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;pointer-events:none}
+  .top>*{pointer-events:auto}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:700;text-decoration:none}
+  .brand img{width:28px;height:28px;border-radius:8px}
+  .tbtns{display:flex;gap:8px}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,16,18,.6);backdrop-filter:blur(14px);color:#fff;font:inherit;font-size:13.5px;font-weight:650;text-decoration:none;cursor:pointer}
+  .chip:hover{background:rgba(255,255,255,.1)}
+  .pbar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:41;background:var(--grad);transform-origin:0 50%;transform:scaleX(0)}
 
-  .island{position:absolute;left:50%;bottom:calc(7.5% + 14px);transform:translateX(-50%);z-index:3;cursor:pointer;
-    background:rgba(8,8,10,.92);border:1px solid rgba(255,255,255,.09);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.6);
-    width:230px;height:52px;overflow:hidden;transition:width .55s cubic-bezier(.3,1.35,.5,1),height .55s cubic-bezier(.3,1.35,.5,1),border-radius .5s;
-    -webkit-tap-highlight-color:transparent}
-  .island.open{width:min(440px,78%);height:178px;border-radius:30px}
-  .mini{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;transition:opacity .25s}
-  .island.open .mini{opacity:0;pointer-events:none}
-  .art{width:36px;height:36px;border-radius:10px;flex:none;background:var(--c,linear-gradient(135deg,#ff7a59,#8b6cff));transition:background .6s}
-  .mini .t{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-  .bars{display:flex;gap:3px;align-items:center;height:22px}
-  .bars i{width:3.5px;border-radius:2px;background:var(--a1);animation:eq .85s ease-in-out infinite alternate}
-  .bars i:nth-child(2){animation-delay:.2s;background:#fff}.bars i:nth-child(3){animation-delay:.42s}.bars i:nth-child(4){animation-delay:.1s;background:#fff}
-  .paused .bars i,.paused .tray b{animation-play-state:paused}
-  @keyframes eq{from{height:5px}to{height:20px}}
-  .full{position:absolute;inset:0;padding:16px 18px;opacity:0;transition:opacity .3s .15s;text-align:left}
-  .island.open .full{opacity:1}
-  .island:not(.open) .full{transition-delay:0s;pointer-events:none}
-  .row{display:flex;gap:14px;align-items:center}
-  .full .art{width:62px;height:62px;border-radius:14px}
-  .full .ti{flex:1;min-width:0}
-  .full .ti b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .full .ti span{font-size:13px;color:var(--sub)}
-  .lyric{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px;height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .prog{display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
-  .track{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
-  .track div{height:100%;width:30%;background:#fff;border-radius:4px}
-  .ctrls{display:flex;justify-content:center;gap:26px;align-items:center}
-  .ctrls button{background:none;border:0;color:#fff;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;transition:background .2s}
-  .ctrls button:hover{background:rgba(255,255,255,.1)}
-  .ctrls button.pp{background:#fff;color:#000;width:40px;height:40px}
-  .ctrls svg{width:18px;height:18px;fill:currentColor}
-  .hint{position:absolute;top:var(--hintTop,60px);left:50%;transform:translateX(-50%);font-size:12px;color:var(--faint);white-space:nowrap;transition:opacity .3s;z-index:2}
-  .desk.touched .hint,.desk.opened .hint{opacity:0}
-  #deskHost{position:absolute;inset:0;border-radius:inherit}
-  .hint{z-index:5;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff!important;backdrop-filter:blur(8px)}
-  .dt-isa .tray b{animation:dteq .8s ease-in-out infinite alternate}
-  .dt-isa .tray b:nth-child(2){animation-delay:.25s}.dt-isa .tray b:nth-child(3){animation-delay:.5s}.dt-isa .tray b:nth-child(4){animation-delay:.15s}
-  @keyframes dteq{from{height:25%}to{height:100%}}
-  #islHost{transform-origin:0 0;cursor:pointer;outline:none}
-  #islHost .isl-pill{cursor:pointer}
+  .scroller{height:1400vh;position:relative}
+  .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:48px;padding:70px 40px 30px;overflow:hidden}
+  .glow{position:absolute;inset:-20%;pointer-events:none;
+    background:radial-gradient(40% 40% at 25% 30%,var(--gA,rgba(255,122,89,.35)),transparent 70%),radial-gradient(40% 40% at 80% 60%,var(--gB,rgba(139,108,255,.3)),transparent 70%);filter:blur(40px)}
+  .stagebox{position:relative;flex:none;transform-origin:50% 50%;z-index:2}
+  .stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;border-radius:28px;overflow:hidden;
+    box-shadow:0 50px 140px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.1)}
+  .cam{position:absolute;inset:0;will-change:transform}
+  .screen{position:absolute;inset:0;overflow:hidden;
+    background:radial-gradient(120% 90% at 20% 10%,#3a2230 0%,transparent 55%),radial-gradient(90% 80% at 90% 30%,#241d44 0%,transparent 60%),linear-gradient(180deg,#1a1416,#0f0c10)}
+  .screen::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 110%,var(--glowC,rgba(255,122,89,.25)),transparent 70%)}
+  .win{position:absolute;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .win i{position:absolute;left:18px;right:40%;height:10px;border-radius:5px;background:rgba(255,255,255,.06)}
+  .taskbar{position:absolute;left:0;right:0;bottom:0;height:52px;background:rgba(20,18,22,.85);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;gap:12px;z-index:5}
+  .taskbar>i{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.13)}
+  .taskbar>i:first-child{background:linear-gradient(135deg,#4cc2ff,#0078d4)}
+  .clock{position:absolute;right:20px;display:flex;align-items:center;gap:14px;font-size:12px;color:rgba(255,255,255,.8);line-height:1.3;text-align:right}
+  .tray{display:flex;gap:2px;align-items:flex-end;height:16px;width:16px}
+  .tray b{flex:1;border-radius:2px;background:var(--a1);height:4px}
+  .tray b:nth-child(even){background:#fff}
+  .trayhalo{position:absolute;right:92px;bottom:10px;width:34px;height:34px;border-radius:10px;border:2px solid var(--a1);z-index:6;opacity:0;box-shadow:0 0 18px rgba(255,122,89,.6)}
 
-  /* liczby */
-  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:56px 0 0}
-  .fact{padding:20px;border-radius:18px;background:var(--glass);border:1px solid var(--line);text-align:center}
-  .fact b{display:block;font-size:30px;letter-spacing:-.8px}
-  .fact span{font-size:13.5px;color:var(--sub)}
+  .island{position:absolute;left:50%;bottom:66px;z-index:6;background:rgba(8,8,10,.94);border:1px solid rgba(255,255,255,.09);overflow:hidden;transform-origin:50% 100%;
+    box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 60px -10px var(--ig,rgba(255,122,89,.35))}
+  .mini{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 16px 0 9px}
+  .art{flex:none;border-radius:11px;background:var(--c);position:relative;overflow:hidden}
+  .art::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.35),transparent 45%)}
+  .mini .art{width:38px;height:38px}
+  .mini .t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bars{display:flex;gap:3px;align-items:center;height:24px}
+  .bars i{width:4px;border-radius:2px;background:var(--a1);height:6px}
+  .bars i:nth-child(even){background:#fff}
+  .full{position:absolute;inset:0;padding:20px 22px}
+  .row{display:flex;gap:16px;align-items:center}
+  .full .art{width:78px;height:78px;border-radius:16px}
+  .ti{flex:1;min-width:0}
+  .ti b{display:block;font-size:19px}
+  .ti span{color:var(--sub);font-size:14px}
+  .lyr{margin-top:6px;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden}
+  .lyr w{display:inline-block;background:linear-gradient(90deg,#fff 0 var(--f,0%),rgba(255,255,255,.3) var(--f,0%) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .2s}
+  .lyr w.cur{transform:translateY(-1px) scale(1.06)}
+  .prog{display:flex;align-items:center;gap:12px;margin:18px 0 10px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .track{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
+  .track div{height:100%;background:#fff;border-radius:5px}
+  .ctrls{display:flex;justify-content:center;gap:34px;align-items:center}
+  .ctrls span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%}
+  .ctrls span.pp{background:#fff;color:#000;width:46px;height:46px}
+  .ctrls svg{width:20px;height:20px;fill:currentColor}
 
-  section{padding:96px 0 0}
-  .kicker{display:block;text-align:center;font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px}
-  h2{font-size:clamp(30px,4.2vw,48px);letter-spacing:-1.2px;line-height:1.08;text-align:center}
-  .sub2{text-align:center;color:var(--sub);max-width:620px;margin:16px auto 44px;font-size:17px}
+  #islHost{transform-origin:0 0}
+  .cursor{position:absolute;z-index:20;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));transform-origin:4px 2px}
+  .ripple{position:absolute;z-index:19;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid #fff;pointer-events:none;opacity:0}
+  .pad{position:absolute;left:50%;top:420px;margin-left:-110px;width:220px;height:140px;border-radius:22px;z-index:12;background:rgba(30,26,32,.85);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);opacity:0}
+  .pad .f{position:absolute;top:52px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.6)}
+  .pad .trail{position:absolute;top:60px;height:10px;border-radius:5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5))}
 
-  /* pokaz okien */
-  .tabs{display:flex;justify-content:center;gap:6px;margin-bottom:28px;flex-wrap:wrap}
-  .tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--sub);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s}
-  .tab:hover{color:#fff}
-  .tab[aria-selected="true"]{background:#fff;color:#111;border-color:#fff}
-  .show{display:grid;grid-template-columns:1fr 300px;gap:36px;align-items:center}
-  .shot{position:relative;aspect-ratio:1156/819}
-  .shot::before{content:"";position:absolute;inset:8% 6%;background:var(--grad);filter:blur(70px);opacity:.35;z-index:-1}
-  .shot #libBox{filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
-  .side h3{font-size:24px;letter-spacing:-.4px;margin-bottom:10px}
-  .side p{color:var(--sub);margin-bottom:16px}
-  .side ul{list-style:none;display:grid;gap:10px}
-  .side li{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:rgba(255,255,255,.86)}
-  .side li::before{content:"";width:18px;height:18px;flex:none;margin-top:2px;border-radius:50%;background:var(--grad);
-    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-1.6 15.6-4.3-4.3 1.6-1.6 2.7 2.7 6-6 1.6 1.6z'/%3E%3C/svg%3E") center/contain no-repeat;
-            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-1.6 15.6-4.3-4.3 1.6-1.6 2.7 2.7 6-6 1.6 1.6z'/%3E%3C/svg%3E") center/contain no-repeat}
-  .side .pane{display:none}.side .pane.on{display:block;animation:fadeUp .45s both}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+  .lib{position:absolute;left:50%;top:44px;width:760px;height:538px;margin-left:-380px;z-index:7;transform-origin:50% 0;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
+  .lib img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s,transform .45s;transform:scale(.985)}
+  .lib img.on{opacity:1;transform:none}
 
-  /* funkcje */
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .card{position:relative;padding:24px;border-radius:var(--r);background:var(--glass);border:1px solid var(--line);overflow:hidden;transition:transform .25s,border-color .25s,background .25s}
-  .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.22);background:var(--glass2)}
-  .card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:var(--grad);filter:blur(60px);opacity:0;transition:opacity .35s}
-  .card:hover::after{opacity:.22}
-  .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
-  .ic svg{width:21px;height:21px;fill:none;stroke:var(--a1);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .card h3{font-size:17.5px;margin-bottom:6px;letter-spacing:-.2px}
-  .card p{color:var(--sub);font-size:14.5px}
-  .card.wide{grid-column:span 2;display:flex;gap:24px;align-items:center}
-  .card.wide .txt{flex:1}
-  .eqviz{display:flex;gap:5px;align-items:flex-end;height:90px;flex:none;width:44%}
-  .eqviz i{flex:1;border-radius:4px 4px 2px 2px;background:var(--grad);background-size:100% 90px;animation:eq2 1.2s ease-in-out infinite alternate}
-  @keyframes eq2{from{height:12%}to{height:100%}}
+  /* tryb pełnoekranowy jak w FullscreenPlayer (wymiary z 1920×1080 przeliczone na 1280×720) */
+  .fs{position:absolute;inset:0;z-index:9;overflow:hidden;background:#000;opacity:0}
+  .fsbg{position:absolute;left:50%;top:50%;width:1540px;height:1540px;margin:-770px 0 0 -770px;background:var(--c);filter:blur(70px) saturate(1.15)}
+  .fsbg.b2{opacity:.55}
+  .fsdim{position:absolute;inset:0;background:rgba(0,0,0,.47)}
+  .fsc{position:absolute;left:60px;right:60px;top:47px;bottom:47px;display:grid;grid-template-columns:1fr 1.25fr;align-items:center}
+  .fsl{display:flex;flex-direction:column;align-items:center;justify-self:center;width:330px}
+  .fsart{width:330px;height:330px;border-radius:15px;background:var(--c);position:relative;overflow:hidden;box-shadow:0 11px 40px rgba(0,0,0,.5)}
+  .fsart::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 45%)}
+  .fsl b{align-self:stretch;font-size:27px;font-weight:700;margin-top:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fsl .ar{align-self:stretch;font-size:17px;color:rgba(255,255,255,.72);margin-top:3px}
+  .fstrack{align-self:stretch;height:4px;border-radius:2px;background:rgba(255,255,255,.24);margin-top:22px;overflow:hidden}
+  .fstrack i{display:block;height:100%;background:#fff;border-radius:2px}
+  .fstimes{align-self:stretch;display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.6);margin-top:4px;font-variant-numeric:tabular-nums}
+  .fsbtns{display:flex;align-items:center;gap:16px;margin-top:12px}
+  .fsbtns span{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .fsbtns span.pp{width:51px;height:51px;background:#fff}
+  .fsbtns svg{fill:#fff}.fsbtns .pp svg{fill:#000}
+  .fsr{position:relative;height:100%;margin-left:53px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+  .fslines{position:absolute;left:0;right:0;top:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .fslines div{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:15px;opacity:.28;transition:opacity .4s}
+  .fslines div.on{opacity:1}
+  .idle{position:absolute;z-index:21;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(20,18,24,.85);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:13px;font-weight:600;white-space:nowrap;opacity:0}
+  .idle svg{width:15px;height:15px;fill:none;stroke:#ff8a66;stroke-width:2;stroke-linecap:round}
+  .idle b{font-variant-numeric:tabular-nums;color:#ff8a66}
+  .dots{position:absolute;inset:0;pointer-events:none}
+  .dots i{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:#fff}
 
-  /* wrapped */
-  .wrapped{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:48px;border-radius:32px;background:linear-gradient(140deg,rgba(255,122,89,.14),rgba(139,108,255,.12));border:1px solid var(--line)}
-  .wrapped h2,.wrapped .kicker{text-align:left}
-  .wrapped .sub2{text-align:left;margin:16px 0 26px}
-  .phone{width:250px;aspect-ratio:9/16;margin:0 auto;border-radius:30px;padding:10px;background:#000;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
-  .story{position:relative;width:100%;height:100%;border-radius:var(--sr,22px);overflow:hidden;background:#0c0c10}
+  .dim{position:absolute;inset:0;z-index:8;background:rgba(5,4,6,.75);pointer-events:none;opacity:0}
+  .persp{position:absolute;inset:0;z-index:10;perspective:1400px;pointer-events:none}
+  .phone{position:absolute;right:150px;top:50%;width:300px;height:516px;margin-top:-258px;border-radius:38px;padding:11px;background:#000;opacity:0;
+    box-shadow:0 40px 100px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.14),0 0 80px -20px var(--pg,rgba(255,79,139,.6))}
+  .story{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#0c0c10}
   .story canvas{display:block;width:100%;height:100%}
   .wbars{position:absolute;top:3.2%;left:5%;right:15%;height:3px;display:flex;z-index:3}
   .wbars span{flex:1;margin:0 2px;border-radius:1.5px;background:rgba(255,255,255,.27);overflow:hidden}
@@ -199,406 +138,442 @@
   .wend span{padding:6px 12px;border-radius:14px;font-size:11.5px;font-weight:650;background:rgba(255,255,255,.24);color:#fff}
   .wend span:first-child{background:#fff;color:#000}
 
-  /* skróty */
-  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:900px;margin:0 auto}
-  .key{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:14.5px;color:rgba(255,255,255,.86)}
-  kbd{font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-bottom-width:2px;color:#fff;white-space:nowrap}
-  .key span:last-child{display:flex;gap:4px}
+  .caps{position:relative;flex:none;width:330px;align-self:stretch;z-index:30;pointer-events:none}
+  .cap{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+  .cap>*{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
+  .cap.on>*{opacity:1;transform:none;filter:none}
+  .cap.on>*:nth-child(2){transition-delay:.07s}.cap.on>*:nth-child(3){transition-delay:.14s}
+  .cap .n{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px}
+  .cap h2{font-size:34px;line-height:1.08;letter-spacing:-1px;margin-bottom:12px}
+  .cap p{color:var(--sub);font-size:16.5px;line-height:1.55}
+  html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+  .rail{position:absolute;right:26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:30}
+  .rail i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
+  .rail i.on{height:22px;border-radius:4px;background:#fff}
+  .intro{position:absolute;inset:0;z-index:31;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:24px}
+  .intro h1{font-size:clamp(40px,7vw,88px);line-height:1;letter-spacing:-2.5px}
+  .intro p{color:var(--sub);font-size:19px;margin-top:18px}
+  .mouse{margin-top:34px;width:26px;height:42px;border:2px solid rgba(255,255,255,.5);border-radius:14px;position:relative}
+  .mouse::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:wheel 1.6s ease-in-out infinite}
+  @keyframes wheel{0%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
 
-  /* faq */
-  .faq{max-width:780px;margin:0 auto}
-  details{border-bottom:1px solid var(--line)}
-  summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-size:17px;font-weight:600;position:relative}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
-  details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
-  details p{color:var(--sub);padding:0 30px 22px 0;font-size:15.5px}
-  details a{color:#fff}
+  .end{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px}
+  .end img{width:84px;height:84px;border-radius:22px;margin-bottom:24px;box-shadow:0 20px 60px -10px rgba(255,79,139,.6)}
+  .end h2{font-size:clamp(34px,5vw,56px);letter-spacing:-1.5px;line-height:1.05}
+  .foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:44px}.foot a{color:var(--sub);font-size:14px;text-decoration:none}.foot a:hover{color:#fff}
+  .end p{color:var(--sub);font-size:18px;margin:16px 0 32px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:650;text-decoration:none;transition:transform .18s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.p{background:#fff;color:#111;box-shadow:0 10px 40px -10px rgba(255,122,89,.7)}
+  .btn.gh{border:1px solid var(--line);background:var(--glass)}
 
-  /* koniec */
-  .final{margin:110px 0 0;padding:70px 24px;text-align:center;border-radius:36px;position:relative;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.03)}
-  .final::before{content:"";position:absolute;inset:-40% 10% auto;height:120%;background:var(--grad);filter:blur(90px);opacity:.3;z-index:-1}
-  .final img{width:84px;height:84px;margin:0 auto 22px;border-radius:22px;box-shadow:0 20px 60px -10px rgba(255,79,139,.6)}
-  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:36px 0 48px;margin-top:60px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
-  footer nav{display:flex;gap:20px;flex-wrap:wrap}
-  footer a{color:var(--sub);text-decoration:none}
-  footer a:hover{color:#fff}
-
-  /* pojawianie się przy przewijaniu */
-  .rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
-  .rv.in{opacity:1;transform:none}
-
-  @media (max-width:960px){
-    .show{grid-template-columns:1fr}.side{text-align:center}.side ul{justify-items:center}
-    .grid{grid-template-columns:1fr 1fr}.card.wide{grid-column:span 2}
-    .wrapped{grid-template-columns:1fr;padding:32px}.wrapped h2,.wrapped .kicker,.wrapped .sub2{text-align:center}.wrapped .ctas{justify-content:center}
-    .keys{grid-template-columns:1fr 1fr}
+  @media (max-width:900px){
+    .sticky{flex-direction:column-reverse;gap:16px;padding:64px 0 18px;justify-content:center}
+    .stagebox{overflow:hidden}
+    .stage{border-radius:18px}
+    .caps{width:auto;height:118px;align-self:stretch;margin:0 20px}
+    .cap{top:0;bottom:auto;transform:none}
+    .cap .n{font-size:11.5px;margin-bottom:6px}
+    .cap h2{font-size:23px;margin-bottom:6px}.cap p{font-size:14.5px}
+    .rail{display:none}
+    .intro h1{font-size:48px}
   }
-  @media (max-width:640px){
-    .links a:not(.gh){display:none}
-    .facts{grid-template-columns:1fr 1fr}
-    .grid{grid-template-columns:1fr}.card.wide{grid-column:auto;flex-direction:column;align-items:stretch}.eqviz{width:100%;height:60px}
-    .keys{grid-template-columns:1fr}
-    .desk{aspect-ratio:4/5}.fact b{font-size:24px}
-    .island.open{width:88%}
-    section{padding-top:72px}
-  }
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+  .soon{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--grad);color:#fff;margin-left:4px}
+  .btn svg{width:18px;height:18px;flex:none}
 </style>
 </head>
-
 <body>
-<div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
-<div class="grain" aria-hidden="true"></div>
+<div class="pbar" id="pbar"></div>
+<div class="top">
+  <a class="brand" href="./"><img src="img/logo.png" alt="">Isabelle</a>
+  <div class="tbtns"><a class="chip" href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a><button class="chip" id="lang" type="button">PL</button></div>
+</div>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="img/logo.png" alt="" width="30" height="30">Isabelle</a>
-    <nav class="links" aria-label="Menu">
-      <a href="#wyglad" data-t="navLook">Look</a>
-      <a href="#funkcje" data-t="navFeat">Features</a>
-      <a href="#wrapped">Wrapped</a>
-      <a href="#faq">FAQ</a>
-      <a class="gh" href="https://github.com/MichaelSzczerbowski/Isabelle">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
-        GitHub
-      </a>
-      <button class="lang" id="lang" type="button" aria-label="Zmień język na polski">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3.5 4-3.5 14 0 18M12 3c3.5 4 3.5 14 0 18"/></svg>
-        <span id="langCode">PL</span>
-      </button>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap" id="top">
-  <section class="hero" style="padding-top:64px">
-    <a class="eyebrow" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest"><span class="pill" data-t="newPill">New</span><span data-t="newText">Keep the island open with one click</span></a>
-    <h1 data-t="h1">Your music in an <span class="g">island</span><br>on your Windows screen</h1>
-    <p class="lead" data-t="lead">Isabelle is a free music player for Windows. Album art, lyrics and a live visualizer always at hand – from Spotify, your browser, your own files, radio and podcasts.</p>
-    <div class="ctas">
-      <a class="btn primary" id="download" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
-        <span data-t="dl">Download for Windows</span>
-      </a>
-      <a class="btn ghost" id="store" href="https://apps.microsoft.com/detail/9NBN7H1RFQ94">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>
-        Microsoft Store <span class="pill" id="soon" data-t="soon">soon</span>
-      </a>
-    </div>
-    <p class="meta" id="ver"></p>
-
-    <div class="desk rv" id="desk">
-      <div id="deskHost"></div>
-      <span class="hint" data-t="hint">↑ click the island</span>
-      <div class="isl-wrap" id="islHost" role="button" tabindex="0" aria-expanded="false"></div>
+<div class="scroller" id="scroller">
+  <div class="sticky">
+    <div class="glow" id="glow"></div>
+    <div class="caps" id="caps">
+      <div class="cap" data-t="cap0"><div class="n g">01 · The island</div><h2>Music at the top of your screen</h2><p>Play anything – Spotify, YouTube in your browser, your own files. Isabelle shows the cover and bars that bounce to the beat in a small island – at the top, the bottom or the side, wherever you put it.</p></div>
+      <div class="cap" data-t="cap1"><div class="n g">02 · One click</div><h2>Open it. Keep it open.</h2><p>Hover to peek, or click once and the full player stays open – cover, progress and controls – until you click again.</p></div>
+      <div class="cap" data-t="cap2"><div class="n g">03 · Lyrics</div><h2>Sing along, word by word</h2><p>Tap the lyrics chip and the island grows. Synced lines scroll by, and the current one fills in word by word.</p></div>
+      <div class="cap" data-t="cap3"><div class="n g">04 · Gestures</div><h2>Flick to skip</h2><p>Flick the island sideways – or swipe with two fingers on a touchpad – and the next song starts.</p></div>
+      <div class="cap" data-t="capP"><div class="n g">05 · Anywhere</div><h2>Put the island where you like it</h2><p>Grab it and drop it near any edge – top, bottom or a side. On a side it turns into a slim vertical island. Its colors follow the cover of whatever is playing.</p></div>
+      <div class="cap" data-t="cap4"><div class="n g">06 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
+      <div class="cap" data-t="cap5"><div class="n g">07 · Music screensaver</div><h2>Step away – your screen keeps the music going</h2><p>When music is playing and the mouse hasn't moved for a few minutes, Isabelle fills the screen with the cover and the lyrics. Move the mouse and you're back.</p></div>
+      <div class="cap" data-t="cap6"><div class="n g">08 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
     </div>
 
-    <div class="facts rv">
-      <div class="fact"><b data-t="f1b">$0</b><span data-t="f1">free forever</span></div>
-      <div class="fact"><b>0</b><span data-t="f2">ads and accounts</span></div>
-      <div class="fact"><b>30&nbsp;000+</b><span data-t="f3">radio stations</span></div>
-      <div class="fact"><b data-t="f4b">1 click</b><span data-t="f4">to update</span></div>
-    </div>
-  </section>
+    <div class="stagebox" id="stagebox"><div class="stage" id="stage"><div class="cam" id="cam">
+      <div class="screen" id="screen"><div id="deskHost" style="position:absolute;inset:0"></div></div>
 
-  <section id="wyglad">
-    <span class="kicker g" data-t="k1">My music</span>
-    <h2 class="rv" data-t="h2a">Looks like a big player.<br>Works like Isabelle.</h2>
-    <p class="sub2 rv" data-t="s2a">Ctrl+Alt+L opens your library, radio and podcasts in one glass window.</p>
-    <div class="tabs rv" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" data-i="0" data-t="tab0">Home</button>
-      <button class="tab" role="tab" aria-selected="false" data-i="1" data-t="tab1">Radio</button>
-      <button class="tab" role="tab" aria-selected="false" data-i="2" data-t="tab2">Library</button>
-    </div>
-    <div class="show rv">
-      <div class="shot"><div id="libBox" role="img" aria-label="Isabelle – My music"></div></div>
-      <div class="side">
-        <div class="pane on" data-t="pane0"><h3>Music for right now</h3><p>The home page arranges itself around you.</p>
-          <ul><li>Mixes for the time of day</li><li>Your artists and their new releases</li><li>Forgotten gems from your library</li><li>Search like Spotify (Ctrl+F)</li></ul></div>
-        <div class="pane" data-t="pane1"><h3>Radio from around the world</h3><p>Popular stations near you to start with, the rest of the world one click away.</p>
-          <ul><li>Charts: popular, top rated, trending</li><li>Genres from pop to jazz</li><li>Favorites and recently played</li></ul></div>
-        <div class="pane" data-t="pane2"><h3>Your files, your way</h3><p>Point Isabelle at your music folder – it takes care of the rest.</p>
-          <ul><li>Playlists with collage or custom covers</li><li>Smart shuffle</li><li>Equalizer and bass boost</li><li>Spotify playlist import</li></ul></div>
+      <div class="isl-wrap" id="islHost"></div>
+
+      <div class="pad" id="pad"><i class="trail" id="trail"></i><i class="f" id="f1"></i><i class="f" id="f2"></i></div>
+
+      <div class="lib" id="lib"><div id="libBox"></div></div>
+
+      <div class="fs" id="fs">
+        <div class="fsbg" id="fsbg1"></div><div class="fsbg b2" id="fsbg2"></div><div class="fsdim"></div>
+        <div class="dots" id="dots"></div>
+        <div class="fsc">
+          <div class="fsl"><div class="fsart" id="fsart"></div><b id="fsT"></b><span class="ar" id="fsA"></span>
+            <div class="fstrack"><i id="fsFill"></i></div><div class="fstimes"><span id="fsPos">0:00</span><span id="fsDur">0:00</span></div>
+            <div class="fsbtns"><span><svg width="13" height="13" viewBox="0 0 16 16"><path d="M16 0v16L4 8zM0 0h3v16H0z"/></svg></span><span class="pp"><svg width="17" height="20" viewBox="0 0 12 14"><path d="M0 0h4v14H0zM8 0h4v14H8z"/></svg></span><span><svg width="13" height="13" viewBox="0 0 16 16"><path d="M0 0v16l12-8zM13 0h3v16h-3z"/></svg></span></div>
+          </div>
+          <div class="fsr"><div class="fslines" id="fsLines"></div></div>
+        </div>
       </div>
-    </div>
-  </section>
+      <div class="idle" id="idle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="idleT">Mouse idle</span><b id="idleN">0:00</b></div>
 
-  <section id="funkcje">
-    <span class="kicker g" data-t="k2">Features</span>
-    <h2 class="rv" data-t="h2b">Everything you listen to,<br>in one place</h2>
-    <p class="sub2 rv" data-t="s2b">Works with any player that shows music in Windows – and has its own, too.</p>
-    <div class="grid">
-      <div class="card wide rv">
-        <div class="txt"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 17v-6M12 17V5M17 17v-4"/></svg></div>
-        <div data-t="c0"><h3>Live visualizer</h3><p>The bars in the island bounce to what you actually hear – and in full screen there's a vinyl view and effects.</p></div></div>
-        <div class="eqviz" aria-hidden="true"></div>
-      </div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><div data-t="c1"><h3>Lyrics and karaoke</h3><p>Lyrics synced to the music, with the word being sung lit up.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></div><div data-t="c2"><h3>Keep it open</h3><p>Click the island and it stays open. Click it again to tuck it away.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h4l8 10h6M3 17h4l2.5-3M14.5 10 15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></div><div data-t="c3"><h3>Smart shuffle</h3><p>Never the same artist twice in a row, fresh songs first.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM7 3l10 5.5M14 14.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 13h5M6 16.5h5"/></svg></div><div data-t="c4"><h3>Song radio</h3><p>Turn one song into an endless station of similar music.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg></div><div data-t="c5"><h3>Artist profiles</h3><p>Discography, popular songs, concerts and your own stats with each artist.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 21v-7M5 10V3M12 21v-9M12 8V3M19 21v-5M19 12V3M2 14h6M9 8h6M16 16h6"/></svg></div><div data-t="c6"><h3>Sound</h3><p>Equalizer, bass and vocal boost, spatial sound and an Auto-DJ with beat-matched transitions.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 16V12a8 8 0 0 1 16 0v4M4 14h3.5v6H4zM16.5 14H20v6h-3.5z"/></svg></div><div data-t="c7"><h3>Last.fm</h3><p>Scrobbling from every player, no extra plugins needed.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7"/></svg></div><div data-t="c8"><h3>Podcasts</h3><p>Subscriptions, new episodes on the start page and your listening position remembered.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h12M12 8l4 4-4 4M20 5v14"/></svg></div><div data-t="c9"><h3>Gestures</h3><p>Flick the island sideways or swipe with two fingers on a touchpad to change the song.</p></div></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><div data-t="c10"><h3>Private</h3><p>Your history and stats stay on your PC. Export or delete your data with one click.</p></div></div>
-    </div>
-  </section>
-
-  <section id="wrapped">
-    <div class="wrapped rv">
-      <div>
-        <span class="kicker g">Isabelle Wrapped</span>
-        <h2 data-t="h2c">Your month in music.<br>Every month.</h2>
-        <p class="sub2" data-t="s2c">No need to wait until December. At the start of every month Isabelle shows a short video with your stats – and in January, your whole year. Save it or send it straight to your friends.</p>
-        <div class="ctas" style="justify-content:flex-start"><a class="btn ghost" href="#faq" data-t="how">How does it work?</a></div>
-      </div>
-      <div class="phone" aria-hidden="true">
+      <div class="dim" id="dim"></div>
+      <div class="persp"><div class="phone" id="phone">
         <div class="story" id="story"><canvas id="wcv" width="540" height="960"></canvas>
           <div class="wbars"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
           <div class="wx">✕</div>
           <div class="wend" id="wend"><span data-t="wsh">Share</span><span data-t="wsv">Save</span><span data-t="wre">Replay</span></div>
         </div>
-      </div>
-    </div>
-  </section>
+      </div></div>
 
-  <section id="skroty">
-    <span class="kicker g" data-t="k3">Shortcuts</span>
-    <h2 class="rv" data-t="h2d">Control your music from anywhere</h2>
-    <p class="sub2 rv" data-t="s2d">They work in games, in the browser and in any other app. You can change them in settings.</p>
-    <div class="keys rv">
-      <div class="key"><span data-t="key1">Play / pause</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span></div>
-      <div class="key"><span data-t="key2">Next</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></span></div>
-      <div class="key"><span data-t="key3">Previous</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>←</kbd></span></div>
-      <div class="key"><span data-t="key4">Volume up / down</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>
-      <div class="key"><span data-t="key5">My music</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></span></div>
-      <div class="key"><span data-t="key6">Quick search</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd data-t="space">Space</kbd></span></div>
-    </div>
-  </section>
+      <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 3.8 7-2.6 1.3-3.7-7.1L5 20z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <div class="ripple" id="ripple"></div>
+    </div></div></div>
 
-  <section id="faq">
-    <span class="kicker g">FAQ</span>
-    <h2 class="rv" data-t="h2e">Questions</h2>
-    <p class="sub2 rv" data-t="s2e">And if something's missing here – press F1 in Isabelle.</p>
-    <div class="faq rv">
-      <details data-t="q1"><summary>Is Isabelle free?</summary><p>Yes, completely – no ads, no subscription and no account to create.</p></details>
-      <details data-t="q2"><summary>Do I need Spotify?</summary><p>No. Isabelle shows what's playing in any player (Spotify, YouTube in your browser, Apple Music and more), and it has its own file library, radio and podcasts. With Spotify Premium you can also play full songs straight from search.</p></details>
-      <details data-t="q3"><summary>How does Wrapped work?</summary><p>Isabelle keeps track of what you listen to on your PC. At the start of each month it shows a short video with your stats – save it as an MP4 or share it through the Windows share window. All your stats are also in settings.</p></details>
-      <details data-t="q4"><summary>Windows shows a warning when installing – is it safe?</summary><p>That warning appears for apps without a paid publisher certificate. Isabelle checks the signature of every update, and the code is public on GitHub. Click "More info" → "Run anyway". The Microsoft Store version is signed by Microsoft and shows no warning.</p></details>
-      <details data-t="q5"><summary>Does Isabelle collect my data?</summary><p>No. Your listening history, playlists and stats stay on your PC. Details in the <a href="privacy.html">privacy policy</a>.</p></details>
-      <details data-t="q6"><summary>Will Isabelle slow down my PC?</summary><p>It shouldn't – the island uses very few resources, and on battery Isabelle cuts back on animations by itself. You'll find the battery saver in settings.</p></details>
-      <details data-t="q7"><summary>How do I update?</summary><p>Isabelle checks for new versions by itself and updates with one click. The Store version updates through Microsoft Store.</p></details>
-      <details data-t="q8"><summary>Something doesn't work – where do I report it?</summary><p>In Isabelle: Settings → Updates → "Report a bug". You can also open an issue on <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHub</a>.</p></details>
+    <div class="intro" id="intro">
+      <h1 data-t="i1">Isabelle <span class="g">in action</span></h1>
+      <p data-t="i2">Scroll down and watch it work.</p>
+      <div class="mouse" aria-hidden="true"></div>
     </div>
-  </section>
-
-  <div class="final rv">
-    <img src="img/logo.png" alt="" width="84" height="84">
-    <h2 data-t="h2f">Ready for the island?</h2>
-    <p class="sub2" style="margin-bottom:30px" data-t="s2f">Installing takes a few seconds. Uninstalling too – but you won't want to.</p>
-    <div class="ctas">
-      <a class="btn primary" data-dl href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
-        <span data-t="dl2">Get Isabelle</span>
-      </a>
-    </div>
+    
   </div>
+</div>
 
-  <footer>
-    <span>© 2026 Isabelle · Michael Szczerbowski</span>
-    <nav aria-label="Footer">
-      <a href="privacy.html" data-t="ft1">Privacy</a>
-      <a href="https://github.com/MichaelSzczerbowski/Isabelle/releases" data-t="ft2">Version history</a>
-      <a href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a>
-      <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues" data-t="ft3">Report a problem</a>
-    </nav>
-  </footer>
-</main>
+<section class="end">
+  <img src="img/logo.png" alt="">
+  <h2 data-t="e1">That's Isabelle.</h2>
+  <p data-t="e2">Free, no ads, no account. Windows 10 and 11.</p>
+  <div class="btns">
+    <a class="btn p" id="dl" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest" data-t="e3">Download for Windows</a>
+    <a class="btn gh" id="store" href="https://apps.microsoft.com/detail/9NBN7H1RFQ94"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>Microsoft Store <span class="soon" id="soon" data-t="soon">soon</span></a>
+  </div>
+  <nav class="foot">
+    <a href="privacy.html" data-t="f1">Privacy</a>
+    <a href="https://github.com/MichaelSzczerbowski/Isabelle/releases" data-t="f2">Version history</a>
+    <a href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a>
+    <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues" data-t="f3">Report a problem</a>
+  </nav>
+</section>
 
 <script>
 (() => {
-  // gdy Isabelle pojawi się w Microsoft Store, zmień na true – zniknie plakietka „soon / wkrótce”
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const out = t => 1 - Math.pow(1 - t, 3);
+  const back = t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const bump = (p, a, b) => Math.sin(seg(p, a, b) * Math.PI);
+
+  const PL = {
+    i1: 'Isabelle <span class="g">w akcji</span>', i2: "Przewiń w dół i zobacz, jak działa.",
+    cap0: '<div class="n g">01 · Wyspa</div><h2>Muzyka na górze ekranu</h2><p>Włącz cokolwiek – Spotify, YouTube w przeglądarce, swoje pliki. Isabelle pokaże okładkę i skaczące słupki w małej wyspie – na górze, na dole albo z boku, gdzie tylko chcesz.</p>',
+    cap1: '<div class="n g">02 · Jedno kliknięcie</div><h2>Otwórz. Zostaw otwartą.</h2><p>Najedź, żeby zerknąć, albo kliknij raz – pełny odtwarzacz z okładką i przyciskami zostanie otwarty, aż klikniesz znowu.</p>',
+    cap2: '<div class="n g">03 · Teksty</div><h2>Śpiewaj słowo po słowie</h2><p>Kliknij przycisk tekstu, a wyspa się powiększy. Linijki przewijają się same, a bieżąca wypełnia się słowo po słowie.</p>',
+    cap3: '<div class="n g">04 · Gesty</div><h2>Pstryknij, żeby przewinąć</h2><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie – i leci następny utwór.</p>',
+    capP: '<div class="n g">05 · Gdziekolwiek</div><h2>Wyspa tam, gdzie chcesz</h2><p>Złap ją i upuść przy dowolnej krawędzi – na górze, na dole albo z boku. Przy bocznej krawędzi zmienia się w smukłą, pionową wyspę. Jej kolory dopasowują się do okładki tego, co gra.</p>',
+    cap4: '<div class="n g">06 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
+    cap5: '<div class="n g">07 · Wygaszacz z muzyką</div><h2>Odejdź od komputera – ekran dalej gra</h2><p>Gdy leci muzyka, a myszka leży bez ruchu przez kilka minut, Isabelle wypełnia ekran okładką i tekstem piosenki. Rusz myszką i wracasz do pracy.</p>',
+    idleT: "Bez ruchu myszy",
+    cap6: '<div class="n g">08 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
+    np: "Teraz gra", wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
+    e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", f1: "Prywatność", f2: "Historia wersji", f3: "Zgłoś problem", soon: "wkrótce",
+  };
+  const EN = {}; document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
+  const COV1 = "radial-gradient(circle at 28% 30%,#ffc7a8 0,transparent 32%),radial-gradient(circle at 75% 80%,#5b3cc4 0,transparent 55%),linear-gradient(135deg,#ff7a59,#c2417e 60%,#3b2a7a)";
+  const COV2 = "radial-gradient(circle at 70% 25%,#fff1c2 0,transparent 30%),radial-gradient(circle at 20% 85%,#ff4f8b 0,transparent 55%),linear-gradient(160deg,#ffb347,#e2576b 70%)";
+  const SONGS = {
+    en: [{ title: "Night Shift", artist: "City After Rain", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
+           lyrics: ["The city lights go out one by one", "and we're still at the same old stop", "night shift, nobody asks where to", "just the radio and you"] },
+         { title: "Last Tram", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
+           lyrics: ["The last tram is running just for us", "headphones on, the whole world on pause", "one more stop and then we're home", "the city sleeping in the window light"] },
+         { title: "Glass", artist: "Ola & the Trains", cover: "radial-gradient(circle at 30% 70%,#9be7ff 0,transparent 35%),radial-gradient(circle at 80% 20%,#c9b8ff 0,transparent 40%),linear-gradient(135deg,#3a8dde,#6c4bd8)", accent: "#8fd3ff", dur: 187, g: "rgba(90,160,240,.45)",
+           lyrics: ["Through the glass it all looks simpler", "leave it open, let a little winter in"] }],
+    pl: [{ title: "Nocna zmiana", artist: "Miasto po deszczu", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
+           lyrics: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd", "tylko radio i ty"] },
+         { title: "Ostatni tramwaj", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
+           lyrics: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie", "jeszcze jeden przystanek i dom", "miasto śpi w światłach okien"] },
+         { title: "Szkło", artist: "Ola i Pociągi", cover: "radial-gradient(circle at 30% 70%,#9be7ff 0,transparent 35%),radial-gradient(circle at 80% 20%,#c9b8ff 0,transparent 40%),linear-gradient(135deg,#3a8dde,#6c4bd8)", accent: "#8fd3ff", dur: 187, g: "rgba(90,160,240,.45)",
+           lyrics: ["Przez szkło wszystko wygląda prościej", "zostaw otwarte, niech wpadnie trochę zimy"] }],
+  };
+  let lang = "en";
+  try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
+  let lastSong = -1;
+  // na telefonie pod pulpitem tylko tytuł i pierwsze zdanie opisu
+  function shortCaps() {
+    const small = innerWidth <= 900;
+    document.querySelectorAll(".cap p").forEach(el => {
+      if (!el.dataset.full || el.dataset.lang !== lang) { el.dataset.full = el.innerHTML; el.dataset.lang = lang; }
+      el.innerHTML = small ? el.dataset.full.split(/(?<=[.!?])\s/)[0] : el.dataset.full;
+    });
+  }
+  // gdy Isabelle będzie w Microsoft Store, zmień na true – zniknie plakietka „soon / wkrótce”
   const STORE_LIVE = false;
   if (STORE_LIVE) document.getElementById("soon").remove();
-
-  // ---------- tłumaczenia (domyślnie angielski) ----------
-  const PL = {
-    navLook: "Wygląd", navFeat: "Funkcje", newPill: "Nowość", newText: "Wyspa otwarta na stałe – jednym kliknięciem",
-    h1: 'Twoja muzyka w <span class="g">wyspie</span><br>na ekranie Windows',
-    lead: "Isabelle to darmowy odtwarzacz dla Windows. Okładka, tekst piosenki i wizualizacja zawsze pod ręką – ze Spotify, przeglądarki, Twoich plików, radia i podcastów.",
-    dl: "Pobierz dla Windows", soon: "wkrótce", hint: "↑ kliknij wyspę",
-    f1b: "0 zł", f1: "na zawsze za darmo", f2: "reklam i kont", f3: "stacji radiowych", f4b: "1 klik", f4: "i masz aktualizację",
-    k1: "Moja muzyka", h2a: "Wygląda jak duży odtwarzacz.<br>Działa jak Isabelle.", s2a: "Ctrl+Alt+L otwiera bibliotekę, radio i podcasty w jednym szklanym oknie.",
-    tab0: "Strona główna", tab1: "Radio", tab2: "Biblioteka",
-    pane0: "<h3>Muzyka na teraz</h3><p>Strona główna sama układa się pod Ciebie.</p><ul><li>Miksy na porę dnia</li><li>Twoi wykonawcy i ich nowości</li><li>Zapomniane perełki z biblioteki</li><li>Wyszukiwarka jak w Spotify (Ctrl+F)</li></ul>",
-    pane1: "<h3>Radio z całego świata</h3><p>Najpopularniejsze stacje w Polsce na start, reszta świata o jedno kliknięcie.</p><ul><li>Listy: popularne, najlepiej oceniane, na czasie</li><li>Gatunki od popu po jazz</li><li>Ulubione i ostatnio słuchane</li></ul>",
-    pane2: "<h3>Twoje pliki, po Twojemu</h3><p>Wskaż folder z muzyką – resztą zajmie się Isabelle.</p><ul><li>Playlisty z okładkami z kolażu albo własnymi</li><li>Inteligentne losowanie</li><li>Korektor i wzmocnienie basu</li><li>Import playlist ze Spotify</li></ul>",
-    k2: "Funkcje", h2b: "Wszystko, czego słuchasz,<br>w jednym miejscu", s2b: "Działa z każdym odtwarzaczem, który pokazuje muzykę w Windows – i ma własny.",
-    c0: "<h3>Wizualizacja na żywo</h3><p>Słupki w wyspie skaczą w rytm tego, co naprawdę słyszysz – a na pełnym ekranie czekają płyta winylowa i efekty.</p>",
-    c1: "<h3>Teksty i karaoke</h3><p>Tekst zsynchronizowany z muzyką, ze świecącym słowem, które właśnie leci.</p>",
-    c2: "<h3>Otwarta na stałe</h3><p>Kliknij wyspę, żeby została otwarta. Kolejne kliknięcie ją chowa.</p>",
-    c3: "<h3>Inteligentne losowanie</h3><p>Bez tego samego wykonawcy dwa razy pod rząd, świeże utwory najpierw.</p>",
-    c4: "<h3>Radio z utworu</h3><p>Jedna piosenka zamienia się w niekończącą się stację podobnej muzyki.</p>",
-    c5: "<h3>Profile wykonawców</h3><p>Dyskografia, popularne utwory, koncerty i Twoje statystyki z danym artystą.</p>",
-    c6: "<h3>Brzmienie</h3><p>Korektor, bas, wokal, dźwięk przestrzenny i Auto-DJ z przejściami w rytm.</p>",
-    c7: "<h3>Last.fm</h3><p>Scrobbling ze wszystkich odtwarzaczy, bez dodatkowych wtyczek.</p>",
-    c8: "<h3>Podcasty</h3><p>Subskrypcje, nowe odcinki na stronie startowej i zapamiętane miejsce słuchania.</p>",
-    c9: "<h3>Gesty</h3><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie, żeby zmienić utwór.</p>",
-    c10: "<h3>Prywatnie</h3><p>Historia i statystyki zostają na Twoim komputerze. Eksport i usunięcie danych jednym kliknięciem.</p>",
-    h2c: "Twój miesiąc w muzyce.<br>Co miesiąc.",
-    s2c: "Nie musisz czekać do grudnia. Na początku każdego miesiąca Isabelle pokazuje filmik z Twoimi statystykami – a w styczniu podsumowanie całego roku. Zapisz go albo od razu wyślij znajomym.",
-    how: "Jak to działa?",
-    wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
-    k3: "Skróty", h2d: "Steruj muzyką z każdego miejsca", s2d: "Działają w grze, w przeglądarce i w każdym innym programie. Możesz je zmienić w ustawieniach.",
-    key1: "Pauza / wznów", key2: "Następny", key3: "Poprzedni", key4: "Głośniej / ciszej", key5: "Moja muzyka", key6: "Szybkie szukanie", space: "Spacja",
-    h2e: "Pytania", s2e: "A jeśli czegoś tu nie ma – w Isabelle naciśnij F1.",
-    q1: "<summary>Czy Isabelle jest darmowa?</summary><p>Tak, całkowicie – bez reklam, bez subskrypcji i bez zakładania konta.</p>",
-    q2: "<summary>Czy potrzebuję Spotify?</summary><p>Nie. Isabelle pokazuje to, co gra w dowolnym odtwarzaczu (Spotify, YouTube w przeglądarce, Apple Music i inne), a do tego ma własną bibliotekę plików, radio i podcasty. Ze Spotify Premium możesz dodatkowo włączać całe utwory z wyszukiwarki.</p>",
-    q3: "<summary>Jak działa Wrapped?</summary><p>Isabelle zapisuje na Twoim komputerze, czego słuchasz. Na początku miesiąca sama pokazuje krótki filmik ze statystykami – możesz go zapisać jako MP4 albo udostępnić przez okno Windows. W ustawieniach znajdziesz też wszystkie statystyki naraz.</p>",
-    q4: "<summary>Windows ostrzega przy instalacji – czy to bezpieczne?</summary><p>To ostrzeżenie pojawia się przy programach bez płatnego certyfikatu wydawcy. Isabelle sprawdza podpis każdej aktualizacji, a kod jest publiczny na GitHubie. Kliknij „Więcej informacji” → „Uruchom mimo to”. Wersja z Microsoft Store jest podpisana przez Microsoft i nie pokazuje ostrzeżenia.</p>",
-    q5: '<summary>Czy Isabelle zbiera moje dane?</summary><p>Nie. Historia słuchania, playlisty i statystyki zostają na Twoim komputerze. Szczegóły w <a href="privacy.html">polityce prywatności</a>.</p>',
-    q6: "<summary>Czy Isabelle spowalnia komputer?</summary><p>Nie powinna – wyspa zużywa bardzo mało zasobów, a na baterii Isabelle sama ogranicza animacje. Tryb oszczędzania znajdziesz w ustawieniach.</p>",
-    q7: "<summary>Jak zaktualizować?</summary><p>Isabelle sama sprawdza nowe wersje i aktualizuje się jednym kliknięciem. Wersja ze Store aktualizuje się przez Microsoft Store.</p>",
-    q8: '<summary>Coś nie działa – gdzie to zgłosić?</summary><p>W Isabelle: Ustawienia → Aktualizacje → „Zgłoś błąd”. Możesz też założyć zgłoszenie na <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHubie</a>.</p>',
-    h2f: "Gotowy na wyspę?", s2f: "Instalacja trwa kilka sekund. Odinstalowanie też – ale nie będziesz chciał.", dl2: "Pobierz Isabelle",
-    ft1: "Prywatność", ft2: "Historia wersji", ft3: "Zgłoś problem",
-  };
-  const EN = {};
-  document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
-  const UI = {
-    en: { meta: "Windows 10 and 11 · free · no ads · no account", ver: "Version ", islandLabel: "Isabelle island preview – click to open",
-          prev: "Previous", next: "Next", pause: "Pause", play: "Play", other: "Zmień język na polski", code: "PL",
-          title: "Isabelle – a music player island for Windows", locale: "en-GB" },
-    pl: { meta: "Windows 10 i 11 · za darmo · bez reklam · bez konta", ver: "Wersja ", islandLabel: "Podgląd wyspy Isabelle – kliknij, żeby otworzyć",
-          prev: "Poprzedni", next: "Następny", pause: "Pauza", play: "Graj", other: "Switch language to English", code: "EN",
-          title: "Isabelle – odtwarzacz muzyki z wyspą dla Windows", locale: "pl-PL" },
-  };
-  const COV1 = "radial-gradient(circle at 28% 30%,#ffc7a8 0,transparent 32%),radial-gradient(circle at 75% 80%,#5b3cc4 0,transparent 55%),linear-gradient(135deg,#ff7a59,#c2417e 60%,#3b2a7a)";
-  const COV2 = "radial-gradient(circle at 30% 70%,#9be7ff 0,transparent 35%),radial-gradient(circle at 80% 20%,#c9b8ff 0,transparent 40%),linear-gradient(135deg,#3a8dde,#6c4bd8)";
-  const COV3 = "radial-gradient(circle at 70% 25%,#fff1c2 0,transparent 30%),radial-gradient(circle at 20% 85%,#ff4f8b 0,transparent 55%),linear-gradient(160deg,#ffb347,#e2576b 70%)";
-  const SONGS = {
-    en: [
-      { title: "Night Shift", artist: "City After Rain", dur: 204, cover: COV1, accent: "#ff8a66", lyrics: ["The city lights go out one by one", "and we're still at the same old stop", "night shift, nobody asks where to", "just the radio and you"] },
-      { title: "Glass", artist: "Ola & the Trains", dur: 187, cover: COV2, accent: "#8fd3ff", lyrics: ["Through the glass it all looks simpler", "leave it open, let a little winter in", "frost on the window, warm in the room"] },
-      { title: "Last Tram", artist: "Bielsko Lo-Fi", dur: 232, cover: COV3, accent: "#ffc067", lyrics: ["The last tram is running just for us", "headphones on, the whole world on pause", "one more stop and then we're home"] },
-    ],
-    pl: [
-      { title: "Nocna zmiana", artist: "Miasto po deszczu", dur: 204, cover: COV1, accent: "#ff8a66", lyrics: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd", "tylko radio i ty"] },
-      { title: "Szkło", artist: "Ola i Pociągi", dur: 187, cover: COV2, accent: "#8fd3ff", lyrics: ["Przez szkło wszystko wygląda prościej", "zostaw otwarte, niech wpadnie trochę zimy", "szron na szybie, ciepło w pokoju"] },
-      { title: "Ostatni tramwaj", artist: "Bielsko Lo-Fi", dur: 232, cover: COV3, accent: "#ffc067", lyrics: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie", "jeszcze jeden przystanek i dom"] },
-    ],
-  };
-  let lang = "en", version = null;
-  try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
-
-  const $ = id => document.getElementById(id);
-  const islHost = $("islHost"), desk = $("desk"), ISL = IslandMock(islHost);
-  window.LIB = LibMock($("libBox"), { lang });
-  const DESK = DesktopMock($("deskHost"), { lang: () => lang });
-  let i = 0, pos = 0, userTouched = false, openT = 0, lyrT = 0, openedAt = 0;
-
   function applyLang() {
-    const dict = lang === "pl" ? PL : EN, u = UI[lang];
+    const d = lang === "pl" ? PL : EN;
     document.documentElement.lang = lang;
-    document.title = u.title;
-    document.querySelectorAll("[data-t]").forEach(el => { const v = dict[el.dataset.t]; if (v != null) el.innerHTML = v; });
-    $("langCode").textContent = u.code; $("lang").setAttribute("aria-label", u.other);
-    islHost.setAttribute("aria-label", u.islandLabel);
-    $("ver").innerHTML = (version ? "<b>" + u.ver + version + "</b> · " : "") + u.meta;
-    if (STORE_LIVE && $("soon")) $("soon").remove();
-    DESK.render(); ISL.setSong(SONGS[lang][i]); clk(); if (window.LIB) LIB.setLang(lang);
+    document.title = lang === "pl" ? "Isabelle w akcji" : "Isabelle in action";
+    document.querySelectorAll("[data-t]").forEach(el => { if (d[el.dataset.t] != null) el.innerHTML = d[el.dataset.t]; });
+    $("lang").textContent = lang === "pl" ? "EN" : "PL";
+    $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
+    if (typeof WR !== "undefined") WR.setLang(lang);
+    if (typeof DESK !== "undefined") { DESK.render(); trays = document.querySelectorAll(".tray b"); }
+    shortCaps();
+    lastSong = -1; lastCh = -2; clk(); if (typeof LIB !== "undefined") { LIB.setLang(lang); lastTab = -1; }
   }
-  $("lang").onclick = () => {
-    lang = lang === "en" ? "pl" : "en";
-    try { localStorage.setItem("isabelle-lang", lang); } catch (e) {}
-    applyLang();
-  };
+  $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
 
-  // pasek menu po przewinięciu
-  const nav = $("nav");
-  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  const stage = $("stage"), cam = $("cam"), islHost = $("islHost"), ISL = IslandMock(islHost),
+        lib = $("lib"), LIB = LibMock($("libBox"), { lang }), fs = $("fs"), phone = $("phone"), dim = $("dim"),
+        cursor = $("cursor"), ripple = $("ripple"), pad = $("pad"), caps = document.querySelectorAll(".cap"), 
+        WR = WrappedMock($("wcv"), { lang }), wfill = document.querySelectorAll("#story .wbars i"), intro = $("intro"), glow = $("glow"), screen = $("screen");
+  const dotsBox = $("dots"), DOTS = [];
+  for (let k = 0; k < 40; k++) { const d = document.createElement("i"); dotsBox.appendChild(d); DOTS.push({ el: d, x: Math.random() * 1280, y: Math.random() * 720, v: .2 + Math.random() * .8, s: .5 + Math.random() * 1.5 }); }
+  const DESK = DesktopMock($("deskHost"), { fixed: true, lang: () => lang });
+  let trays = document.querySelectorAll(".tray b");
+  const ISCALE = 1.45; islHost.style.left = "0"; islHost.style.transform = "translate(640px,0) scale(" + ISCALE + ")";
 
-  // pojawianie się sekcji
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
-  document.querySelectorAll(".rv").forEach(el => io.observe(el));
-
-  // najnowsza wersja i bezpośredni link do instalatora
-  fetch("https://api.github.com/repos/MichaelSzczerbowski/Isabelle/releases/latest")
-    .then(r => r.ok ? r.json() : null)
-    .then(rel => {
-      if (!rel) return;
-      const exe = (rel.assets || []).find(a => /Setup\.exe$/i.test(a.name));
-      if (exe) document.querySelectorAll("#download,[data-dl]").forEach(a => a.href = exe.browser_download_url);
-      version = rel.tag_name.replace(/^v/i, "");
-      applyLang();
-    }).catch(() => {});
-
-  // makieta wyspy – wygląda jak prawdziwa Isabelle
-  function fitIsland() {
-    const w = desk.clientWidth, k = Math.max(w / 980 * 1.25, Math.min(1, w * .88 / 370));
-    islHost.dataset.k = k;
-    desk.style.setProperty("--hintTop", (8 + 32) * k + 14 + "px");
+  // na telefonie pulpit jest większy niż ekran (lepiej widać), a kadr przesuwa się za akcją
+  let SC = 1, MOB = false, panX = 640, panTarget = 640, BOX = null;
+  function fit() {
+    const wide = innerWidth > 900;
+    MOB = !wide;
+    const box = $("stagebox");
+    if (wide) {
+      SC = Math.max(.1, Math.min((innerWidth - 330 - 48 - 80) / 1280, (innerHeight - 110) / 720));
+      box.style.width = 1280 * SC + "px";
+    } else {
+      SC = Math.max(.1, Math.min(innerWidth * 1.7 / 1280, (innerHeight - 64 - 18 - 118 - 16 - 20) / 720));
+      box.style.width = Math.min(innerWidth, 1280 * SC) + "px";
+    }
+    box.style.height = 720 * SC + "px";
+    stage.style.transform = "scale(" + SC + ")";
+    if (typeof shortCaps === "function" && document.querySelector(".cap p")) shortCaps();
+    // pozycja pulpitu po wejściu na stronę: na środku, na cały ekran
+    box.style.transform = "none";
+    const rc = box.getBoundingClientRect();
+    BOX = { cx: rc.left + rc.width / 2, cy: rc.top + rc.height / 2, k: MOB ? 1 : Math.max(1, Math.min(innerWidth * .94 / rc.width, innerHeight * .9 / rc.height)) };
   }
-  addEventListener("resize", fitIsland); fitIsland();
-  function setOpen(o) { openT = o ? 1 : 0; desk.classList.toggle("opened", o); islHost.setAttribute("aria-expanded", o); if (o) openedAt = performance.now(); else lyrT = 0; }
-  islHost.addEventListener("click", () => { userTouched = true; desk.classList.add("touched"); setOpen(!openT); });
-  islHost.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); islHost.click(); } });
-  let last = performance.now();
-  let o = 0, ov = 0, l = 0, lv = 0;
-  function loop(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (openT && now - openedAt > 1600) lyrT = 1;
-    for (let n = 0; n < 2; n++) { ov = (ov + (openT - o) * .09) * .72; o += ov; lv = (lv + (lyrT - l) * .09) * .72; l += lv; }
-    pos += dt;
-    const s = SONGS[lang][i];
-    if (pos >= s.dur || pos > 26) { i = (i + 1) % SONGS[lang].length; pos = 0; ISL.setSong(SONGS[lang][i]); }
-    const k = +islHost.dataset.k || 1;
-    islHost.style.transform = "scale(" + k + ")";
-    ISL.render({ open: o, lyrics: l, pos: 40 + pos * 3, line: Math.min(SONGS[lang][i].lyrics.length - .001, pos / 6.5), playing: true, t: now / 1000 });
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-  // sama się otwiera i zamyka, dopóki ktoś jej nie kliknie
-  setTimeout(function auto() { if (userTouched) return; setOpen(!openT); setTimeout(auto, openT ? 7000 : 2600); }, 1400);
+  addEventListener("resize", fit); fit();
 
-  // zegar na pasku
-  function clk() { const d = new Date(), loc = UI[lang].locale; $("clk").innerHTML = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString(loc); }
+  // kamera: [postęp, przybliżenie, środek x, środek y]
+  const CAM = [[0, 1, 640, 360], [.07, 1, 640, 60], [.13, 1.7, 640, 40], [.235, 1.55, 640, 60], [.25, 1.35, 640, 40], [.33, 1.35, 640, 40], [.355, 1.2, 640, 120], [.42, 1.2, 640, 120],
+               [.47, 1, 640, 360], [.80, 1, 640, 360], [.84, 1.06, 980, 360], [.96, 1.06, 980, 360], [1, 1, 640, 360]];
+  function camAt(p) {
+    let k = 0; while (k < CAM.length - 2 && p > CAM[k + 1][0]) k++;
+    const a = CAM[k], b = CAM[k + 1], t = ease(seg(p, a[0], b[0]));
+    return [lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
+  }
+
+  const CH = [[.05, .15], [.15, .24], [.24, .33], [.33, .50], [.50, .66], [.66, .80], [.80, .96]];
+  const scroller = $("scroller");
+  const target = () => clamp(-scroller.getBoundingClientRect().top / (scroller.offsetHeight - innerHeight));
+  let sp = target(), t0 = performance.now(), lastCh = -2, lastTab = -1;
+
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    const tg = target();
+    sp += (tg - sp) * .11;
+    if (Math.abs(tg - sp) < .0002) sp = tg;
+    $("pbar").style.transform = "scaleX(" + sp + ")";
+    // na starcie pulpit wypełnia cały ekran, przy pierwszym przewinięciu odjeżdża na swoje miejsce
+    if (BOX) {
+      const e = ease(seg(sp, 0, .05)), f = 1 - e;
+      $("stagebox").style.transform = "translate(" + ((innerWidth / 2 - BOX.cx) * f) + "px," + ((innerHeight / 2 - BOX.cy) * f) + "px) scale(" + (1 + (BOX.k - 1) * f) + ")";
+      stage.style.borderRadius = (28 / (1 + (BOX.k - 1) * f)) + "px";
+      $("caps").style.opacity = e;
+    }
+    // nowe sceny (głośność, wyszukiwanie, położenie) wstawione po gestach: stary postęp stoi wtedy na .47
+    const X = sp * 1.16;
+    let p, ns = -1;
+    if (X < .47) p = X; else if (X < .63) { p = .47; ns = (X - .47) / .16; } else p = X - .16;
+    const sc2 = ns;
+
+    intro.style.opacity = 1 - seg(p, 0, .035);
+    intro.style.transform = "scale(" + (1 + seg(p, 0, .05) * .15) + ")";
+    screen.style.filter = "brightness(" + (.45 + .55 * seg(p, 0, .05)) + ")";
+
+    const [z, fx, fy] = camAt(p);
+    // punkt (fx, fy) jak najbliżej środka, ale bez wychodzenia poza pulpit
+    const tx = clamp(640 - fx * z, 1280 - 1280 * z, 0), ty = clamp(360 - fy * z, 720 - 720 * z, 0);
+    cam.style.transformOrigin = "0 0";
+    cam.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + z + ")";
+    if (MOB) {
+      let want = 640;
+      if (ns >= 0) want = Math.max(200, Math.min(1080, panTarget));
+      else if (p > .69 && p < .80) want = 440;
+      else if (p >= .80) want = 980;
+      panX += (want - panX) * .08;
+      const bw = $("stagebox").clientWidth, ox = clamp(bw / 2 - panX * SC, bw - 1280 * SC, 0);
+      stage.style.transform = "translate(" + ox + "px,0) scale(" + SC + ")";
+    }
+
+    const si = p > .372 ? 1 : 0;
+    let S = SONGS[lang][si], songKey = si;
+    if (sc2 >= 0) { const k = sc2 < .24 ? 0 : sc2 < .5 ? 2 : sc2 < .76 ? 1 : 0; S = SONGS[lang][k]; songKey = "p" + k; }
+    if (songKey !== lastSong) {
+      lastSong = songKey;
+      ISL.setSong(S);
+      $("fsT").textContent = S.title; $("fsA").textContent = S.artist;
+      $("fsDur").textContent = Math.floor(S.dur / 60) + ":" + String(S.dur % 60).padStart(2, "0");
+      $("fsLines").innerHTML = S.lyrics.concat(S.lyrics.slice(0, 2)).map(l => "<div>" + l + "</div>").join("");
+      document.querySelectorAll("#fsart,#fsbg1,#fsbg2").forEach(a => a.style.setProperty("--c", S.cover));
+      screen.style.setProperty("--glowC", S.g.replace(".45", ".28"));
+    }
+    const appear = back(seg(p, .06, .105));
+    const press = bump(p, .165, .18) * .05;
+    const open = out(seg(p, .175, .215)) * (1 - ease(seg(p, .425, .455)));
+    const lyricsOn = ease(seg(p, .235, .255)) * (1 - ease(seg(p, .325, .345)));
+    const g = seg(p, .35, .395);
+    let shift = 0, gOp = 1;
+    if (g > 0 && g < 1) {
+      if (g < .5) { shift = -ease(g * 2) * 200; gOp = 1 - ease(g * 2); }
+      else { shift = (1 - out((g - .5) * 2)) * 200; gOp = out((g - .5) * 2); }
+    }
+    const secs = si === 0 ? 30 + p * 300 : (p - .372) * 600 + 3;
+    // ---- przeciąganie wyspy jak w aplikacji: w trakcie jest pozioma i jedzie za kursorem,
+    //      po puszczeniu przykleja się do najbliższej krawędzi (z boku robi się pionowa) ----
+    const SS = ISCALE;
+    const AT = { top: x => [x, 0, 0, x, 24 * SS], bot: x => [x, 664 - 40 * SS, 0, x, 664 - 16 * SS],
+                 right: y => [1272 - 16 * SS, y - 83 * SS, 1, 1272 - 16 * SS, y], left: y => [8 + 16 * SS, y - 83 * SS, 1, 8 + 16 * SS, y] };
+    const DR = [{ a: .06, b: .24, from: AT.top(640), drop: [800, 590], to: AT.bot(800) },
+                { a: .33, b: .50, from: AT.bot(800), drop: [1190, 330], to: AT.right(330) },
+                { a: .60, b: .76, from: AT.right(330), drop: [100, 390], to: AT.left(390) },
+                { a: .85, b: .95, from: AT.left(390), drop: [640, 70], to: AT.top(640) }];
+    let hx = 640, hy = 0, vert = 0, dcx = 900, dcy = 300, dOp = 0, dPress = 0;
+    if (sc2 >= 0) {
+      let k = DR.length - 1; while (k > 0 && sc2 < DR[k].a) k--;
+      const d = DR[k];
+      dOp = seg(sc2, 0, .04) * (1 - seg(sc2, .97, 1));
+      if (sc2 < d.a) {                                   // przed pierwszym złapaniem
+        [hx, hy, vert] = d.from; const m = ease(seg(sc2, .01, .06)); dcx = lerp(900, d.from[3], m); dcy = lerp(300, d.from[4], m);
+      } else if (sc2 < d.b) {                            // jedzie za kursorem
+        const u = ease(seg(sc2, d.a + .01, d.b));
+        dcx = lerp(d.from[3], d.drop[0], u); dcy = lerp(d.from[4], d.drop[1], u) - Math.sin(u * Math.PI) * 40;
+        const g = ease(seg(sc2, d.a, d.a + .02));
+        vert = d.from[2] * (1 - ease(seg(sc2, d.a, d.a + .025)));
+        hx = lerp(d.from[0], dcx, g); hy = lerp(d.from[1], dcy - 24 * SS, g);
+        dPress = 1;
+      } else {                                           // puszczona – przykleja się do krawędzi
+        const nx = DR[k + 1];
+        const sn = ease(seg(sc2, d.b, d.b + .02));
+        hx = lerp(d.drop[0], d.to[0], sn); hy = lerp(d.drop[1] - 24 * SS, d.to[1], sn);
+        vert = d.to[2] * out(seg(sc2, d.b + .005, d.b + .045));
+        const m = nx ? ease(seg(sc2, d.b + .03, nx.a)) : 0;
+        dcx = lerp(d.drop[0], nx ? nx.from[3] : d.drop[0], m); dcy = lerp(d.drop[1], nx ? nx.from[4] : d.drop[1], m);
+      }
+    }
+    panTarget = hx;
+    ISL.render({ open, lyrics: lyricsOn, pos: secs, line: si === 0 ? seg(p, .255, .33) * 3.999 : 0, playing: p > .085, t, x: shift, press,
+                 vert, opacity: clamp(appear * 1.5) * gOp * (1 - seg(p, .50, .53)) });
+    islHost.style.transform = "translate(" + hx + "px," + hy + "px) scale(" + (ISCALE * Math.max(.001, appear)) + ")";
+
+    let cx = 1000, cy = 560, cOp = 0, cs = 1;
+    const m1 = ease(seg(p, .135, .165));
+    if (p > .125 && p < .265) {
+      const m2 = ease(seg(p, .205, .228));
+      cOp = seg(p, .125, .14) * (1 - seg(p, .25, .265));
+      cx = lerp(lerp(1000, 655, m1), 783, m2); cy = lerp(lerp(300, 34, m1), 94, m2);
+      cs = 1 - (bump(p, .165, .18) + bump(p, .228, .24)) * .18;
+    }
+    if (p > .495 && p < .66) {
+      cOp = seg(p, .52, .535) * (1 - seg(p, .64, .655));
+      const a = ease(seg(p, .54, .565)), b = ease(seg(p, .585, .605));
+      cx = lerp(lerp(880, 862, a), 808, b); cy = lerp(lerp(360, 74, a), 74, b);
+      cs = 1 - (bump(p, .566, .576) + bump(p, .606, .616)) * .18;
+    }
+    if (p > .665 && p < .80) {
+      const wig = seg(p, .772, .79);
+      cOp = seg(p, .665, .672) * (1 - seg(p, .70, .705)) + (wig > 0 ? seg(p, .772, .776) * (1 - seg(p, .795, .80)) : 0);
+      cx = 740 + (wig > 0 ? Math.sin(wig * 14) * 60 * (1 - wig * .3) : 0); cy = 380 + (wig > 0 ? Math.cos(wig * 11) * 25 : 0); cs = 1;
+    }
+    if (sc2 >= 0) { cOp = dOp; cx = dcx; cy = dcy; cs = dPress ? .88 : 1; }
+    cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px"; cursor.style.transform = "scale(" + cs + ")";
+    const clicks = [[.168, 659, 36], [.23, 785, 96], [.567, 866, 77], [.607, 812, 77]];
+    let rOp = 0, rS = 1, rx = 0, ry = 0;
+    clicks.forEach(c => { const r = seg(p, c[0], c[0] + .022); if (r > 0 && r < 1) { rOp = 1 - r; rS = .2 + out(r) * 1.3; rx = c[1]; ry = c[2]; } });
+    ripple.style.opacity = rOp; ripple.style.left = rx + "px"; ripple.style.top = ry + "px"; ripple.style.transform = "scale(" + rS + ")";
+
+    const pd = bump(p, .34, .40);
+    pad.style.opacity = clamp(pd * 2.5); pad.style.transform = "translateY(" + (1 - clamp(pd * 2)) * 20 + "px)";
+    const fx2 = 150 - ease(seg(p, .352, .378)) * 110;
+    $("f1").style.left = fx2 + "px"; $("f2").style.left = (fx2 + 34) + "px";
+    $("trail").style.left = (fx2 + 30) + "px"; $("trail").style.width = Math.max(0, 150 - fx2) + "px"; $("trail").style.opacity = seg(p, .352, .36) * (1 - seg(p, .378, .39));
+
+
+    const li = out(seg(p, .50, .545)), lo = ease(seg(p, .645, .675));
+    lib.style.opacity = clamp(li * 1.5) * (1 - lo);
+    lib.style.transform = "translateY(" + (1 - li) * 260 + "px) scale(" + (lerp(.25, 1, li) - lo * .06) + ")";
+    const tab = p < .568 ? 0 : p < .608 ? 1 : 2;
+    if (tab !== lastTab) { lastTab = tab; LIB.setView([0, 1, 2][tab]); }
+
+    // wygaszacz: myszka stoi → licznik → pełny ekran z okładką i tekstem → ruch myszy go zamyka
+    const id = seg(p, .672, .685) * (1 - seg(p, .70, .71));
+    $("idle").style.opacity = id; $("idle").style.left = "770px"; $("idle").style.top = "395px";
+    const secs2 = Math.floor(seg(p, .675, .70) * 180);
+    $("idleN").textContent = Math.floor(secs2 / 60) + ":" + String(secs2 % 60).padStart(2, "0");
+    const fi = ease(seg(p, .70, .725)), fo = ease(seg(p, .782, .80));
+    fs.style.opacity = fi * (1 - fo);
+    if (fi > 0 && fo < 1) {
+      const lineIdx = Math.min(5, Math.floor(seg(p, .725, .785) * 5));
+      const ls = $("fsLines").children;
+      [...ls].forEach((el, k) => el.classList.toggle("on", k === lineIdx));
+      if (ls[lineIdx]) $("fsLines").style.transform = "translateY(" + (250 - ls[lineIdx].offsetTop) + "px)";
+      const pos2 = 60 + seg(p, .70, .80) * 60;
+      $("fsPos").textContent = Math.floor(pos2 / 60) + ":" + String(Math.floor(pos2 % 60)).padStart(2, "0");
+      $("fsFill").style.width = pos2 / 232 * 100 + "%";
+      $("fsbg1").style.transform = "rotate(" + (t * 6) + "deg) scale(" + (1.1 + Math.sin(t * .4) * .08) + ")";
+      $("fsbg2").style.transform = "rotate(" + (-t * 4) + "deg) scale(" + (1.35 + Math.cos(t * .3) * .1) + ")";
+      DOTS.forEach(d => { d.y += d.v * .6; if (d.y > 730) { d.y = -10; d.x = Math.random() * 1280; } d.el.style.transform = "translate(" + d.x + "px," + d.y + "px) scale(" + d.s + ")"; d.el.style.opacity = .2 + .35 * Math.abs(Math.sin(t + d.x)); });
+    }
+
+    const ph = out(seg(p, .80, .84)), po = ease(seg(p, .955, .99));
+    phone.style.transform = "translateX(" + ((1 - ph) * 560 + po * 560) + "px) rotateY(" + ((1 - ph) * -38 + po * 30 + Math.sin(t * .8) * 3 * ph) + "deg) rotateZ(" + ((1 - ph) * 6) + "deg)";
+    phone.style.opacity = clamp(ph * 2) * (1 - po);
+    dim.style.opacity = ph * (1 - po) * .9;
+    if (ph > 0 && po < 1) {
+      const wt = seg(p, .835, .955) * (WR.DURATION - .01), sI = WR.draw(wt);
+      wfill.forEach((b, k) => b.style.width = clamp((wt - k * WR.SCENE) / WR.SCENE) * 100 + "%");
+      $("wend").style.opacity = wt > WR.DURATION - 3 ? 1 : 0;
+      phone.style.setProperty("--pg", ["rgba(232,128,95,.6)", "rgba(255,140,190,.6)", "rgba(232,128,95,.6)", "rgba(139,108,255,.6)", "rgba(255,140,190,.6)"][sI]);
+    }
+
+    const warm = clamp(1 - seg(p, .64, .7) + seg(p, .8, .84));
+    glow.style.setProperty("--gA", "rgba(255,122,89," + (.2 + .2 * warm).toFixed(2) + ")");
+    glow.style.setProperty("--gB", "rgba(139,108,255," + (.22 + .18 * (1 - warm)).toFixed(2) + ")");
+
+    const playing = p > .085;
+    const lv = k => playing ? .25 + .75 * Math.abs(Math.sin(t * (3.1 + k * .7) + k * 1.9) * Math.sin(t * 1.3 + k)) : .12;
+    trays.forEach((b, k) => b.style.height = (18 + lv(k) * 82) + "%");
+
+    let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k < 4 ? k : k + 1; });
+    if (ns >= 0) ch = 4;
+    if (ch !== lastCh) { lastCh = ch; caps.forEach((c, k) => c.classList.toggle("on", k === ch)); }
+
+    requestAnimationFrame(frame);
+  }
+
+  function clk() { const d = new Date(), loc = lang === "pl" ? "pl-PL" : "en-GB"; $("clk").innerHTML = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString(loc); }
   setInterval(clk, 30000);
 
-  // zakładki z oknami
-  const tabs = document.querySelectorAll(".tab"), panes = document.querySelectorAll(".side .pane");
-  let autoTabs = true, cur = 0;
-  function sel(n) {
-    cur = n;
-    tabs.forEach((t, k) => t.setAttribute("aria-selected", k === n));
-    LIB.setView(n);
-    panes.forEach((p, k) => p.classList.toggle("on", k === n));
-  }
-  tabs.forEach(t => t.onclick = () => { autoTabs = false; sel(+t.dataset.i); });
-  setInterval(() => { if (autoTabs) sel((cur + 1) % 3); }, 6000);
+  fetch("https://api.github.com/repos/MichaelSzczerbowski/Isabelle/releases/latest").then(r => r.ok ? r.json() : null).then(rel => {
+    const exe = rel && (rel.assets || []).find(a => /Setup\.exe$/i.test(a.name));
+    if (exe) $("dl").href = exe.browser_download_url;
+  }).catch(() => {});
 
-  // korektor w karcie
-  const eq = document.querySelector(".eqviz");
-  for (let k = 0; k < 18; k++) { const b = document.createElement("i"); b.style.animationDelay = (-Math.random() * 1.2).toFixed(2) + "s"; b.style.animationDuration = (0.7 + Math.random() * .8).toFixed(2) + "s"; eq.appendChild(b); }
-
-  // story Wrapped – te same sceny co w aplikacji
-  const WR = WrappedMock($("wcv"), { lang }), wfill = document.querySelectorAll("#story .wbars i");
-  let wt = 0, wlast = performance.now(), wvisible = false;
-  new IntersectionObserver(es => es.forEach(e => wvisible = e.isIntersecting)).observe($("story"));
-  (function wloop(now) {
-    const dt = Math.min(.05, (now - wlast) / 1000); wlast = now;
-    if (wvisible) {
-      wt += dt; if (wt > WR.DURATION + 2.5) wt = 0;
-      WR.setLang(lang); WR.draw(wt);
-      wfill.forEach((b, k) => b.style.width = Math.max(0, Math.min(1, (wt - k * WR.SCENE) / WR.SCENE)) * 100 + "%");
-      $("wend").style.opacity = wt > WR.DURATION - 3 ? 1 : 0;
-    }
-    requestAnimationFrame(wloop);
-  })(performance.now());
+  applyLang();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
