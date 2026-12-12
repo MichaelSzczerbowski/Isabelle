@@ -142,6 +142,7 @@
   .cap .n{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px}
   .cap h2{font-size:34px;line-height:1.08;letter-spacing:-1px;margin-bottom:12px}
   .cap p{color:var(--sub);font-size:16.5px;line-height:1.55}
+  html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
   .rail{position:absolute;right:26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:30}
   .rail i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
   .rail i.on{height:22px;border-radius:4px;background:#fff}
@@ -238,7 +239,7 @@
       <p data-t="i2">Scroll down and watch it work.</p>
       <div class="mouse" aria-hidden="true"></div>
     </div>
-    <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    
   </div>
 </div>
 
@@ -325,7 +326,7 @@
 
   const stage = $("stage"), cam = $("cam"), islHost = $("islHost"), ISL = IslandMock(islHost),
         lib = $("lib"), LIB = LibMock($("libBox"), { lang }), fs = $("fs"), phone = $("phone"), dim = $("dim"),
-        cursor = $("cursor"), ripple = $("ripple"), pad = $("pad"), caps = document.querySelectorAll(".cap"), rail = document.querySelectorAll(".rail i"),
+        cursor = $("cursor"), ripple = $("ripple"), pad = $("pad"), caps = document.querySelectorAll(".cap"), 
         WR = WrappedMock($("wcv"), { lang }), wfill = document.querySelectorAll("#story .wbars i"), intro = $("intro"), glow = $("glow"), screen = $("screen");
   const dotsBox = $("dots"), DOTS = [];
   for (let k = 0; k < 40; k++) { const d = document.createElement("i"); dotsBox.appendChild(d); DOTS.push({ el: d, x: Math.random() * 1280, y: Math.random() * 720, v: .2 + Math.random() * .8, s: .5 + Math.random() * 1.5 }); }
@@ -352,7 +353,7 @@
     // pozycja pulpitu po wejściu na stronę: na środku, na cały ekran
     box.style.transform = "none";
     const rc = box.getBoundingClientRect();
-    BOX = { cx: rc.left + rc.width / 2, cy: rc.top + rc.height / 2, k: MOB ? 1 : Math.max(innerWidth / rc.width, innerHeight / rc.height) };
+    BOX = { cx: rc.left + rc.width / 2, cy: rc.top + rc.height / 2, k: MOB ? 1 : Math.max(1, Math.min(innerWidth * .94 / rc.width, innerHeight * .9 / rc.height)) };
   }
   addEventListener("resize", fit); fit();
 
@@ -380,7 +381,7 @@
     if (BOX) {
       const e = ease(seg(sp, 0, .05)), f = 1 - e;
       $("stagebox").style.transform = "translate(" + ((innerWidth / 2 - BOX.cx) * f) + "px," + ((innerHeight / 2 - BOX.cy) * f) + "px) scale(" + (1 + (BOX.k - 1) * f) + ")";
-      stage.style.borderRadius = (e * 28) + "px";
+      stage.style.borderRadius = (28 / (1 + (BOX.k - 1) * f)) + "px";
       $("caps").style.opacity = e;
     }
     // nowe sceny (głośność, wyszukiwanie, położenie) wstawione po gestach: stary postęp stoi wtedy na .47
@@ -548,7 +549,7 @@
 
     let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k < 4 ? k : k + 1; });
     if (ns >= 0) ch = 4;
-    if (ch !== lastCh) { lastCh = ch; caps.forEach((c, k) => c.classList.toggle("on", k === ch)); rail.forEach((r, k) => r.classList.toggle("on", k === ch)); }
+    if (ch !== lastCh) { lastCh = ch; caps.forEach((c, k) => c.classList.toggle("on", k === ch)); }
 
     requestAnimationFrame(frame);
   }
