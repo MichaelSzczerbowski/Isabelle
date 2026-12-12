@@ -3,153 +3,527 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isabelle – Dynamic Island do muzyki na Windows</title>
-<meta name="description" content="Isabelle to darmowy odtwarzacz muzyki w stylu Dynamic Island dla Windows: Spotify, przeglądarka, własne pliki, radio i podcasty w jednej szklanej wyspie.">
-<meta property="og:title" content="Isabelle – Dynamic Island do muzyki na Windows">
-<meta property="og:description" content="Twoja muzyka w wyspie na krawędzi ekranu. Darmowa, bez reklam.">
+<title>Isabelle – odtwarzacz muzyki z wyspą nad paskiem zadań Windows</title>
+<meta name="description" content="Isabelle to darmowy odtwarzacz muzyki dla Windows 10 i 11. Wyspa nad paskiem zadań pokazuje to, co gra – ze Spotify, przeglądarki, Twoich plików, radia i podcastów. Bez reklam i bez konta.">
+<meta name="theme-color" content="#0c0a0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Isabelle – Twoja muzyka w wyspie nad paskiem zadań">
+<meta property="og:description" content="Darmowy odtwarzacz muzyki dla Windows. Okładka, tekst piosenki i wizualizacja w szklanej wyspie. Bez reklam, bez konta.">
+<meta property="og:image" content="https://michaelszczerbowski.github.io/Isabelle/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.png">
 <style>
-  :root { --accent:#ff5ca0; --bg:#0b0b0f; --text:#fff; --sub:rgba(255,255,255,.66); --glass:rgba(255,255,255,.06); --line:rgba(255,255,255,.14); }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html { scroll-behavior:smooth; }
-  body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; overflow-x:hidden; }
-  a { color:inherit; }
-  .blobs { position:fixed; inset:-20%; z-index:-1; filter:blur(90px); opacity:.55; }
-  .blobs span { position:absolute; border-radius:50%; animation:float 26s ease-in-out infinite alternate; }
-  .blobs span:nth-child(1){ width:46vw; height:46vw; left:8%; top:4%; background:#ff5ca0; }
-  .blobs span:nth-child(2){ width:40vw; height:40vw; right:6%; top:22%; background:#6a5cff; animation-duration:32s; }
-  .blobs span:nth-child(3){ width:36vw; height:36vw; left:30%; bottom:0; background:#ff9f45; opacity:.6; animation-duration:38s; }
-  @keyframes float { to { transform:translate(6vw,4vh) scale(1.12); } }
-  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
-  nav { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
-  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; text-decoration:none; }
-  .logo { display:flex; gap:3px; align-items:center; height:22px; }
-  .logo i { display:block; width:5px; border-radius:3px; background:#fff; }
-  .logo i:nth-child(1){height:11px} .logo i:nth-child(2){height:20px;background:var(--accent)} .logo i:nth-child(3){height:15px} .logo i:nth-child(4){height:8px}
-  nav .links a { margin-left:22px; color:var(--sub); text-decoration:none; font-size:15px; }
-  nav .links a:hover { color:#fff; }
-  header { text-align:center; padding:70px 0 40px; }
-  h1 { font-size:clamp(38px,6vw,68px); line-height:1.05; letter-spacing:-1.5px; }
-  h1 em { font-style:normal; background:linear-gradient(90deg,#ff8cc0,#a88cff); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .lead { color:var(--sub); font-size:19px; max-width:620px; margin:20px auto 34px; }
-  .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 28px; border-radius:999px; background:#fff; color:#000; font-weight:650; text-decoration:none; font-size:16px; transition:transform .15s; }
-  .btn:hover { transform:scale(1.04); }
-  .btn.ghost { background:var(--glass); color:#fff; border:1px solid var(--line); margin-left:10px; }
-  .small { color:var(--sub); font-size:13.5px; margin-top:14px; }
-  /* makieta wyspy */
-  .stage { margin:60px auto 20px; max-width:760px; height:300px; border-radius:26px; border:1px solid var(--line);
-           background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)); position:relative; overflow:hidden; backdrop-filter:blur(20px); }
-  .island { position:absolute; left:50%; top:18px; transform:translateX(-50%); background:#000; border-radius:28px; display:flex; align-items:center; gap:14px;
-            padding:12px 18px 12px 12px; width:360px; box-shadow:0 18px 50px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.08); animation:grow 6s ease-in-out infinite; }
-  @keyframes grow { 0%,12%{width:200px;padding:8px 12px} 25%,85%{width:380px;padding:12px 18px 12px 12px} 100%{width:200px;padding:8px 12px} }
-  .cover { width:46px; height:46px; border-radius:12px; flex:none; background:linear-gradient(135deg,#ff5ca0,#6a5cff); }
-  .meta { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
-  .meta b { display:block; font-size:15px; } .meta span { color:var(--sub); font-size:13px; }
-  .bars { display:flex; gap:3px; align-items:center; height:26px; }
-  .bars i { width:4px; border-radius:2px; background:var(--accent); animation:bar 0.9s ease-in-out infinite alternate; }
-  .bars i:nth-child(2){animation-delay:.2s;background:#fff} .bars i:nth-child(3){animation-delay:.4s} .bars i:nth-child(4){animation-delay:.1s;background:#fff}
-  @keyframes bar { from{height:6px} to{height:24px} }
-  .desk { position:absolute; inset:auto 0 0 0; height:60%; background:radial-gradient(ellipse at 50% 120%,rgba(255,92,160,.35),transparent 60%); }
-  section { padding:70px 0; }
-  h2 { font-size:clamp(28px,4vw,40px); letter-spacing:-.8px; text-align:center; margin-bottom:12px; }
-  .sub2 { text-align:center; color:var(--sub); margin-bottom:40px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
-  .card { background:var(--glass); border:1px solid var(--line); border-radius:20px; padding:22px; backdrop-filter:blur(16px); }
-  .card .ic { width:38px; height:38px; border-radius:11px; background:rgba(255,255,255,.1); border:1px solid var(--line); display:grid; place-items:center; margin-bottom:14px; }
-  .card .ic svg { width:20px; height:20px; stroke:var(--accent); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-  .card h3 { font-size:17px; margin-bottom:6px; } .card p { color:var(--sub); font-size:14.5px; }
-  details { background:var(--glass); border:1px solid var(--line); border-radius:16px; padding:16px 20px; margin-bottom:10px; }
-  summary { cursor:pointer; font-weight:600; font-size:16px; list-style:none; } summary::-webkit-details-marker{display:none}
-  summary::after { content:"+"; float:right; color:var(--sub); } details[open] summary::after { content:"–"; }
-  details p { color:var(--sub); margin-top:10px; font-size:15px; }
-  .cta { text-align:center; padding:80px 0; }
-  footer { border-top:1px solid var(--line); padding:28px 0 40px; color:var(--sub); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-  footer a { color:var(--sub); margin-left:16px; } footer a:first-child { margin-left:0; }
-  @media (max-width:640px){ nav .links a:not(:last-child){display:none} .btn.ghost{margin:10px 0 0} .island{transform:translateX(-50%) scale(.82)} }
-  @media (prefers-reduced-motion:reduce){ *{animation:none!important} }
+  :root{
+    --bg:#0c0a0b; --text:#fff; --sub:rgba(255,255,255,.64); --faint:rgba(255,255,255,.4);
+    --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --line:rgba(255,255,255,.12);
+    --a1:#ff7a59; --a2:#ff4f8b; --a3:#8b6cff;
+    --grad:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3));
+    --r:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{font-family:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+  ::selection{background:var(--a2);color:#fff}
+  :focus-visible{outline:2px solid var(--a1);outline-offset:3px;border-radius:8px}
+
+  /* tło */
+  .aura{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+  .aura span{position:absolute;border-radius:50%;filter:blur(110px);opacity:.42;animation:drift 30s ease-in-out infinite alternate}
+  .aura span:nth-child(1){width:52vw;height:52vw;left:-8vw;top:-12vw;background:var(--a1)}
+  .aura span:nth-child(2){width:46vw;height:46vw;right:-10vw;top:8vh;background:var(--a3);animation-duration:36s}
+  .aura span:nth-child(3){width:38vw;height:38vw;left:28vw;top:60vh;background:var(--a2);opacity:.28;animation-duration:42s}
+  @keyframes drift{to{transform:translate(5vw,6vh) scale(1.15)}}
+  .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+  /* nawigacja */
+  .nav{position:sticky;top:0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+  .nav.scrolled{background:rgba(12,10,11,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.2px}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .links{display:flex;align-items:center;gap:4px}
+  .links a{padding:8px 14px;border-radius:999px;color:var(--sub);text-decoration:none;font-size:14.5px;transition:color .2s,background .2s}
+  .links a:hover{color:#fff;background:var(--glass)}
+  .links .gh{display:flex;gap:8px;align-items:center;color:#fff;background:var(--glass);border:1px solid var(--line);margin-left:8px}
+  .links .gh svg{width:16px;height:16px}
+
+  /* przyciski */
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:650;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn.primary{background:#fff;color:#111;box-shadow:0 10px 40px -10px rgba(255,122,89,.7)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(255,79,139,.8)}
+  .btn.ghost{background:var(--glass);color:#fff;border:1px solid var(--line);backdrop-filter:blur(10px)}
+  .btn.ghost:hover{background:var(--glass2);transform:translateY(-2px)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--grad);color:#fff}
+
+  /* hero */
+  .hero{padding:64px 0 30px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;color:var(--sub);text-decoration:none;margin-bottom:26px}
+  .eyebrow:hover{color:#fff}
+  h1{font-size:clamp(40px,6.4vw,78px);line-height:1.02;letter-spacing:-2px;font-weight:750}
+  .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--sub);font-size:clamp(17px,1.6vw,20px);max-width:640px;margin:22px auto 34px}
+  .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .meta{color:var(--faint);font-size:13.5px;margin-top:16px}
+  .meta b{color:var(--sub);font-weight:600}
+
+  /* pulpit z wyspą */
+  .desk{position:relative;margin:56px auto 0;max-width:980px;aspect-ratio:16/9;border-radius:24px;overflow:hidden;border:1px solid var(--line);
+    background:radial-gradient(120% 90% at 20% 10%,#3a2230 0%,transparent 55%),radial-gradient(90% 80% at 90% 30%,#241d44 0%,transparent 60%),linear-gradient(180deg,#1a1416,#0f0c10);
+    box-shadow:0 40px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.03) inset}
+  .desk::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 110%,rgba(255,122,89,.28),transparent 70%)}
+  .taskbar{position:absolute;left:0;right:0;bottom:0;height:7.5%;min-height:34px;background:rgba(20,18,22,.82);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;gap:10px}
+  .taskbar i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.14)}
+  .taskbar i:first-child{background:linear-gradient(135deg,#4cc2ff,#0078d4)}
+  .taskbar .clock{position:absolute;right:16px;font-size:11px;color:rgba(255,255,255,.75);text-align:right;line-height:1.25;display:flex;align-items:center;gap:10px}
+  .tray{display:flex;gap:2px;align-items:flex-end;height:14px}
+  .tray b{width:3px;border-radius:2px;background:var(--a1);animation:eq .8s ease-in-out infinite alternate}
+  .tray b:nth-child(2){animation-delay:.25s;background:#fff}.tray b:nth-child(3){animation-delay:.5s}
+  .win{position:absolute;left:7%;top:16%;width:38%;height:52%;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+  .win.b{left:50%;top:24%;width:42%;height:48%;opacity:.7}
+
+  .island{position:absolute;left:50%;bottom:calc(7.5% + 14px);transform:translateX(-50%);z-index:3;cursor:pointer;
+    background:rgba(8,8,10,.92);border:1px solid rgba(255,255,255,.09);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    width:230px;height:52px;overflow:hidden;transition:width .55s cubic-bezier(.3,1.35,.5,1),height .55s cubic-bezier(.3,1.35,.5,1),border-radius .5s;
+    -webkit-tap-highlight-color:transparent}
+  .island.open{width:min(440px,78%);height:178px;border-radius:30px}
+  .mini{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;transition:opacity .25s}
+  .island.open .mini{opacity:0;pointer-events:none}
+  .art{width:36px;height:36px;border-radius:10px;flex:none;background:var(--c,linear-gradient(135deg,#ff7a59,#8b6cff));transition:background .6s}
+  .mini .t{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+  .bars{display:flex;gap:3px;align-items:center;height:22px}
+  .bars i{width:3.5px;border-radius:2px;background:var(--a1);animation:eq .85s ease-in-out infinite alternate}
+  .bars i:nth-child(2){animation-delay:.2s;background:#fff}.bars i:nth-child(3){animation-delay:.42s}.bars i:nth-child(4){animation-delay:.1s;background:#fff}
+  .paused .bars i,.paused .tray b{animation-play-state:paused}
+  @keyframes eq{from{height:5px}to{height:20px}}
+  .full{position:absolute;inset:0;padding:16px 18px;opacity:0;transition:opacity .3s .15s;text-align:left}
+  .island.open .full{opacity:1}
+  .island:not(.open) .full{transition-delay:0s;pointer-events:none}
+  .row{display:flex;gap:14px;align-items:center}
+  .full .art{width:62px;height:62px;border-radius:14px}
+  .full .ti{flex:1;min-width:0}
+  .full .ti b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .full .ti span{font-size:13px;color:var(--sub)}
+  .lyric{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px;height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .prog{display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .track{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+  .track div{height:100%;width:30%;background:#fff;border-radius:4px}
+  .ctrls{display:flex;justify-content:center;gap:26px;align-items:center}
+  .ctrls button{background:none;border:0;color:#fff;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;transition:background .2s}
+  .ctrls button:hover{background:rgba(255,255,255,.1)}
+  .ctrls button.pp{background:#fff;color:#000;width:40px;height:40px}
+  .ctrls svg{width:18px;height:18px;fill:currentColor}
+  .hint{position:absolute;bottom:calc(7.5% + 76px);left:50%;transform:translateX(-50%);font-size:12px;color:var(--faint);white-space:nowrap;transition:opacity .3s;z-index:2}
+  .desk.touched .hint{opacity:0}
+
+  /* liczby */
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:56px 0 0}
+  .fact{padding:20px;border-radius:18px;background:var(--glass);border:1px solid var(--line);text-align:center}
+  .fact b{display:block;font-size:30px;letter-spacing:-.8px}
+  .fact span{font-size:13.5px;color:var(--sub)}
+
+  section{padding:96px 0 0}
+  .kicker{display:block;text-align:center;font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px}
+  h2{font-size:clamp(30px,4.2vw,48px);letter-spacing:-1.2px;line-height:1.08;text-align:center}
+  .sub2{text-align:center;color:var(--sub);max-width:620px;margin:16px auto 44px;font-size:17px}
+
+  /* pokaz okien */
+  .tabs{display:flex;justify-content:center;gap:6px;margin-bottom:28px;flex-wrap:wrap}
+  .tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--sub);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s}
+  .tab:hover{color:#fff}
+  .tab[aria-selected="true"]{background:#fff;color:#111;border-color:#fff}
+  .show{display:grid;grid-template-columns:1fr 300px;gap:36px;align-items:center}
+  .shot{position:relative;aspect-ratio:1156/819}
+  .shot::before{content:"";position:absolute;inset:8% 6%;background:var(--grad);filter:blur(70px);opacity:.35;z-index:-1}
+  .shot img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(.98);transition:opacity .45s,transform .45s;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
+  .shot img.on{opacity:1;transform:none}
+  .side h3{font-size:24px;letter-spacing:-.4px;margin-bottom:10px}
+  .side p{color:var(--sub);margin-bottom:16px}
+  .side ul{list-style:none;display:grid;gap:10px}
+  .side li{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:rgba(255,255,255,.86)}
+  .side li::before{content:"";width:18px;height:18px;flex:none;margin-top:2px;border-radius:50%;background:var(--grad);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-1.6 15.6-4.3-4.3 1.6-1.6 2.7 2.7 6-6 1.6 1.6z'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-1.6 15.6-4.3-4.3 1.6-1.6 2.7 2.7 6-6 1.6 1.6z'/%3E%3C/svg%3E") center/contain no-repeat}
+  .side .pane{display:none}.side .pane.on{display:block;animation:fadeUp .45s both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+
+  /* funkcje */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{position:relative;padding:24px;border-radius:var(--r);background:var(--glass);border:1px solid var(--line);overflow:hidden;transition:transform .25s,border-color .25s,background .25s}
+  .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.22);background:var(--glass2)}
+  .card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:var(--grad);filter:blur(60px);opacity:0;transition:opacity .35s}
+  .card:hover::after{opacity:.22}
+  .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+  .ic svg{width:21px;height:21px;fill:none;stroke:var(--a1);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .card h3{font-size:17.5px;margin-bottom:6px;letter-spacing:-.2px}
+  .card p{color:var(--sub);font-size:14.5px}
+  .card.wide{grid-column:span 2;display:flex;gap:24px;align-items:center}
+  .card.wide .txt{flex:1}
+  .eqviz{display:flex;gap:5px;align-items:flex-end;height:90px;flex:none;width:44%}
+  .eqviz i{flex:1;border-radius:4px 4px 2px 2px;background:var(--grad);background-size:100% 90px;animation:eq2 1.2s ease-in-out infinite alternate}
+  @keyframes eq2{from{height:12%}to{height:100%}}
+
+  /* wrapped */
+  .wrapped{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:48px;border-radius:32px;background:linear-gradient(140deg,rgba(255,122,89,.14),rgba(139,108,255,.12));border:1px solid var(--line)}
+  .wrapped h2,.wrapped .kicker{text-align:left}
+  .wrapped .sub2{text-align:left;margin:16px 0 26px}
+  .phone{width:250px;aspect-ratio:9/16;margin:0 auto;border-radius:30px;padding:10px;background:#000;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
+  .story{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;background:#111}
+  .story .bars2{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+  .story .bars2 span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+  .story .bars2 span i{display:block;height:100%;width:0;background:#fff}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;opacity:0;transition:opacity .6s}
+  .slide.on{opacity:1}
+  .slide small{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+  .slide strong{font-size:44px;line-height:1;letter-spacing:-1.5px;margin:10px 0 8px}
+  .slide p{font-size:14px;opacity:.85}
+  .s1{background:linear-gradient(160deg,#ff7a59,#ff4f8b)}
+  .s2{background:linear-gradient(160deg,#8b6cff,#2b1d6b)}
+  .s3{background:linear-gradient(160deg,#ff4f8b,#2a1020)}
+  .s4{background:linear-gradient(160deg,#1f2b6b,#8b6cff 120%);text-align:center;align-items:center}
+  .s4 .lg{width:64px;height:64px;border-radius:16px;margin-bottom:14px}
+
+  /* skróty */
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:900px;margin:0 auto}
+  .key{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:14.5px;color:rgba(255,255,255,.86)}
+  kbd{font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-bottom-width:2px;color:#fff;white-space:nowrap}
+  .key span:last-child{display:flex;gap:4px}
+
+  /* faq */
+  .faq{max-width:780px;margin:0 auto}
+  details{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-size:17px;font-weight:600;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+  details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+  details p{color:var(--sub);padding:0 30px 22px 0;font-size:15.5px}
+  details a{color:#fff}
+
+  /* koniec */
+  .final{margin:110px 0 0;padding:70px 24px;text-align:center;border-radius:36px;position:relative;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .final::before{content:"";position:absolute;inset:-40% 10% auto;height:120%;background:var(--grad);filter:blur(90px);opacity:.3;z-index:-1}
+  .final img{width:84px;height:84px;margin:0 auto 22px;border-radius:22px;box-shadow:0 20px 60px -10px rgba(255,79,139,.6)}
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:36px 0 48px;margin-top:60px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+  footer nav{display:flex;gap:20px;flex-wrap:wrap}
+  footer a{color:var(--sub);text-decoration:none}
+  footer a:hover{color:#fff}
+
+  /* pojawianie się przy przewijaniu */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  @media (max-width:960px){
+    .show{grid-template-columns:1fr}.side{text-align:center}.side ul{justify-items:center}
+    .grid{grid-template-columns:1fr 1fr}.card.wide{grid-column:span 2}
+    .wrapped{grid-template-columns:1fr;padding:32px}.wrapped h2,.wrapped .kicker,.wrapped .sub2{text-align:center}.wrapped .ctas{justify-content:center}
+    .keys{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .links a:not(.gh){display:none}
+    .facts{grid-template-columns:1fr 1fr}
+    .grid{grid-template-columns:1fr}.card.wide{grid-column:auto;flex-direction:column;align-items:stretch}.eqviz{width:100%;height:60px}
+    .keys{grid-template-columns:1fr}
+    .desk{aspect-ratio:1/1}.win{display:none}.taskbar i:nth-child(n+4){display:none}.taskbar{justify-content:flex-start;padding-left:14px}.fact b{font-size:24px}
+    .island.open{width:88%}
+    section{padding-top:72px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="grain" aria-hidden="true"></div>
 
-<div class="wrap">
-  <nav>
-    <a class="brand" href="#"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Isabelle</a>
-    <div class="links">
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="" width="30" height="30">Isabelle</a>
+    <nav class="links" aria-label="Menu">
+      <a href="#wyglad">Wygląd</a>
       <a href="#funkcje">Funkcje</a>
+      <a href="#wrapped">Wrapped</a>
       <a href="#faq">FAQ</a>
-      <a href="privacy.html">Prywatność</a>
-      <a href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a>
+      <a class="gh" href="https://github.com/MichaelSzczerbowski/Isabelle">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero" style="padding-top:64px">
+    <a class="eyebrow" id="news" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest"><span class="pill">Nowość</span><span id="newsText">Wyspa otwarta na stałe – jednym kliknięciem</span></a>
+    <h1>Twoja muzyka<br>w <span class="g">wyspie</span> nad paskiem zadań</h1>
+    <p class="lead">Isabelle to darmowy odtwarzacz dla Windows. Okładka, tekst piosenki i wizualizacja zawsze pod ręką – ze Spotify, przeglądarki, Twoich plików, radia i podcastów.</p>
+    <div class="ctas">
+      <a class="btn primary" id="download" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+        Pobierz dla Windows
+      </a>
+      <a class="btn ghost" id="store" href="https://apps.microsoft.com/detail/9NBN7H1RFQ94">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>
+        Microsoft Store <span class="pill" id="soon">wkrótce</span>
+      </a>
     </div>
-  </nav>
+    <p class="meta" id="ver"><b>Windows 10 i 11</b> · za darmo · bez reklam · bez konta</p>
 
-  <header>
-    <h1>Twoja muzyka w <em>wyspie</em><br>na krawędzi ekranu</h1>
-    <p class="lead">Isabelle to darmowy odtwarzacz w stylu Dynamic Island dla Windows. Spotify, przeglądarka, własne pliki, radio i podcasty – w jednej szklanej wyspie.</p>
-    <a class="btn" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest" id="download">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
-      Pobierz dla Windows
-    </a>
-    <a class="btn ghost" href="#funkcje">Zobacz, co potrafi</a>
-    <p class="small" id="ver">Windows 10 i 11 · darmowa · bez reklam · bez konta</p>
-
-    <div class="stage" aria-label="Podgląd wyspy Isabelle">
-      <div class="island">
-        <div class="cover"></div>
-        <div class="meta"><b>Nocna zmiana</b><span>Twój ulubiony wykonawca</span></div>
-        <div class="bars"><i></i><i></i><i></i><i></i></div>
+    <div class="desk rv" id="desk">
+      <div class="win"></div><div class="win b"></div>
+      <span class="hint">kliknij wyspę ↓</span>
+      <div class="island" id="island" role="button" tabindex="0" aria-expanded="false" aria-label="Podgląd wyspy Isabelle – kliknij, żeby otworzyć">
+        <div class="mini"><div class="art"></div><div class="t" id="miniT">Nocna zmiana</div><div class="bars"><i></i><i></i><i></i><i></i></div></div>
+        <div class="full">
+          <div class="row">
+            <div class="art"></div>
+            <div class="ti"><b id="fT">Nocna zmiana</b><span id="fA">Miasto po deszczu</span><div class="lyric" id="lyr">♪</div></div>
+            <div class="bars"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="prog"><span id="cur">1:12</span><div class="track"><div id="bar"></div></div><span id="len">3:24</span></div>
+          <div class="ctrls">
+            <button id="prev" aria-label="Poprzedni"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="pp" id="pp" aria-label="Pauza"><svg viewBox="0 0 24 24" id="ppI"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+            <button id="next" aria-label="Następny"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+          </div>
+        </div>
       </div>
-      <div class="desk"></div>
+      <div class="taskbar"><i></i><i></i><i></i><i></i><i></i>
+        <div class="clock"><span class="tray"><b></b><b></b><b></b></span><span id="clk">21:37<br>12.12.2026</span></div>
+      </div>
     </div>
-  </header>
+
+    <div class="facts rv">
+      <div class="fact"><b>0 zł</b><span>na zawsze za darmo</span></div>
+      <div class="fact"><b>0</b><span>reklam i kont</span></div>
+      <div class="fact"><b>30&nbsp;000+</b><span>stacji radiowych</span></div>
+      <div class="fact"><b>1 klik</b><span>i masz aktualizację</span></div>
+    </div>
+  </section>
+
+  <section id="wyglad">
+    <span class="kicker g">Moja muzyka</span>
+    <h2 class="rv">Wygląda jak duży odtwarzacz.<br>Działa jak Isabelle.</h2>
+    <p class="sub2 rv">Ctrl+Alt+L otwiera bibliotekę, radio i podcasty w jednym szklanym oknie.</p>
+    <div class="tabs rv" role="tablist" aria-label="Widoki">
+      <button class="tab" role="tab" aria-selected="true" data-i="0">Strona główna</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="1">Radio</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="2">Biblioteka</button>
+    </div>
+    <div class="show rv">
+      <div class="shot">
+        <img class="on" src="img/home.webp" alt="Strona główna Mojej muzyki w Isabelle" loading="lazy" width="1156" height="819">
+        <img src="img/radio.webp" alt="Radio w Isabelle" loading="lazy" width="1156" height="819">
+        <img src="img/files.webp" alt="Biblioteka plików w Isabelle" loading="lazy" width="1156" height="819">
+      </div>
+      <div class="side">
+        <div class="pane on"><h3>Muzyka na teraz</h3><p>Strona główna sama układa się pod Ciebie.</p>
+          <ul><li>Miksy na porę dnia</li><li>Twoi wykonawcy i ich nowości</li><li>Zapomniane perełki z biblioteki</li><li>Wyszukiwarka jak w Spotify (Ctrl+F)</li></ul></div>
+        <div class="pane"><h3>Radio z całego świata</h3><p>Najpopularniejsze stacje w Polsce na start, reszta świata o jedno kliknięcie.</p>
+          <ul><li>Listy: popularne, najlepiej oceniane, na czasie</li><li>Gatunki od popu po jazz</li><li>Ulubione i ostatnio słuchane</li></ul></div>
+        <div class="pane"><h3>Twoje pliki, po Twojemu</h3><p>Wskaż folder z muzyką – resztą zajmie się Isabelle.</p>
+          <ul><li>Playlisty z okładkami z kolażu albo własnymi</li><li>Inteligentne losowanie</li><li>Korektor i wzmocnienie basu</li><li>Import playlist ze Spotify</li></ul></div>
+      </div>
+    </div>
+  </section>
 
   <section id="funkcje">
-    <h2>Wszystko, czego słuchasz – w jednym miejscu</h2>
-    <p class="sub2">Działa ze Spotify, YouTube, przeglądarką i każdym odtwarzaczem, który pokazuje muzykę w Windows.</p>
+    <span class="kicker g">Funkcje</span>
+    <h2 class="rv">Wszystko, czego słuchasz,<br>w jednym miejscu</h2>
+    <p class="sub2 rv">Działa z każdym odtwarzaczem, który pokazuje muzykę w Windows – i ma własny.</p>
     <div class="grid">
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></div><h3>Dynamic Island</h3><p>Najedź na wyspę – pełny odtwarzacz z okładką i tekstem. Kółko myszy zmienia głośność.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>Teksty i karaoke</h3><p>Teksty piosenek zsynchronizowane z muzyką, z podświetlanym słowem, które właśnie leci.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></div><h3>Moja muzyka</h3><p>Biblioteka Twoich plików ze stroną główną, miksami, wyszukiwarką i okładkami playlist – jak w Spotify.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM8 5l8-2M8 14h.01M16 14a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg></div><h3>Radio i podcasty</h3><p>Tysiące stacji z całego świata i podcasty z zapamiętanym miejscem słuchania.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 17v-6M12 17V5M17 17v-4"/></svg></div><h3>Isabelle Wrapped</h3><p>Co miesiąc filmik ze statystykami Twojego słuchania – do zapisania i wrzucenia na story.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0M2 12h4v6H2zM18 12h4v6h-4z"/></svg></div><h3>Brzmienie</h3><p>Korektor, wzmocnienie basu i wokalu, dźwięk przestrzenny i Auto-DJ z przejściami w rytm.</p></div>
+      <div class="card wide rv">
+        <div class="txt"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 17v-6M12 17V5M17 17v-4"/></svg></div>
+        <h3>Wizualizacja na żywo</h3><p>Słupki w wyspie i przy zegarze skaczą w rytm tego, co naprawdę słyszysz – a na pełnym ekranie czekają płyta winylowa i efekty.</p></div>
+        <div class="eqviz" aria-hidden="true"></div>
+      </div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>Teksty i karaoke</h3><p>Tekst zsynchronizowany z muzyką, ze świecącym słowem, które właśnie leci.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></div><h3>Otwarta na stałe</h3><p>Kliknij wyspę, żeby została otwarta. Kolejne kliknięcie ją chowa.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h4l8 10h6M3 17h4l2.5-3M14.5 10 15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></div><h3>Inteligentne losowanie</h3><p>Bez tego samego wykonawcy dwa razy pod rząd, świeże utwory najpierw.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM7 3l10 5.5M14 14.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 13h5M6 16.5h5"/></svg></div><h3>Radio z utworu</h3><p>Jedna piosenka zamienia się w niekończącą się stację podobnej muzyki.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg></div><h3>Profile wykonawców</h3><p>Dyskografia, popularne utwory, koncerty i Twoje statystyki z danym artystą.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 21v-7M5 10V3M12 21v-9M12 8V3M19 21v-5M19 12V3M2 14h6M9 8h6M16 16h6"/></svg></div><h3>Brzmienie</h3><p>Korektor, bas, wokal, dźwięk przestrzenny i Auto-DJ z przejściami w rytm.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 16V12a8 8 0 0 1 16 0v4M4 14h3.5v6H4zM16.5 14H20v6h-3.5z"/></svg></div><h3>Last.fm</h3><p>Scrobbling ze wszystkich odtwarzaczy, bez dodatkowych wtyczek.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7"/></svg></div><h3>Podcasty</h3><p>Subskrypcje, nowe odcinki na stronie startowej i zapamiętane miejsce słuchania.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h12M12 8l4 4-4 4M20 5v14"/></svg></div><h3>Gesty</h3><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie, żeby zmienić utwór.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><h3>Prywatnie</h3><p>Historia i statystyki zostają na Twoim komputerze. Eksport i usunięcie danych jednym kliknięciem.</p></div>
+    </div>
+  </section>
+
+  <section id="wrapped">
+    <div class="wrapped rv">
+      <div>
+        <span class="kicker g">Isabelle Wrapped</span>
+        <h2>Twój miesiąc w muzyce.<br>Co miesiąc.</h2>
+        <p class="sub2">Nie musisz czekać do grudnia. Na początku każdego miesiąca Isabelle pokazuje filmik z Twoimi statystykami – a w styczniu podsumowanie całego roku. Zapisz go albo od razu wyślij znajomym.</p>
+        <div class="ctas" style="justify-content:flex-start"><a class="btn ghost" href="#faq">Jak to działa?</a></div>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="story" id="story">
+          <div class="bars2"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          <div class="slide s1 on"><small>W tym miesiącu</small><strong>2 417</strong><p>minut muzyki – to prawie 40 godzin</p></div>
+          <div class="slide s2"><small>Twój wykonawca nr 1</small><strong>Miasto po deszczu</strong><p>312 minut razem</p></div>
+          <div class="slide s3"><small>Utwór miesiąca</small><strong>Nocna zmiana</strong><p>odtworzony 48 razy</p></div>
+          <div class="slide s4"><img class="lg" src="img/logo.png" alt=""><small>Isabelle Wrapped</small><p style="margin-top:8px">Do zobaczenia za miesiąc</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skroty">
+    <span class="kicker g">Skróty</span>
+    <h2 class="rv">Steruj muzyką z każdego miejsca</h2>
+    <p class="sub2 rv">Działają w grze, w przeglądarce i w każdym innym programie. Możesz je zmienić w ustawieniach.</p>
+    <div class="keys rv">
+      <div class="key"><span>Pauza / wznów</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span></div>
+      <div class="key"><span>Następny</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></span></div>
+      <div class="key"><span>Poprzedni</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>←</kbd></span></div>
+      <div class="key"><span>Głośniej / ciszej</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>
+      <div class="key"><span>Moja muzyka</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></span></div>
+      <div class="key"><span>Szybkie szukanie</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Spacja</kbd></span></div>
     </div>
   </section>
 
   <section id="faq">
-    <h2>Pytania</h2>
-    <p class="sub2">Najczęstsze pytania o Isabelle.</p>
-    <details><summary>Czy Isabelle jest darmowa?</summary><p>Tak – całkowicie, bez reklam i bez zakładania konta. Kod jest otwarty na GitHubie.</p></details>
-    <details><summary>Czy potrzebuję Spotify?</summary><p>Nie. Isabelle pokazuje to, co gra w dowolnym odtwarzaczu, a do tego ma własną bibliotekę plików, radio i podcasty. Ze Spotify Premium możesz dodatkowo włączać całe utwory z wyszukiwarki.</p></details>
-    <details><summary>Windows ostrzega przy instalacji – czy to bezpieczne?</summary><p>To ostrzeżenie pojawia się przy programach bez płatnego certyfikatu wydawcy. Isabelle sprawdza podpis każdej aktualizacji, a cały kod jest publiczny na GitHubie. Kliknij „Więcej informacji” → „Uruchom mimo to”.</p></details>
-    <details><summary>Czy Isabelle zbiera moje dane?</summary><p>Nie. Historia słuchania, playlisty i statystyki zostają na Twoim komputerze. Szczegóły w <a href="privacy.html">polityce prywatności</a>.</p></details>
-    <details><summary>Jak zaktualizować?</summary><p>Isabelle sama sprawdza nowe wersje i aktualizuje się jednym kliknięciem. W ustawieniach możesz wybrać kanał beta, żeby dostawać nowości wcześniej.</p></details>
-    <details><summary>Coś nie działa – gdzie to zgłosić?</summary><p>W Isabelle: Ustawienia → Aktualizacje → „Zgłoś błąd” (albo klawisz F1 w Mojej muzyce). Możesz też założyć zgłoszenie na <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHubie</a>.</p></details>
+    <span class="kicker g">FAQ</span>
+    <h2 class="rv">Pytania</h2>
+    <p class="sub2 rv">A jeśli czegoś tu nie ma – w Isabelle naciśnij F1.</p>
+    <div class="faq rv">
+      <details><summary>Czy Isabelle jest darmowa?</summary><p>Tak, całkowicie – bez reklam, bez subskrypcji i bez zakładania konta.</p></details>
+      <details><summary>Czy potrzebuję Spotify?</summary><p>Nie. Isabelle pokazuje to, co gra w dowolnym odtwarzaczu (Spotify, YouTube w przeglądarce, Apple Music i inne), a do tego ma własną bibliotekę plików, radio i podcasty. Ze Spotify Premium możesz dodatkowo włączać całe utwory z wyszukiwarki.</p></details>
+      <details><summary>Jak działa Wrapped?</summary><p>Isabelle zapisuje na Twoim komputerze, czego słuchasz. Na początku miesiąca sama pokazuje krótki filmik ze statystykami – możesz go zapisać jako MP4 albo udostępnić przez okno Windows. W ustawieniach znajdziesz też wszystkie statystyki naraz.</p></details>
+      <details><summary>Windows ostrzega przy instalacji – czy to bezpieczne?</summary><p>To ostrzeżenie pojawia się przy programach bez płatnego certyfikatu wydawcy. Isabelle sprawdza podpis każdej aktualizacji, a kod jest publiczny na GitHubie. Kliknij „Więcej informacji” → „Uruchom mimo to”. Wersja z Microsoft Store jest podpisana przez Microsoft i nie pokazuje ostrzeżenia.</p></details>
+      <details><summary>Czy Isabelle zbiera moje dane?</summary><p>Nie. Historia słuchania, playlisty i statystyki zostają na Twoim komputerze. Szczegóły w <a href="privacy.html">polityce prywatności</a>.</p></details>
+      <details><summary>Czy Isabelle spowalnia komputer?</summary><p>Nie powinna – wyspa zużywa bardzo mało zasobów, a na baterii Isabelle sama ogranicza animacje. Tryb oszczędzania znajdziesz w ustawieniach.</p></details>
+      <details><summary>Jak zaktualizować?</summary><p>Isabelle sama sprawdza nowe wersje i aktualizuje się jednym kliknięciem. Wersja ze Store aktualizuje się przez Microsoft Store.</p></details>
+      <details><summary>Coś nie działa – gdzie to zgłosić?</summary><p>W Isabelle: Ustawienia → Aktualizacje → „Zgłoś błąd”. Możesz też założyć zgłoszenie na <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHubie</a>.</p></details>
+    </div>
   </section>
 
-  <div class="cta">
+  <div class="final rv">
+    <img src="img/logo.png" alt="" width="84" height="84">
     <h2>Gotowy na wyspę?</h2>
-    <p class="sub2">Instalacja trwa kilka sekund.</p>
-    <a class="btn" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">Pobierz Isabelle</a>
+    <p class="sub2" style="margin-bottom:30px">Instalacja trwa kilka sekund. Odinstalowanie też – ale nie będziesz chciał.</p>
+    <div class="ctas">
+      <a class="btn primary" data-dl href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+        Pobierz Isabelle
+      </a>
+    </div>
   </div>
 
   <footer>
-    <span>© Isabelle · Michael Szczerbowski</span>
-    <span><a href="privacy.html">Prywatność</a><a href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a><a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">Zgłoś problem</a></span>
+    <span>© 2026 Isabelle · Michael Szczerbowski</span>
+    <nav aria-label="Stopka">
+      <a href="privacy.html">Prywatność</a>
+      <a href="https://github.com/MichaelSzczerbowski/Isabelle/releases">Historia wersji</a>
+      <a href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a>
+      <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">Zgłoś problem</a>
+    </nav>
   </footer>
-</div>
+</main>
 
 <script>
-  // najnowsza wersja i bezpośredni link do instalatora (gdy GitHub odpowie)
+(() => {
+  // gdy Isabelle pojawi się w Microsoft Store, zmień na true – zniknie plakietka „wkrótce”
+  const STORE_LIVE = false;
+  if (STORE_LIVE) document.getElementById("soon").remove();
+
+  // pasek menu po przewinięciu
+  const nav = document.getElementById("nav");
+  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // pojawianie się sekcji
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+  // najnowsza wersja i bezpośredni link do instalatora
   fetch("https://api.github.com/repos/MichaelSzczerbowski/Isabelle/releases/latest")
     .then(r => r.ok ? r.json() : null)
     .then(rel => {
       if (!rel) return;
       const exe = (rel.assets || []).find(a => /Setup\.exe$/i.test(a.name));
-      if (exe) document.getElementById("download").href = exe.browser_download_url;
-      document.getElementById("ver").textContent = "Wersja " + rel.tag_name.replace(/^v/i, "") + " · Windows 10 i 11 · darmowa · bez reklam · bez konta";
-    })
-    .catch(() => {});
+      if (exe) document.querySelectorAll("#download,[data-dl]").forEach(a => a.href = exe.browser_download_url);
+      const v = rel.tag_name.replace(/^v/i, "");
+      document.getElementById("ver").innerHTML = "<b>Wersja " + v + "</b> · Windows 10 i 11 · za darmo · bez reklam · bez konta";
+    }).catch(() => {});
+
+  // makieta wyspy
+  const songs = [
+    { t: "Nocna zmiana", a: "Miasto po deszczu", len: 204, c: "linear-gradient(135deg,#ff7a59,#8b6cff)",
+      l: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd"] },
+    { t: "Szkło", a: "Ola i Pociągi", len: 187, c: "linear-gradient(135deg,#4cc2ff,#8b6cff)",
+      l: ["Przez szkło wszystko wygląda prościej", "zostaw otwarte, niech wpadnie trochę zimy"] },
+    { t: "Ostatni tramwaj", a: "Bielsko Lo-Fi", len: 232, c: "linear-gradient(135deg,#ffb347,#ff4f8b)",
+      l: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie"] },
+  ];
+  const $ = id => document.getElementById(id);
+  const isl = $("island"), desk = $("desk");
+  let i = 0, pos = 72, playing = true, userTouched = false;
+  const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  function show() {
+    const s = songs[i];
+    $("miniT").textContent = $("fT").textContent = s.t; $("fA").textContent = s.a; $("len").textContent = fmt(s.len);
+    isl.querySelectorAll(".art").forEach(a => a.style.setProperty("--c", s.c));
+  }
+  function tick() {
+    const s = songs[i];
+    if (playing) pos += .5;
+    if (pos >= s.len) { i = (i + 1) % songs.length; pos = 0; show(); }
+    $("cur").textContent = fmt(pos); $("bar").style.width = (pos / s.len * 100) + "%";
+    $("lyr").textContent = "♪ " + s.l[Math.floor(pos / 6) % s.l.length];
+  }
+  function setOpen(o) { isl.classList.toggle("open", o); isl.setAttribute("aria-expanded", o); }
+  isl.addEventListener("click", e => {
+    if (e.target.closest("button")) return;
+    userTouched = true; desk.classList.add("touched"); setOpen(!isl.classList.contains("open"));
+  });
+  isl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); isl.click(); } });
+  $("pp").onclick = () => {
+    playing = !playing; desk.classList.toggle("paused", !playing);
+    $("ppI").innerHTML = playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+    $("pp").setAttribute("aria-label", playing ? "Pauza" : "Graj");
+  };
+  $("next").onclick = () => { i = (i + 1) % songs.length; pos = 0; show(); tick(); };
+  $("prev").onclick = () => { i = (i + songs.length - 1) % songs.length; pos = 0; show(); tick(); };
+  show(); tick(); setInterval(tick, 500);
+  // sama się otwiera i zamyka, dopóki ktoś jej nie kliknie
+  setTimeout(function auto() { if (userTouched) return; setOpen(!isl.classList.contains("open")); setTimeout(auto, isl.classList.contains("open") ? 5200 : 2600); }, 1400);
+
+  // zegar na pasku
+  const clk = () => { const d = new Date(); $("clk").innerHTML = d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString("pl-PL"); };
+  clk(); setInterval(clk, 30000);
+
+  // zakładki z oknami
+  const tabs = document.querySelectorAll(".tab"), imgs = document.querySelectorAll(".shot img"), panes = document.querySelectorAll(".side .pane");
+  let auto = true;
+  function sel(n) {
+    tabs.forEach((t, k) => t.setAttribute("aria-selected", k === n));
+    imgs.forEach((im, k) => im.classList.toggle("on", k === n));
+    panes.forEach((p, k) => p.classList.toggle("on", k === n));
+  }
+  tabs.forEach(t => t.onclick = () => { auto = false; sel(+t.dataset.i); });
+  let cur = 0; setInterval(() => { if (auto) sel(cur = (cur + 1) % 3); }, 6000);
+
+  // korektor w karcie
+  const eq = document.querySelector(".eqviz");
+  for (let k = 0; k < 18; k++) { const b = document.createElement("i"); b.style.animationDelay = (-Math.random() * 1.2).toFixed(2) + "s"; b.style.animationDuration = (0.7 + Math.random() * .8).toFixed(2) + "s"; eq.appendChild(b); }
+
+  // story Wrapped
+  const slides = document.querySelectorAll("#story .slide"), prog = document.querySelectorAll("#story .bars2 i");
+  let si = 0;
+  function story() {
+    slides.forEach((s, k) => s.classList.toggle("on", k === si));
+    prog.forEach((p, k) => { p.style.transition = "none"; p.style.width = k < si ? "100%" : "0"; });
+    requestAnimationFrame(() => requestAnimationFrame(() => { prog[si].style.transition = "width 3.4s linear"; prog[si].style.width = "100%"; }));
+    setTimeout(() => { si = (si + 1) % slides.length; story(); }, 3500);
+  }
+  story();
+})();
 </script>
 </body>
 </html>
