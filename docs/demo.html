@@ -181,10 +181,9 @@
       <div class="cap" data-t="cap1"><div class="n g">02 · One click</div><h2>Open it. Keep it open.</h2><p>Hover to peek, or click once and the full player stays open – cover, progress and controls – until you click again.</p></div>
       <div class="cap" data-t="cap2"><div class="n g">03 · Lyrics</div><h2>Sing along, word by word</h2><p>Tap the lyrics chip and the island grows. Synced lines scroll by, and the current one fills in word by word.</p></div>
       <div class="cap" data-t="cap3"><div class="n g">04 · Gestures</div><h2>Flick to skip</h2><p>Flick the island sideways – or swipe with two fingers on a touchpad – and the next song starts.</p></div>
-      <div class="cap" data-t="cap4"><div class="n g">05 · Tray</div><h2>Even the clock dances</h2><p>The tray icon next to your clock turns into tiny bars that bounce to the music.</p></div>
-      <div class="cap" data-t="cap5"><div class="n g">06 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
-      <div class="cap" data-t="cap6"><div class="n g">07 · Full screen</div><h2>Turn your PC into a record player</h2><p>One shortcut and the screen fills with a spinning vinyl and a visualizer – perfect for a party or a quiet evening.</p></div>
-      <div class="cap" data-t="cap7"><div class="n g">08 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
+      <div class="cap" data-t="cap4"><div class="n g">05 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
+      <div class="cap" data-t="cap5"><div class="n g">06 · Full screen</div><h2>Turn your PC into a record player</h2><p>One shortcut and the screen fills with a spinning vinyl and a visualizer – perfect for a party or a quiet evening.</p></div>
+      <div class="cap" data-t="cap6"><div class="n g">07 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
     </div>
 
     <div class="stagebox" id="stagebox"><div class="stage" id="stage"><div class="cam" id="cam">
@@ -222,7 +221,7 @@
       <p data-t="i2">Scroll down and watch it work.</p>
       <div class="mouse" aria-hidden="true"></div>
     </div>
-    <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </div>
 
@@ -253,10 +252,9 @@
     cap1: '<div class="n g">02 · Jedno kliknięcie</div><h2>Otwórz. Zostaw otwartą.</h2><p>Najedź, żeby zerknąć, albo kliknij raz – pełny odtwarzacz z okładką i przyciskami zostanie otwarty, aż klikniesz znowu.</p>',
     cap2: '<div class="n g">03 · Teksty</div><h2>Śpiewaj słowo po słowie</h2><p>Kliknij przycisk tekstu, a wyspa się powiększy. Linijki przewijają się same, a bieżąca wypełnia się słowo po słowie.</p>',
     cap3: '<div class="n g">04 · Gesty</div><h2>Pstryknij, żeby przewinąć</h2><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie – i leci następny utwór.</p>',
-    cap4: '<div class="n g">05 · Zasobnik</div><h2>Nawet zegar tańczy</h2><p>Ikonka obok zegara zamienia się w małe słupki, które skaczą w rytm muzyki.</p>',
-    cap5: '<div class="n g">06 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
-    cap6: '<div class="n g">07 · Pełny ekran</div><h2>Zamień komputer w gramofon</h2><p>Jeden skrót i cały ekran wypełnia kręcąca się płyta z wizualizacją – na imprezę albo spokojny wieczór.</p>',
-    cap7: '<div class="n g">08 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
+    cap4: '<div class="n g">05 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
+    cap5: '<div class="n g">06 · Pełny ekran</div><h2>Zamień komputer w gramofon</h2><p>Jeden skrót i cały ekran wypełnia kręcąca się płyta z wizualizacją – na imprezę albo spokojny wieczór.</p>',
+    cap6: '<div class="n g">07 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
     np: "Teraz gra", wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
     e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę",
   };
@@ -313,14 +311,14 @@
 
   // kamera: [postęp, przybliżenie, środek x, środek y]
   const CAM = [[0, 1, 640, 360], [.07, 1, 640, 60], [.13, 1.7, 640, 40], [.235, 1.55, 640, 60], [.25, 1.35, 640, 40], [.33, 1.35, 640, 40], [.355, 1.2, 640, 120], [.42, 1.2, 640, 120],
-               [.45, 3.2, 1084, 696], [.49, 3.2, 1084, 696], [.515, 1, 640, 360], [.80, 1, 640, 360], [.84, 1.06, 980, 360], [.96, 1.06, 980, 360], [1, 1, 640, 360]];
+               [.47, 1, 640, 360], [.80, 1, 640, 360], [.84, 1.06, 980, 360], [.96, 1.06, 980, 360], [1, 1, 640, 360]];
   function camAt(p) {
     let k = 0; while (k < CAM.length - 2 && p > CAM[k + 1][0]) k++;
     const a = CAM[k], b = CAM[k + 1], t = ease(seg(p, a[0], b[0]));
     return [lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
   }
 
-  const CH = [[.05, .15], [.15, .24], [.24, .33], [.33, .42], [.42, .50], [.50, .66], [.66, .80], [.80, .96]];
+  const CH = [[.05, .15], [.15, .24], [.24, .33], [.33, .50], [.50, .66], [.66, .80], [.80, .96]];
   const scroller = $("scroller");
   const target = () => clamp(-scroller.getBoundingClientRect().top / (scroller.offsetHeight - innerHeight));
   let sp = target(), t0 = performance.now(), lastCh = -2, lastTab = -1;
@@ -392,8 +390,6 @@
     $("f1").style.left = fx2 + "px"; $("f2").style.left = (fx2 + 34) + "px";
     $("trail").style.left = (fx2 + 30) + "px"; $("trail").style.width = Math.max(0, 150 - fx2) + "px"; $("trail").style.opacity = seg(p, .352, .36) * (1 - seg(p, .378, .39));
 
-    const hb = bump(p, .435, .505);
-    $("halo").style.opacity = hb > .2 ? clamp(hb * 1.5) * (.6 + .4 * Math.sin(t * 5)) : 0;
 
     const li = out(seg(p, .50, .545)), lo = ease(seg(p, .645, .675));
     lib.style.opacity = clamp(li * 1.5) * (1 - lo);
