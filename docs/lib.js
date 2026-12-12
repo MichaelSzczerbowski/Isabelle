@@ -13,18 +13,18 @@ window.LibMock = function (fitBox, opts) {
     liked: "linear-gradient(135deg,#4b6cff,#9ad7f5)",
   };
   const T = {
-    en: { h1: "My music", tabs: ["Home", "Search", "Files", "Radio", "Podcasts"], greet: "Good evening", liked: "Liked songs", single: "Night Shift – Single",
+    en: { h1: "My music", tabs: ["Home", "Search", "Files", "Radio", "Podcasts"], greet: "Good evening", liked: "Liked songs", single: "Night Shift · Single",
           artists: "Your artists", plays: "plays", news: "New from your artists",
-          radio: "Radio", home: "Home", yours: "Yours", fav: "Favorites", recent: "Recently played", charts: "Charts", pop: "Poland – most popular", top: "Poland – top rated",
-          trend: "Poland – trending", world: "World – most popular", genres: "Genres", gpop: "Pop", grock: "Rock", gdance: "Dance / electronic",
+          radio: "Radio", home: "Home", yours: "Yours", fav: "Favorites", recent: "Recently played", charts: "Charts", pop: "Poland: most popular", top: "Poland: top rated",
+          trend: "Poland: trending", world: "World: most popular", genres: "Genres", gpop: "Pop", grock: "Rock", gdance: "Dance / electronic",
           searchSt: "Search stations, e.g. jazz, rock…", late: "Evening radio", popular: "Most popular in Poland", all: "Show all",
           lib: "Your library", allS: "All songs", n: "songs", made: "Made for you", most: "Most played", added: "Recently added", notp: "Not played lately", upd: "Updates itself",
           pls: "Playlists", newpl: "New playlist", newplS: "Create an empty playlist", imp: "Import from Spotify", impS: "Bring your playlists over",
           kind: "LIBRARY", meta: "8 songs, 27 min", eq: "Equalizer", sLib: "Search your library…", cols: ["#", "", "TITLE", "ALBUM", ""], road: "Road trip", plS: "Playlist · 12 songs" },
-    pl: { h1: "Moja muzyka", tabs: ["Główna", "Szukaj", "Pliki", "Radio", "Podcasty"], greet: "Dobry wieczór", liked: "Polubione", single: "Nocna zmiana – Singiel",
+    pl: { h1: "Moja muzyka", tabs: ["Główna", "Szukaj", "Pliki", "Radio", "Podcasty"], greet: "Dobry wieczór", liked: "Polubione", single: "Nocna zmiana · Singiel",
           artists: "Twoi wykonawcy", plays: "odtworzeń", news: "Nowości od Twoich wykonawców",
-          radio: "Radio", home: "Start", yours: "Twoje", fav: "Ulubione", recent: "Ostatnio słuchane", charts: "Rankingi", pop: "Polska – najpopularniejsze", top: "Polska – najlepiej oceniane",
-          trend: "Polska – na czasie", world: "Świat – najpopularniejsze", genres: "Gatunki", gpop: "Pop", grock: "Rock", gdance: "Dance / elektronika",
+          radio: "Radio", home: "Start", yours: "Twoje", fav: "Ulubione", recent: "Ostatnio słuchane", charts: "Rankingi", pop: "Polska: najpopularniejsze", top: "Polska: najlepiej oceniane",
+          trend: "Polska: na czasie", world: "Świat: najpopularniejsze", genres: "Gatunki", gpop: "Pop", grock: "Rock", gdance: "Dance / elektronika",
           searchSt: "Szukaj stacji, np. jazz, rock…", late: "Radio na wieczór", popular: "Najpopularniejsze w Polsce", all: "Pokaż wszystkie",
           lib: "Twoja biblioteka", allS: "Wszystkie utwory", n: "utworów", made: "Dla Ciebie", most: "Najczęściej grane", added: "Ostatnio dodane", notp: "Dawno niegrane", upd: "Aktualizuje się sama",
           pls: "Playlisty", newpl: "Nowa playlista", newplS: "Utwórz pustą playlistę", imp: "Import ze Spotify", impS: "Przenieś swoje playlisty",
@@ -44,7 +44,7 @@ window.LibMock = function (fitBox, opts) {
   const ST = [["NOVA", "Radio Nova", "pop", "#ffcc00", "#1a1a1a"], ["JZZ", "Jazz Corner", "jazz", "#f2f2f2", "#111"], ["chill", "Chill FM", "chillout", "#2b2bd6", "#fff"],
               ["R24", "Rock 24", "rock", "#d5202a", "#fff"], ["lo·fi", "Lo-Fi Beats", "lo-fi", "#1f1f26", "#ff9b7a"], ["101", "Classic 101", "classical", "#f5efe2", "#7a5a2a"],
               ["DW", "Dance Wave", "dance", "#ff6a00", "#fff"], ["RETRO", "Retro Hits", "80s · 90s", "#2a1f4a", "#ff5ca0"], ["T&N", "Talk & News", "news", "#0f6e5a", "#fff"], ["indie", "Indie Mix", "indie", "#ffe1ea", "#c2185b"]];
-  const SONGS = [["Night Shift", "City After Rain", "Night Shift – Single", "3:24", C.a], ["Glass", "Ola & the Trains", "Glasshouse", "3:07", C.b], ["Last Tram", "Bielsko Lo-Fi", "Warm Rooms", "3:52", C.c],
+  const SONGS = [["Night Shift", "City After Rain", "Night Shift · Single", "3:24", C.a], ["Glass", "Ola & the Trains", "Glasshouse", "3:07", C.b], ["Last Tram", "Bielsko Lo-Fi", "Warm Rooms", "3:52", C.c],
                  ["Static Bloom", "Northern Static", "Static Bloom", "4:11", C.e], ["Low Tide", "Marta Wave", "Tidal", "2:58", C.d]];
 
   const fit = fitBox;

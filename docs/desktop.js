@@ -4,10 +4,10 @@ window.DesktopMock = function (host, opts) {
   opts = opts || {};
   const lang = () => (opts.lang ? opts.lang() : "en");
   const T = {
-    en: { bin: "Recycle Bin", music: "Music", photos: "Photos", isa: "Isabelle", search: "Search", notes: "Notes – Weekend plans", np: "Weekend plans",
-          n1: "Saturday: cinema at 7 pm, buy popcorn", n2: "Sunday: mountain trip if it's sunny", n3: "Make a playlist for the car", tab: "Isabelle – music player", url: "michaelszczerbowski.github.io/Isabelle" },
-    pl: { bin: "Kosz", music: "Muzyka", photos: "Zdjęcia", isa: "Isabelle", search: "Szukaj", notes: "Notatki – Plan na weekend", np: "Plan na weekend",
-          n1: "Sobota: kino o 19, kupić popcorn", n2: "Niedziela: góry, jeśli będzie słońce", n3: "Zrobić playlistę do auta", tab: "Isabelle – odtwarzacz muzyki", url: "michaelszczerbowski.github.io/Isabelle" },
+    en: { bin: "Recycle Bin", music: "Music", photos: "Photos", isa: "Isabelle", search: "Search", notes: "Weekend plans - Notes", np: "Weekend plans",
+          n1: "Saturday: cinema at 7 pm, buy popcorn", n2: "Sunday: mountain trip if it's sunny", n3: "Make a playlist for the car", tab: "Isabelle: music player", url: "michaelszczerbowski.github.io/Isabelle" },
+    pl: { bin: "Kosz", music: "Muzyka", photos: "Zdjęcia", isa: "Isabelle", search: "Szukaj", notes: "Plan na weekend - Notatki", np: "Plan na weekend",
+          n1: "Sobota: kino o 19, kupić popcorn", n2: "Niedziela: góry, jeśli będzie słońce", n3: "Zrobić playlistę do auta", tab: "Isabelle: odtwarzacz muzyki", url: "michaelszczerbowski.github.io/Isabelle" },
   };
   const FOLDER = '<svg viewBox="0 0 48 48"><path d="M4 12a3 3 0 0 1 3-3h11l4 4h19a3 3 0 0 1 3 3v3H4z" fill="#d9a429"/><path d="M4 17h40v20a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#f6c443"/></svg>';
   const FOLDER_M = '<svg viewBox="0 0 48 48"><path d="M4 12a3 3 0 0 1 3-3h11l4 4h19a3 3 0 0 1 3 3v3H4z" fill="#d9a429"/><path d="M4 17h40v20a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#f6c443"/><path d="M21 34V24l8-2v9" stroke="#8a5a00" stroke-width="2" fill="none"/><circle cx="19" cy="34" r="2.4" fill="#8a5a00"/><circle cx="27" cy="31" r="2.4" fill="#8a5a00"/></svg>';
