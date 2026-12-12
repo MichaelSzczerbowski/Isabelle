@@ -157,6 +157,18 @@
   .mouse::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:wheel 1.6s ease-in-out infinite}
   @keyframes wheel{0%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
 
+  .ghb{display:inline-flex;align-items:center;gap:8px}.ghb svg{width:16px;height:16px}
+  .faqs{max-width:780px;margin:0 auto;padding:120px 24px 20px}
+  .faqs .kick{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;display:inline-block}
+  .faqs h2{font-size:clamp(34px,5vw,52px);letter-spacing:-1.5px;line-height:1.05;margin:10px 0 0}
+  .fsub{color:var(--sub);font-size:17px;margin:14px 0 34px}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-size:17px;font-weight:600;position:relative}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+  .faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+  .faq details p{color:var(--sub);padding:0 30px 22px 0;font-size:15.5px;line-height:1.6;margin:0}
+  .faq details a{color:#fff}
   .end{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px}
   .end img{width:84px;height:84px;border-radius:22px;margin-bottom:24px;box-shadow:0 20px 60px -10px rgba(255,79,139,.6)}
   .end h2{font-size:clamp(34px,5vw,56px);letter-spacing:-1.5px;line-height:1.05}
@@ -187,7 +199,7 @@
 <div class="pbar" id="pbar"></div>
 <div class="top">
   <a class="brand" href="./"><img src="img/logo.png" alt="">Isabelle</a>
-  <div class="tbtns"><a class="chip" href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a><button class="chip" id="lang" type="button">PL</button></div>
+  <div class="tbtns"><a class="chip ghb" href="https://github.com/MichaelSzczerbowski/Isabelle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a><button class="chip" id="lang" type="button">PL</button></div>
 </div>
 
 <div class="scroller" id="scroller">
@@ -248,6 +260,22 @@
   </div>
 </div>
 
+<section class="faqs" id="faq">
+  <div class="kick g">FAQ</div>
+  <h2 data-t="h2e">Questions</h2>
+  <p class="fsub" data-t="s2e">And if something's missing here – press F1 in Isabelle.</p>
+  <div class="faq">
+<details data-t="q1"><summary>Is Isabelle free?</summary><p>Yes, completely – no ads, no subscription and no account to create.</p></details>
+<details data-t="q2"><summary>Do I need Spotify?</summary><p>No. Isabelle shows what's playing in any player (Spotify, YouTube in your browser, Apple Music and more), and it has its own file library, radio and podcasts. With Spotify Premium you can also play full songs straight from search.</p></details>
+<details data-t="q3"><summary>How does Wrapped work?</summary><p>Isabelle keeps track of what you listen to on your PC. At the start of each month it shows a short video with your stats – save it as an MP4 or share it through the Windows share window. All your stats are also in settings.</p></details>
+<details data-t="q4"><summary>Windows shows a warning when installing – is it safe?</summary><p>That warning appears for apps without a paid publisher certificate. Isabelle checks the signature of every update, and the code is public on GitHub. Click "More info" → "Run anyway". The Microsoft Store version is signed by Microsoft and shows no warning.</p></details>
+<details data-t="q5"><summary>Does Isabelle collect my data?</summary><p>No. Your listening history, playlists and stats stay on your PC. Details in the <a href="privacy.html">privacy policy</a>.</p></details>
+<details data-t="q6"><summary>Will Isabelle slow down my PC?</summary><p>It shouldn't – the island uses very few resources, and on battery Isabelle cuts back on animations by itself. You'll find the battery saver in settings.</p></details>
+<details data-t="q7"><summary>How do I update?</summary><p>Isabelle checks for new versions by itself and updates with one click. The Store version updates through Microsoft Store.</p></details>
+<details data-t="q8"><summary>Something doesn't work – where do I report it?</summary><p>In Isabelle: Settings → Updates → "Report a bug". You can also open an issue on <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHub</a>.</p></details>
+  </div>
+</section>
+
 <section class="end">
   <img src="img/logo.png" alt="">
   <h2 data-t="e1">That's Isabelle.</h2>
@@ -287,7 +315,16 @@
     idleT: "Bez ruchu myszy",
     cap6: '<div class="n g">08 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
     np: "Teraz gra", wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
-    e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", f1: "Prywatność", f2: "Historia wersji", f3: "Zgłoś problem", soon: "wkrótce",
+    e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", h2e: "Pytania", s2e: "A jeśli czegoś tu nie ma – w Isabelle naciśnij F1.",
+    q1: "<summary>Czy Isabelle jest darmowa?</summary><p>Tak, całkowicie – bez reklam, bez subskrypcji i bez zakładania konta.</p>",
+    q2: "<summary>Czy potrzebuję Spotify?</summary><p>Nie. Isabelle pokazuje to, co gra w dowolnym odtwarzaczu (Spotify, YouTube w przeglądarce, Apple Music i inne), a do tego ma własną bibliotekę plików, radio i podcasty. Ze Spotify Premium możesz dodatkowo włączać całe utwory z wyszukiwarki.</p>",
+    q3: "<summary>Jak działa Wrapped?</summary><p>Isabelle zapisuje na Twoim komputerze, czego słuchasz. Na początku miesiąca sama pokazuje krótki filmik ze statystykami – możesz go zapisać jako MP4 albo udostępnić przez okno Windows. W ustawieniach znajdziesz też wszystkie statystyki naraz.</p>",
+    q4: "<summary>Windows ostrzega przy instalacji – czy to bezpieczne?</summary><p>To ostrzeżenie pojawia się przy programach bez płatnego certyfikatu wydawcy. Isabelle sprawdza podpis każdej aktualizacji, a kod jest publiczny na GitHubie. Kliknij „Więcej informacji” → „Uruchom mimo to”. Wersja z Microsoft Store jest podpisana przez Microsoft i nie pokazuje ostrzeżenia.</p>",
+    q5: '<summary>Czy Isabelle zbiera moje dane?</summary><p>Nie. Historia słuchania, playlisty i statystyki zostają na Twoim komputerze. Szczegóły w <a href="privacy.html">polityce prywatności</a>.</p>',
+    q6: "<summary>Czy Isabelle spowalnia komputer?</summary><p>Nie powinna – wyspa zużywa bardzo mało zasobów, a na baterii Isabelle sama ogranicza animacje. Tryb oszczędzania znajdziesz w ustawieniach.</p>",
+    q7: "<summary>Jak zaktualizować?</summary><p>Isabelle sama sprawdza nowe wersje i aktualizuje się jednym kliknięciem. Wersja ze Store aktualizuje się przez Microsoft Store.</p>",
+    q8: '<summary>Coś nie działa – gdzie to zgłosić?</summary><p>W Isabelle: Ustawienia → Aktualizacje → „Zgłoś błąd”. Możesz też założyć zgłoszenie na <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHubie</a>.</p>',
+    f1: "Prywatność", f2: "Historia wersji", f3: "Zgłoś problem", soon: "wkrótce",
   };
   const EN = {}; document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
   const COV1 = "radial-gradient(circle at 28% 30%,#ffc7a8 0,transparent 32%),radial-gradient(circle at 75% 80%,#5b3cc4 0,transparent 55%),linear-gradient(135deg,#ff7a59,#c2417e 60%,#3b2a7a)";
