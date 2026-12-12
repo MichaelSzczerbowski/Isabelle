@@ -88,7 +88,7 @@
   .pad .f{position:absolute;top:52px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.6)}
   .pad .trail{position:absolute;top:60px;height:10px;border-radius:5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5))}
 
-  .lib{position:absolute;left:50%;top:70px;width:820px;height:581px;margin-left:-410px;z-index:7;transform-origin:50% 0;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
+  .lib{position:absolute;left:50%;top:44px;width:760px;height:538px;margin-left:-380px;z-index:7;transform-origin:50% 0;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
   .lib img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s,transform .45s;transform:scale(.985)}
   .lib img.on{opacity:1;transform:none}
 
@@ -375,11 +375,11 @@
     if (p > .495 && p < .66) {
       cOp = seg(p, .52, .535) * (1 - seg(p, .64, .655));
       const a = ease(seg(p, .54, .565)), b = ease(seg(p, .585, .605));
-      cx = lerp(lerp(900, 882, a), 824, b); cy = lerp(lerp(380, 106, a), 106, b);
+      cx = lerp(lerp(880, 862, a), 808, b); cy = lerp(lerp(360, 74, a), 74, b);
       cs = 1 - (bump(p, .566, .576) + bump(p, .606, .616)) * .18;
     }
     cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px"; cursor.style.transform = "scale(" + cs + ")";
-    const clicks = [[.168, 659, 36], [.23, 785, 96], [.567, 886, 110], [.607, 828, 110]];
+    const clicks = [[.168, 659, 36], [.23, 785, 96], [.567, 866, 77], [.607, 812, 77]];
     let rOp = 0, rS = 1, rx = 0, ry = 0;
     clicks.forEach(c => { const r = seg(p, c[0], c[0] + .022); if (r > 0 && r < 1) { rOp = 1 - r; rS = .2 + out(r) * 1.3; rx = c[1]; ry = c[2]; } });
     ripple.style.opacity = rOp; ripple.style.left = rx + "px"; ripple.style.top = ry + "px"; ripple.style.transform = "scale(" + rS + ")";
