@@ -16,6 +16,7 @@
 <script src="island.js"></script>
 <link rel="stylesheet" href="lib.css">
 <script src="lib.js"></script>
+<script src="wrapped.js"></script>
 <style>
   :root{
     --bg:#0c0a0b; --text:#fff; --sub:rgba(255,255,255,.64); --faint:rgba(255,255,255,.4);
@@ -181,20 +182,15 @@
   .wrapped h2,.wrapped .kicker{text-align:left}
   .wrapped .sub2{text-align:left;margin:16px 0 26px}
   .phone{width:250px;aspect-ratio:9/16;margin:0 auto;border-radius:30px;padding:10px;background:#000;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
-  .story{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;background:#111}
-  .story .bars2{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
-  .story .bars2 span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
-  .story .bars2 span i{display:block;height:100%;width:0;background:#fff}
-  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;opacity:0;transition:opacity .6s}
-  .slide.on{opacity:1}
-  .slide small{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8}
-  .slide strong{font-size:44px;line-height:1;letter-spacing:-1.5px;margin:10px 0 8px}
-  .slide p{font-size:14px;opacity:.85}
-  .s1{background:linear-gradient(160deg,#ff7a59,#ff4f8b)}
-  .s2{background:linear-gradient(160deg,#8b6cff,#2b1d6b)}
-  .s3{background:linear-gradient(160deg,#ff4f8b,#2a1020)}
-  .s4{background:linear-gradient(160deg,#1f2b6b,#8b6cff 120%);text-align:center;align-items:center}
-  .s4 .lg{width:64px;height:64px;border-radius:16px;margin-bottom:14px}
+  .story{position:relative;width:100%;height:100%;border-radius:var(--sr,22px);overflow:hidden;background:#0c0c10}
+  .story canvas{display:block;width:100%;height:100%}
+  .wbars{position:absolute;top:3.2%;left:5%;right:15%;height:3px;display:flex;z-index:3}
+  .wbars span{flex:1;margin:0 2px;border-radius:1.5px;background:rgba(255,255,255,.27);overflow:hidden}
+  .wbars i{display:block;height:100%;width:0;background:#fff}
+  .wx{position:absolute;top:1.6%;right:4.5%;font-size:15px;color:rgba(255,255,255,.86);z-index:3}
+  .wend{position:absolute;left:0;right:0;bottom:7%;display:flex;justify-content:center;gap:6px;opacity:0;transition:opacity .4s;z-index:3}
+  .wend span{padding:6px 12px;border-radius:14px;font-size:11.5px;font-weight:650;background:rgba(255,255,255,.24);color:#fff}
+  .wend span:first-child{background:#fff;color:#000}
 
   /* skróty */
   .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:900px;margin:0 auto}
@@ -356,12 +352,10 @@
         <div class="ctas" style="justify-content:flex-start"><a class="btn ghost" href="#faq" data-t="how">How does it work?</a></div>
       </div>
       <div class="phone" aria-hidden="true">
-        <div class="story" id="story">
-          <div class="bars2"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
-          <div class="slide s1 on" data-t="w1"><small>This month</small><strong>2,417</strong><p>minutes of music – almost 40 hours</p></div>
-          <div class="slide s2" data-t="w2"><small>Your #1 artist</small><strong>City After Rain</strong><p>312 minutes together</p></div>
-          <div class="slide s3" data-t="w3"><small>Song of the month</small><strong>Night Shift</strong><p>played 48 times</p></div>
-          <div class="slide s4"><img class="lg" src="img/logo.png" alt=""><small>Isabelle Wrapped</small><p style="margin-top:8px" data-t="w4">See you next month</p></div>
+        <div class="story" id="story"><canvas id="wcv" width="540" height="960"></canvas>
+          <div class="wbars"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          <div class="wx">✕</div>
+          <div class="wend" id="wend"><span data-t="wsh">Share</span><span data-t="wsv">Save</span><span data-t="wre">Replay</span></div>
         </div>
       </div>
     </div>
@@ -453,10 +447,7 @@
     h2c: "Twój miesiąc w muzyce.<br>Co miesiąc.",
     s2c: "Nie musisz czekać do grudnia. Na początku każdego miesiąca Isabelle pokazuje filmik z Twoimi statystykami – a w styczniu podsumowanie całego roku. Zapisz go albo od razu wyślij znajomym.",
     how: "Jak to działa?",
-    w1: "<small>W tym miesiącu</small><strong>2 417</strong><p>minut muzyki – to prawie 40 godzin</p>",
-    w2: "<small>Twój wykonawca nr 1</small><strong>Miasto po deszczu</strong><p>312 minut razem</p>",
-    w3: "<small>Utwór miesiąca</small><strong>Nocna zmiana</strong><p>odtworzony 48 razy</p>",
-    w4: "Do zobaczenia za miesiąc",
+    wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
     k3: "Skróty", h2d: "Steruj muzyką z każdego miejsca", s2d: "Działają w grze, w przeglądarce i w każdym innym programie. Możesz je zmienić w ustawieniach.",
     key1: "Pauza / wznów", key2: "Następny", key3: "Poprzedni", key4: "Głośniej / ciszej", key5: "Moja muzyka", key6: "Szybkie szukanie", space: "Spacja",
     h2e: "Pytania", s2e: "A jeśli czegoś tu nie ma – w Isabelle naciśnij F1.",
@@ -589,18 +580,20 @@
   const eq = document.querySelector(".eqviz");
   for (let k = 0; k < 18; k++) { const b = document.createElement("i"); b.style.animationDelay = (-Math.random() * 1.2).toFixed(2) + "s"; b.style.animationDuration = (0.7 + Math.random() * .8).toFixed(2) + "s"; eq.appendChild(b); }
 
-  // story Wrapped
-  const slides = document.querySelectorAll("#story .slide"), prog = document.querySelectorAll("#story .bars2 i");
-  let si = 0;
-  function story() {
-    slides.forEach((s, k) => s.classList.toggle("on", k === si));
-    prog.forEach((p, k) => { p.style.transition = "none"; p.style.width = k < si ? "100%" : "0"; });
-    requestAnimationFrame(() => requestAnimationFrame(() => { prog[si].style.transition = "width 3.4s linear"; prog[si].style.width = "100%"; }));
-    setTimeout(() => { si = (si + 1) % slides.length; story(); }, 3500);
-  }
-
-  applyLang();
-  story();
+  // story Wrapped – te same sceny co w aplikacji
+  const WR = WrappedMock($("wcv"), { lang }), wfill = document.querySelectorAll("#story .wbars i");
+  let wt = 0, wlast = performance.now(), wvisible = false;
+  new IntersectionObserver(es => es.forEach(e => wvisible = e.isIntersecting)).observe($("story"));
+  (function wloop(now) {
+    const dt = Math.min(.05, (now - wlast) / 1000); wlast = now;
+    if (wvisible) {
+      wt += dt; if (wt > WR.DURATION + 2.5) wt = 0;
+      WR.setLang(lang); WR.draw(wt);
+      wfill.forEach((b, k) => b.style.width = Math.max(0, Math.min(1, (wt - k * WR.SCENE) / WR.SCENE)) * 100 + "%");
+      $("wend").style.opacity = wt > WR.DURATION - 3 ? 1 : 0;
+    }
+    requestAnimationFrame(wloop);
+  })(performance.now());
 })();
 </script>
 </body>
