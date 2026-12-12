@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isabelle – odtwarzacz muzyki z wyspą nad paskiem zadań Windows</title>
-<meta name="description" content="Isabelle to darmowy odtwarzacz muzyki dla Windows 10 i 11. Wyspa nad paskiem zadań pokazuje to, co gra – ze Spotify, przeglądarki, Twoich plików, radia i podcastów. Bez reklam i bez konta.">
+<title>Isabelle – a music player island above your Windows taskbar</title>
+<meta name="description" content="Isabelle is a free music player for Windows 10 and 11. An island above your taskbar shows what is playing – from Spotify, your browser, your own files, radio and podcasts. No ads, no account.">
 <meta name="theme-color" content="#0c0a0b">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Isabelle – Twoja muzyka w wyspie nad paskiem zadań">
-<meta property="og:description" content="Darmowy odtwarzacz muzyki dla Windows. Okładka, tekst piosenki i wizualizacja w szklanej wyspie. Bez reklam, bez konta.">
+<meta property="og:title" content="Isabelle – your music in an island above the taskbar">
+<meta property="og:description" content="A free music player for Windows. Album art, lyrics and a live visualizer in a glass island. No ads, no account.">
 <meta property="og:image" content="https://michaelszczerbowski.github.io/Isabelle/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.png">
@@ -51,6 +51,9 @@
   .links a:hover{color:#fff;background:var(--glass)}
   .links .gh{display:flex;gap:8px;align-items:center;color:#fff;background:var(--glass);border:1px solid var(--line);margin-left:8px}
   .links .gh svg{width:16px;height:16px}
+  .lang{display:flex;align-items:center;gap:6px;margin-left:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#fff;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:background .2s}
+  .lang:hover{background:var(--glass2)}
+  .lang svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
 
   /* przyciski */
   .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:650;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
@@ -235,6 +238,7 @@
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
+
 <body>
 <div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="grain" aria-hidden="true"></div>
@@ -243,113 +247,117 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="img/logo.png" alt="" width="30" height="30">Isabelle</a>
     <nav class="links" aria-label="Menu">
-      <a href="#wyglad">Wygląd</a>
-      <a href="#funkcje">Funkcje</a>
+      <a href="#wyglad" data-t="navLook">Look</a>
+      <a href="#funkcje" data-t="navFeat">Features</a>
       <a href="#wrapped">Wrapped</a>
       <a href="#faq">FAQ</a>
       <a class="gh" href="https://github.com/MichaelSzczerbowski/Isabelle">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
         GitHub
       </a>
+      <button class="lang" id="lang" type="button" aria-label="Zmień język na polski">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3.5 4-3.5 14 0 18M12 3c3.5 4 3.5 14 0 18"/></svg>
+        <span id="langCode">PL</span>
+      </button>
     </nav>
   </div>
 </header>
 
 <main class="wrap" id="top">
   <section class="hero" style="padding-top:64px">
-    <a class="eyebrow" id="news" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest"><span class="pill">Nowość</span><span id="newsText">Wyspa otwarta na stałe – jednym kliknięciem</span></a>
-    <h1>Twoja muzyka<br>w <span class="g">wyspie</span> nad paskiem zadań</h1>
-    <p class="lead">Isabelle to darmowy odtwarzacz dla Windows. Okładka, tekst piosenki i wizualizacja zawsze pod ręką – ze Spotify, przeglądarki, Twoich plików, radia i podcastów.</p>
+    <a class="eyebrow" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest"><span class="pill" data-t="newPill">New</span><span data-t="newText">Keep the island open with one click</span></a>
+    <h1 data-t="h1">Your music<br>in an <span class="g">island</span> above the taskbar</h1>
+    <p class="lead" data-t="lead">Isabelle is a free music player for Windows. Album art, lyrics and a live visualizer always at hand – from Spotify, your browser, your own files, radio and podcasts.</p>
     <div class="ctas">
       <a class="btn primary" id="download" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
-        Pobierz dla Windows
+        <span data-t="dl">Download for Windows</span>
       </a>
       <a class="btn ghost" id="store" href="https://apps.microsoft.com/detail/9NBN7H1RFQ94">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>
-        Microsoft Store <span class="pill" id="soon">wkrótce</span>
+        Microsoft Store <span class="pill" id="soon" data-t="soon">soon</span>
       </a>
     </div>
-    <p class="meta" id="ver"><b>Windows 10 i 11</b> · za darmo · bez reklam · bez konta</p>
+    <p class="meta" id="ver"></p>
 
     <div class="desk rv" id="desk">
       <div class="win"></div><div class="win b"></div>
-      <span class="hint">kliknij wyspę ↓</span>
-      <div class="island" id="island" role="button" tabindex="0" aria-expanded="false" aria-label="Podgląd wyspy Isabelle – kliknij, żeby otworzyć">
-        <div class="mini"><div class="art"></div><div class="t" id="miniT">Nocna zmiana</div><div class="bars"><i></i><i></i><i></i><i></i></div></div>
+      <span class="hint" data-t="hint">click the island ↓</span>
+      <div class="island" id="island" role="button" tabindex="0" aria-expanded="false">
+        <div class="mini"><div class="art"></div><div class="t" id="miniT"></div><div class="bars"><i></i><i></i><i></i><i></i></div></div>
         <div class="full">
           <div class="row">
             <div class="art"></div>
-            <div class="ti"><b id="fT">Nocna zmiana</b><span id="fA">Miasto po deszczu</span><div class="lyric" id="lyr">♪</div></div>
+            <div class="ti"><b id="fT"></b><span id="fA"></span><div class="lyric" id="lyr">♪</div></div>
             <div class="bars"><i></i><i></i><i></i><i></i></div>
           </div>
           <div class="prog"><span id="cur">1:12</span><div class="track"><div id="bar"></div></div><span id="len">3:24</span></div>
           <div class="ctrls">
-            <button id="prev" aria-label="Poprzedni"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-            <button class="pp" id="pp" aria-label="Pauza"><svg viewBox="0 0 24 24" id="ppI"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-            <button id="next" aria-label="Następny"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button id="prev" type="button"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="pp" id="pp" type="button"><svg viewBox="0 0 24 24" id="ppI"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+            <button id="next" type="button"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
           </div>
         </div>
       </div>
       <div class="taskbar"><i></i><i></i><i></i><i></i><i></i>
-        <div class="clock"><span class="tray"><b></b><b></b><b></b></span><span id="clk">21:37<br>12.12.2026</span></div>
+        <div class="clock"><span class="tray"><b></b><b></b><b></b></span><span id="clk"></span></div>
       </div>
     </div>
 
     <div class="facts rv">
-      <div class="fact"><b>0 zł</b><span>na zawsze za darmo</span></div>
-      <div class="fact"><b>0</b><span>reklam i kont</span></div>
-      <div class="fact"><b>30&nbsp;000+</b><span>stacji radiowych</span></div>
-      <div class="fact"><b>1 klik</b><span>i masz aktualizację</span></div>
+      <div class="fact"><b data-t="f1b">$0</b><span data-t="f1">free forever</span></div>
+      <div class="fact"><b>0</b><span data-t="f2">ads and accounts</span></div>
+      <div class="fact"><b>30&nbsp;000+</b><span data-t="f3">radio stations</span></div>
+      <div class="fact"><b data-t="f4b">1 click</b><span data-t="f4">to update</span></div>
     </div>
   </section>
 
   <section id="wyglad">
-    <span class="kicker g">Moja muzyka</span>
-    <h2 class="rv">Wygląda jak duży odtwarzacz.<br>Działa jak Isabelle.</h2>
-    <p class="sub2 rv">Ctrl+Alt+L otwiera bibliotekę, radio i podcasty w jednym szklanym oknie.</p>
-    <div class="tabs rv" role="tablist" aria-label="Widoki">
-      <button class="tab" role="tab" aria-selected="true" data-i="0">Strona główna</button>
-      <button class="tab" role="tab" aria-selected="false" data-i="1">Radio</button>
-      <button class="tab" role="tab" aria-selected="false" data-i="2">Biblioteka</button>
+    <span class="kicker g" data-t="k1">My music</span>
+    <h2 class="rv" data-t="h2a">Looks like a big player.<br>Works like Isabelle.</h2>
+    <p class="sub2 rv" data-t="s2a">Ctrl+Alt+L opens your library, radio and podcasts in one glass window.</p>
+    <div class="tabs rv" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-i="0" data-t="tab0">Home</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="1" data-t="tab1">Radio</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="2" data-t="tab2">Library</button>
     </div>
     <div class="show rv">
       <div class="shot">
-        <img class="on" src="img/home.webp" alt="Strona główna Mojej muzyki w Isabelle" loading="lazy" width="1156" height="819">
-        <img src="img/radio.webp" alt="Radio w Isabelle" loading="lazy" width="1156" height="819">
-        <img src="img/files.webp" alt="Biblioteka plików w Isabelle" loading="lazy" width="1156" height="819">
+        <img class="on" src="img/home.webp" alt="Isabelle home page" loading="lazy" width="1156" height="819">
+        <img src="img/radio.webp" alt="Radio in Isabelle" loading="lazy" width="1156" height="819">
+        <img src="img/files.webp" alt="File library in Isabelle" loading="lazy" width="1156" height="819">
       </div>
       <div class="side">
-        <div class="pane on"><h3>Muzyka na teraz</h3><p>Strona główna sama układa się pod Ciebie.</p>
-          <ul><li>Miksy na porę dnia</li><li>Twoi wykonawcy i ich nowości</li><li>Zapomniane perełki z biblioteki</li><li>Wyszukiwarka jak w Spotify (Ctrl+F)</li></ul></div>
-        <div class="pane"><h3>Radio z całego świata</h3><p>Najpopularniejsze stacje w Polsce na start, reszta świata o jedno kliknięcie.</p>
-          <ul><li>Listy: popularne, najlepiej oceniane, na czasie</li><li>Gatunki od popu po jazz</li><li>Ulubione i ostatnio słuchane</li></ul></div>
-        <div class="pane"><h3>Twoje pliki, po Twojemu</h3><p>Wskaż folder z muzyką – resztą zajmie się Isabelle.</p>
-          <ul><li>Playlisty z okładkami z kolażu albo własnymi</li><li>Inteligentne losowanie</li><li>Korektor i wzmocnienie basu</li><li>Import playlist ze Spotify</li></ul></div>
+        <div class="pane on" data-t="pane0"><h3>Music for right now</h3><p>The home page arranges itself around you.</p>
+          <ul><li>Mixes for the time of day</li><li>Your artists and their new releases</li><li>Forgotten gems from your library</li><li>Search like Spotify (Ctrl+F)</li></ul></div>
+        <div class="pane" data-t="pane1"><h3>Radio from around the world</h3><p>Popular stations near you to start with, the rest of the world one click away.</p>
+          <ul><li>Charts: popular, top rated, trending</li><li>Genres from pop to jazz</li><li>Favorites and recently played</li></ul></div>
+        <div class="pane" data-t="pane2"><h3>Your files, your way</h3><p>Point Isabelle at your music folder – it takes care of the rest.</p>
+          <ul><li>Playlists with collage or custom covers</li><li>Smart shuffle</li><li>Equalizer and bass boost</li><li>Spotify playlist import</li></ul></div>
       </div>
     </div>
   </section>
 
   <section id="funkcje">
-    <span class="kicker g">Funkcje</span>
-    <h2 class="rv">Wszystko, czego słuchasz,<br>w jednym miejscu</h2>
-    <p class="sub2 rv">Działa z każdym odtwarzaczem, który pokazuje muzykę w Windows – i ma własny.</p>
+    <span class="kicker g" data-t="k2">Features</span>
+    <h2 class="rv" data-t="h2b">Everything you listen to,<br>in one place</h2>
+    <p class="sub2 rv" data-t="s2b">Works with any player that shows music in Windows – and has its own, too.</p>
     <div class="grid">
       <div class="card wide rv">
         <div class="txt"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 17v-6M12 17V5M17 17v-4"/></svg></div>
-        <h3>Wizualizacja na żywo</h3><p>Słupki w wyspie i przy zegarze skaczą w rytm tego, co naprawdę słyszysz – a na pełnym ekranie czekają płyta winylowa i efekty.</p></div>
+        <div data-t="c0"><h3>Live visualizer</h3><p>The bars in the island and by the clock bounce to what you actually hear – and in full screen there's a vinyl view and effects.</p></div></div>
         <div class="eqviz" aria-hidden="true"></div>
       </div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>Teksty i karaoke</h3><p>Tekst zsynchronizowany z muzyką, ze świecącym słowem, które właśnie leci.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></div><h3>Otwarta na stałe</h3><p>Kliknij wyspę, żeby została otwarta. Kolejne kliknięcie ją chowa.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h4l8 10h6M3 17h4l2.5-3M14.5 10 15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></div><h3>Inteligentne losowanie</h3><p>Bez tego samego wykonawcy dwa razy pod rząd, świeże utwory najpierw.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM7 3l10 5.5M14 14.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 13h5M6 16.5h5"/></svg></div><h3>Radio z utworu</h3><p>Jedna piosenka zamienia się w niekończącą się stację podobnej muzyki.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg></div><h3>Profile wykonawców</h3><p>Dyskografia, popularne utwory, koncerty i Twoje statystyki z danym artystą.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 21v-7M5 10V3M12 21v-9M12 8V3M19 21v-5M19 12V3M2 14h6M9 8h6M16 16h6"/></svg></div><h3>Brzmienie</h3><p>Korektor, bas, wokal, dźwięk przestrzenny i Auto-DJ z przejściami w rytm.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 16V12a8 8 0 0 1 16 0v4M4 14h3.5v6H4zM16.5 14H20v6h-3.5z"/></svg></div><h3>Last.fm</h3><p>Scrobbling ze wszystkich odtwarzaczy, bez dodatkowych wtyczek.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7"/></svg></div><h3>Podcasty</h3><p>Subskrypcje, nowe odcinki na stronie startowej i zapamiętane miejsce słuchania.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h12M12 8l4 4-4 4M20 5v14"/></svg></div><h3>Gesty</h3><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie, żeby zmienić utwór.</p></div>
-      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><h3>Prywatnie</h3><p>Historia i statystyki zostają na Twoim komputerze. Eksport i usunięcie danych jednym kliknięciem.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><div data-t="c1"><h3>Lyrics and karaoke</h3><p>Lyrics synced to the music, with the word being sung lit up.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></div><div data-t="c2"><h3>Keep it open</h3><p>Click the island and it stays open. Click it again to tuck it away.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h4l8 10h6M3 17h4l2.5-3M14.5 10 15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></div><div data-t="c3"><h3>Smart shuffle</h3><p>Never the same artist twice in a row, fresh songs first.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM7 3l10 5.5M14 14.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 13h5M6 16.5h5"/></svg></div><div data-t="c4"><h3>Song radio</h3><p>Turn one song into an endless station of similar music.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg></div><div data-t="c5"><h3>Artist profiles</h3><p>Discography, popular songs, concerts and your own stats with each artist.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 21v-7M5 10V3M12 21v-9M12 8V3M19 21v-5M19 12V3M2 14h6M9 8h6M16 16h6"/></svg></div><div data-t="c6"><h3>Sound</h3><p>Equalizer, bass and vocal boost, spatial sound and an Auto-DJ with beat-matched transitions.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 16V12a8 8 0 0 1 16 0v4M4 14h3.5v6H4zM16.5 14H20v6h-3.5z"/></svg></div><div data-t="c7"><h3>Last.fm</h3><p>Scrobbling from every player, no extra plugins needed.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7"/></svg></div><div data-t="c8"><h3>Podcasts</h3><p>Subscriptions, new episodes on the start page and your listening position remembered.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h12M12 8l4 4-4 4M20 5v14"/></svg></div><div data-t="c9"><h3>Gestures</h3><p>Flick the island sideways or swipe with two fingers on a touchpad to change the song.</p></div></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><div data-t="c10"><h3>Private</h3><p>Your history and stats stay on your PC. Export or delete your data with one click.</p></div></div>
     </div>
   </section>
 
@@ -357,83 +365,176 @@
     <div class="wrapped rv">
       <div>
         <span class="kicker g">Isabelle Wrapped</span>
-        <h2>Twój miesiąc w muzyce.<br>Co miesiąc.</h2>
-        <p class="sub2">Nie musisz czekać do grudnia. Na początku każdego miesiąca Isabelle pokazuje filmik z Twoimi statystykami – a w styczniu podsumowanie całego roku. Zapisz go albo od razu wyślij znajomym.</p>
-        <div class="ctas" style="justify-content:flex-start"><a class="btn ghost" href="#faq">Jak to działa?</a></div>
+        <h2 data-t="h2c">Your month in music.<br>Every month.</h2>
+        <p class="sub2" data-t="s2c">No need to wait until December. At the start of every month Isabelle shows a short video with your stats – and in January, your whole year. Save it or send it straight to your friends.</p>
+        <div class="ctas" style="justify-content:flex-start"><a class="btn ghost" href="#faq" data-t="how">How does it work?</a></div>
       </div>
       <div class="phone" aria-hidden="true">
         <div class="story" id="story">
           <div class="bars2"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
-          <div class="slide s1 on"><small>W tym miesiącu</small><strong>2 417</strong><p>minut muzyki – to prawie 40 godzin</p></div>
-          <div class="slide s2"><small>Twój wykonawca nr 1</small><strong>Miasto po deszczu</strong><p>312 minut razem</p></div>
-          <div class="slide s3"><small>Utwór miesiąca</small><strong>Nocna zmiana</strong><p>odtworzony 48 razy</p></div>
-          <div class="slide s4"><img class="lg" src="img/logo.png" alt=""><small>Isabelle Wrapped</small><p style="margin-top:8px">Do zobaczenia za miesiąc</p></div>
+          <div class="slide s1 on" data-t="w1"><small>This month</small><strong>2,417</strong><p>minutes of music – almost 40 hours</p></div>
+          <div class="slide s2" data-t="w2"><small>Your #1 artist</small><strong>City After Rain</strong><p>312 minutes together</p></div>
+          <div class="slide s3" data-t="w3"><small>Song of the month</small><strong>Night Shift</strong><p>played 48 times</p></div>
+          <div class="slide s4"><img class="lg" src="img/logo.png" alt=""><small>Isabelle Wrapped</small><p style="margin-top:8px" data-t="w4">See you next month</p></div>
         </div>
       </div>
     </div>
   </section>
 
   <section id="skroty">
-    <span class="kicker g">Skróty</span>
-    <h2 class="rv">Steruj muzyką z każdego miejsca</h2>
-    <p class="sub2 rv">Działają w grze, w przeglądarce i w każdym innym programie. Możesz je zmienić w ustawieniach.</p>
+    <span class="kicker g" data-t="k3">Shortcuts</span>
+    <h2 class="rv" data-t="h2d">Control your music from anywhere</h2>
+    <p class="sub2 rv" data-t="s2d">They work in games, in the browser and in any other app. You can change them in settings.</p>
     <div class="keys rv">
-      <div class="key"><span>Pauza / wznów</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span></div>
-      <div class="key"><span>Następny</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></span></div>
-      <div class="key"><span>Poprzedni</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>←</kbd></span></div>
-      <div class="key"><span>Głośniej / ciszej</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>
-      <div class="key"><span>Moja muzyka</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></span></div>
-      <div class="key"><span>Szybkie szukanie</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Spacja</kbd></span></div>
+      <div class="key"><span data-t="key1">Play / pause</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd></span></div>
+      <div class="key"><span data-t="key2">Next</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></span></div>
+      <div class="key"><span data-t="key3">Previous</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>←</kbd></span></div>
+      <div class="key"><span data-t="key4">Volume up / down</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>
+      <div class="key"><span data-t="key5">My music</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></span></div>
+      <div class="key"><span data-t="key6">Quick search</span><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd data-t="space">Space</kbd></span></div>
     </div>
   </section>
 
   <section id="faq">
     <span class="kicker g">FAQ</span>
-    <h2 class="rv">Pytania</h2>
-    <p class="sub2 rv">A jeśli czegoś tu nie ma – w Isabelle naciśnij F1.</p>
+    <h2 class="rv" data-t="h2e">Questions</h2>
+    <p class="sub2 rv" data-t="s2e">And if something's missing here – press F1 in Isabelle.</p>
     <div class="faq rv">
-      <details><summary>Czy Isabelle jest darmowa?</summary><p>Tak, całkowicie – bez reklam, bez subskrypcji i bez zakładania konta.</p></details>
-      <details><summary>Czy potrzebuję Spotify?</summary><p>Nie. Isabelle pokazuje to, co gra w dowolnym odtwarzaczu (Spotify, YouTube w przeglądarce, Apple Music i inne), a do tego ma własną bibliotekę plików, radio i podcasty. Ze Spotify Premium możesz dodatkowo włączać całe utwory z wyszukiwarki.</p></details>
-      <details><summary>Jak działa Wrapped?</summary><p>Isabelle zapisuje na Twoim komputerze, czego słuchasz. Na początku miesiąca sama pokazuje krótki filmik ze statystykami – możesz go zapisać jako MP4 albo udostępnić przez okno Windows. W ustawieniach znajdziesz też wszystkie statystyki naraz.</p></details>
-      <details><summary>Windows ostrzega przy instalacji – czy to bezpieczne?</summary><p>To ostrzeżenie pojawia się przy programach bez płatnego certyfikatu wydawcy. Isabelle sprawdza podpis każdej aktualizacji, a kod jest publiczny na GitHubie. Kliknij „Więcej informacji” → „Uruchom mimo to”. Wersja z Microsoft Store jest podpisana przez Microsoft i nie pokazuje ostrzeżenia.</p></details>
-      <details><summary>Czy Isabelle zbiera moje dane?</summary><p>Nie. Historia słuchania, playlisty i statystyki zostają na Twoim komputerze. Szczegóły w <a href="privacy.html">polityce prywatności</a>.</p></details>
-      <details><summary>Czy Isabelle spowalnia komputer?</summary><p>Nie powinna – wyspa zużywa bardzo mało zasobów, a na baterii Isabelle sama ogranicza animacje. Tryb oszczędzania znajdziesz w ustawieniach.</p></details>
-      <details><summary>Jak zaktualizować?</summary><p>Isabelle sama sprawdza nowe wersje i aktualizuje się jednym kliknięciem. Wersja ze Store aktualizuje się przez Microsoft Store.</p></details>
-      <details><summary>Coś nie działa – gdzie to zgłosić?</summary><p>W Isabelle: Ustawienia → Aktualizacje → „Zgłoś błąd”. Możesz też założyć zgłoszenie na <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHubie</a>.</p></details>
+      <details data-t="q1"><summary>Is Isabelle free?</summary><p>Yes, completely – no ads, no subscription and no account to create.</p></details>
+      <details data-t="q2"><summary>Do I need Spotify?</summary><p>No. Isabelle shows what's playing in any player (Spotify, YouTube in your browser, Apple Music and more), and it has its own file library, radio and podcasts. With Spotify Premium you can also play full songs straight from search.</p></details>
+      <details data-t="q3"><summary>How does Wrapped work?</summary><p>Isabelle keeps track of what you listen to on your PC. At the start of each month it shows a short video with your stats – save it as an MP4 or share it through the Windows share window. All your stats are also in settings.</p></details>
+      <details data-t="q4"><summary>Windows shows a warning when installing – is it safe?</summary><p>That warning appears for apps without a paid publisher certificate. Isabelle checks the signature of every update, and the code is public on GitHub. Click "More info" → "Run anyway". The Microsoft Store version is signed by Microsoft and shows no warning.</p></details>
+      <details data-t="q5"><summary>Does Isabelle collect my data?</summary><p>No. Your listening history, playlists and stats stay on your PC. Details in the <a href="privacy.html">privacy policy</a>.</p></details>
+      <details data-t="q6"><summary>Will Isabelle slow down my PC?</summary><p>It shouldn't – the island uses very few resources, and on battery Isabelle cuts back on animations by itself. You'll find the battery saver in settings.</p></details>
+      <details data-t="q7"><summary>How do I update?</summary><p>Isabelle checks for new versions by itself and updates with one click. The Store version updates through Microsoft Store.</p></details>
+      <details data-t="q8"><summary>Something doesn't work – where do I report it?</summary><p>In Isabelle: Settings → Updates → "Report a bug". You can also open an issue on <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHub</a>.</p></details>
     </div>
   </section>
 
   <div class="final rv">
     <img src="img/logo.png" alt="" width="84" height="84">
-    <h2>Gotowy na wyspę?</h2>
-    <p class="sub2" style="margin-bottom:30px">Instalacja trwa kilka sekund. Odinstalowanie też – ale nie będziesz chciał.</p>
+    <h2 data-t="h2f">Ready for the island?</h2>
+    <p class="sub2" style="margin-bottom:30px" data-t="s2f">Installing takes a few seconds. Uninstalling too – but you won't want to.</p>
     <div class="ctas">
       <a class="btn primary" data-dl href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
-        Pobierz Isabelle
+        <span data-t="dl2">Get Isabelle</span>
       </a>
     </div>
   </div>
 
   <footer>
     <span>© 2026 Isabelle · Michael Szczerbowski</span>
-    <nav aria-label="Stopka">
-      <a href="privacy.html">Prywatność</a>
-      <a href="https://github.com/MichaelSzczerbowski/Isabelle/releases">Historia wersji</a>
+    <nav aria-label="Footer">
+      <a href="privacy.html" data-t="ft1">Privacy</a>
+      <a href="https://github.com/MichaelSzczerbowski/Isabelle/releases" data-t="ft2">Version history</a>
       <a href="https://github.com/MichaelSzczerbowski/Isabelle">GitHub</a>
-      <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">Zgłoś problem</a>
+      <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues" data-t="ft3">Report a problem</a>
     </nav>
   </footer>
 </main>
 
 <script>
 (() => {
-  // gdy Isabelle pojawi się w Microsoft Store, zmień na true – zniknie plakietka „wkrótce”
+  // gdy Isabelle pojawi się w Microsoft Store, zmień na true – zniknie plakietka „soon / wkrótce”
   const STORE_LIVE = false;
   if (STORE_LIVE) document.getElementById("soon").remove();
 
+  // ---------- tłumaczenia (domyślnie angielski) ----------
+  const PL = {
+    navLook: "Wygląd", navFeat: "Funkcje", newPill: "Nowość", newText: "Wyspa otwarta na stałe – jednym kliknięciem",
+    h1: 'Twoja muzyka<br>w <span class="g">wyspie</span> nad paskiem zadań',
+    lead: "Isabelle to darmowy odtwarzacz dla Windows. Okładka, tekst piosenki i wizualizacja zawsze pod ręką – ze Spotify, przeglądarki, Twoich plików, radia i podcastów.",
+    dl: "Pobierz dla Windows", soon: "wkrótce", hint: "kliknij wyspę ↓",
+    f1b: "0 zł", f1: "na zawsze za darmo", f2: "reklam i kont", f3: "stacji radiowych", f4b: "1 klik", f4: "i masz aktualizację",
+    k1: "Moja muzyka", h2a: "Wygląda jak duży odtwarzacz.<br>Działa jak Isabelle.", s2a: "Ctrl+Alt+L otwiera bibliotekę, radio i podcasty w jednym szklanym oknie.",
+    tab0: "Strona główna", tab1: "Radio", tab2: "Biblioteka",
+    pane0: "<h3>Muzyka na teraz</h3><p>Strona główna sama układa się pod Ciebie.</p><ul><li>Miksy na porę dnia</li><li>Twoi wykonawcy i ich nowości</li><li>Zapomniane perełki z biblioteki</li><li>Wyszukiwarka jak w Spotify (Ctrl+F)</li></ul>",
+    pane1: "<h3>Radio z całego świata</h3><p>Najpopularniejsze stacje w Polsce na start, reszta świata o jedno kliknięcie.</p><ul><li>Listy: popularne, najlepiej oceniane, na czasie</li><li>Gatunki od popu po jazz</li><li>Ulubione i ostatnio słuchane</li></ul>",
+    pane2: "<h3>Twoje pliki, po Twojemu</h3><p>Wskaż folder z muzyką – resztą zajmie się Isabelle.</p><ul><li>Playlisty z okładkami z kolażu albo własnymi</li><li>Inteligentne losowanie</li><li>Korektor i wzmocnienie basu</li><li>Import playlist ze Spotify</li></ul>",
+    k2: "Funkcje", h2b: "Wszystko, czego słuchasz,<br>w jednym miejscu", s2b: "Działa z każdym odtwarzaczem, który pokazuje muzykę w Windows – i ma własny.",
+    c0: "<h3>Wizualizacja na żywo</h3><p>Słupki w wyspie i przy zegarze skaczą w rytm tego, co naprawdę słyszysz – a na pełnym ekranie czekają płyta winylowa i efekty.</p>",
+    c1: "<h3>Teksty i karaoke</h3><p>Tekst zsynchronizowany z muzyką, ze świecącym słowem, które właśnie leci.</p>",
+    c2: "<h3>Otwarta na stałe</h3><p>Kliknij wyspę, żeby została otwarta. Kolejne kliknięcie ją chowa.</p>",
+    c3: "<h3>Inteligentne losowanie</h3><p>Bez tego samego wykonawcy dwa razy pod rząd, świeże utwory najpierw.</p>",
+    c4: "<h3>Radio z utworu</h3><p>Jedna piosenka zamienia się w niekończącą się stację podobnej muzyki.</p>",
+    c5: "<h3>Profile wykonawców</h3><p>Dyskografia, popularne utwory, koncerty i Twoje statystyki z danym artystą.</p>",
+    c6: "<h3>Brzmienie</h3><p>Korektor, bas, wokal, dźwięk przestrzenny i Auto-DJ z przejściami w rytm.</p>",
+    c7: "<h3>Last.fm</h3><p>Scrobbling ze wszystkich odtwarzaczy, bez dodatkowych wtyczek.</p>",
+    c8: "<h3>Podcasty</h3><p>Subskrypcje, nowe odcinki na stronie startowej i zapamiętane miejsce słuchania.</p>",
+    c9: "<h3>Gesty</h3><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie, żeby zmienić utwór.</p>",
+    c10: "<h3>Prywatnie</h3><p>Historia i statystyki zostają na Twoim komputerze. Eksport i usunięcie danych jednym kliknięciem.</p>",
+    h2c: "Twój miesiąc w muzyce.<br>Co miesiąc.",
+    s2c: "Nie musisz czekać do grudnia. Na początku każdego miesiąca Isabelle pokazuje filmik z Twoimi statystykami – a w styczniu podsumowanie całego roku. Zapisz go albo od razu wyślij znajomym.",
+    how: "Jak to działa?",
+    w1: "<small>W tym miesiącu</small><strong>2 417</strong><p>minut muzyki – to prawie 40 godzin</p>",
+    w2: "<small>Twój wykonawca nr 1</small><strong>Miasto po deszczu</strong><p>312 minut razem</p>",
+    w3: "<small>Utwór miesiąca</small><strong>Nocna zmiana</strong><p>odtworzony 48 razy</p>",
+    w4: "Do zobaczenia za miesiąc",
+    k3: "Skróty", h2d: "Steruj muzyką z każdego miejsca", s2d: "Działają w grze, w przeglądarce i w każdym innym programie. Możesz je zmienić w ustawieniach.",
+    key1: "Pauza / wznów", key2: "Następny", key3: "Poprzedni", key4: "Głośniej / ciszej", key5: "Moja muzyka", key6: "Szybkie szukanie", space: "Spacja",
+    h2e: "Pytania", s2e: "A jeśli czegoś tu nie ma – w Isabelle naciśnij F1.",
+    q1: "<summary>Czy Isabelle jest darmowa?</summary><p>Tak, całkowicie – bez reklam, bez subskrypcji i bez zakładania konta.</p>",
+    q2: "<summary>Czy potrzebuję Spotify?</summary><p>Nie. Isabelle pokazuje to, co gra w dowolnym odtwarzaczu (Spotify, YouTube w przeglądarce, Apple Music i inne), a do tego ma własną bibliotekę plików, radio i podcasty. Ze Spotify Premium możesz dodatkowo włączać całe utwory z wyszukiwarki.</p>",
+    q3: "<summary>Jak działa Wrapped?</summary><p>Isabelle zapisuje na Twoim komputerze, czego słuchasz. Na początku miesiąca sama pokazuje krótki filmik ze statystykami – możesz go zapisać jako MP4 albo udostępnić przez okno Windows. W ustawieniach znajdziesz też wszystkie statystyki naraz.</p>",
+    q4: "<summary>Windows ostrzega przy instalacji – czy to bezpieczne?</summary><p>To ostrzeżenie pojawia się przy programach bez płatnego certyfikatu wydawcy. Isabelle sprawdza podpis każdej aktualizacji, a kod jest publiczny na GitHubie. Kliknij „Więcej informacji” → „Uruchom mimo to”. Wersja z Microsoft Store jest podpisana przez Microsoft i nie pokazuje ostrzeżenia.</p>",
+    q5: '<summary>Czy Isabelle zbiera moje dane?</summary><p>Nie. Historia słuchania, playlisty i statystyki zostają na Twoim komputerze. Szczegóły w <a href="privacy.html">polityce prywatności</a>.</p>',
+    q6: "<summary>Czy Isabelle spowalnia komputer?</summary><p>Nie powinna – wyspa zużywa bardzo mało zasobów, a na baterii Isabelle sama ogranicza animacje. Tryb oszczędzania znajdziesz w ustawieniach.</p>",
+    q7: "<summary>Jak zaktualizować?</summary><p>Isabelle sama sprawdza nowe wersje i aktualizuje się jednym kliknięciem. Wersja ze Store aktualizuje się przez Microsoft Store.</p>",
+    q8: '<summary>Coś nie działa – gdzie to zgłosić?</summary><p>W Isabelle: Ustawienia → Aktualizacje → „Zgłoś błąd”. Możesz też założyć zgłoszenie na <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHubie</a>.</p>',
+    h2f: "Gotowy na wyspę?", s2f: "Instalacja trwa kilka sekund. Odinstalowanie też – ale nie będziesz chciał.", dl2: "Pobierz Isabelle",
+    ft1: "Prywatność", ft2: "Historia wersji", ft3: "Zgłoś problem",
+  };
+  const EN = {};
+  document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
+  const UI = {
+    en: { meta: "Windows 10 and 11 · free · no ads · no account", ver: "Version ", islandLabel: "Isabelle island preview – click to open",
+          prev: "Previous", next: "Next", pause: "Pause", play: "Play", other: "Zmień język na polski", code: "PL",
+          title: "Isabelle – a music player island above your Windows taskbar", locale: "en-GB" },
+    pl: { meta: "Windows 10 i 11 · za darmo · bez reklam · bez konta", ver: "Wersja ", islandLabel: "Podgląd wyspy Isabelle – kliknij, żeby otworzyć",
+          prev: "Poprzedni", next: "Następny", pause: "Pauza", play: "Graj", other: "Switch language to English", code: "EN",
+          title: "Isabelle – odtwarzacz muzyki z wyspą nad paskiem zadań Windows", locale: "pl-PL" },
+  };
+  const SONGS = {
+    en: [
+      { t: "Night Shift", a: "City After Rain", len: 204, c: "linear-gradient(135deg,#ff7a59,#8b6cff)", l: ["The city lights go out one by one", "and we're still at the same old stop", "night shift, nobody asks where to"] },
+      { t: "Glass", a: "Ola & the Trains", len: 187, c: "linear-gradient(135deg,#4cc2ff,#8b6cff)", l: ["Through the glass it all looks simpler", "leave it open, let a little winter in"] },
+      { t: "Last Tram", a: "Bielsko Lo-Fi", len: 232, c: "linear-gradient(135deg,#ffb347,#ff4f8b)", l: ["The last tram is running just for us", "headphones on, the whole world on pause"] },
+    ],
+    pl: [
+      { t: "Nocna zmiana", a: "Miasto po deszczu", len: 204, c: "linear-gradient(135deg,#ff7a59,#8b6cff)", l: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd"] },
+      { t: "Szkło", a: "Ola i Pociągi", len: 187, c: "linear-gradient(135deg,#4cc2ff,#8b6cff)", l: ["Przez szkło wszystko wygląda prościej", "zostaw otwarte, niech wpadnie trochę zimy"] },
+      { t: "Ostatni tramwaj", a: "Bielsko Lo-Fi", len: 232, c: "linear-gradient(135deg,#ffb347,#ff4f8b)", l: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie"] },
+    ],
+  };
+  let lang = "en", version = null;
+  try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
+
+  const $ = id => document.getElementById(id);
+  const isl = $("island"), desk = $("desk");
+  let i = 0, pos = 72, playing = true, userTouched = false;
+
+  function applyLang() {
+    const dict = lang === "pl" ? PL : EN, u = UI[lang];
+    document.documentElement.lang = lang;
+    document.title = u.title;
+    document.querySelectorAll("[data-t]").forEach(el => { const v = dict[el.dataset.t]; if (v != null) el.innerHTML = v; });
+    $("langCode").textContent = u.code; $("lang").setAttribute("aria-label", u.other);
+    isl.setAttribute("aria-label", u.islandLabel);
+    $("prev").setAttribute("aria-label", u.prev); $("next").setAttribute("aria-label", u.next);
+    $("pp").setAttribute("aria-label", playing ? u.pause : u.play);
+    $("ver").innerHTML = (version ? "<b>" + u.ver + version + "</b> · " : "") + u.meta;
+    if (STORE_LIVE && $("soon")) $("soon").remove();
+    show(); tick(); clk();
+  }
+  $("lang").onclick = () => {
+    lang = lang === "en" ? "pl" : "en";
+    try { localStorage.setItem("isabelle-lang", lang); } catch (e) {}
+    applyLang();
+  };
+
   // pasek menu po przewinięciu
-  const nav = document.getElementById("nav");
+  const nav = $("nav");
   const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
@@ -448,66 +549,55 @@
       if (!rel) return;
       const exe = (rel.assets || []).find(a => /Setup\.exe$/i.test(a.name));
       if (exe) document.querySelectorAll("#download,[data-dl]").forEach(a => a.href = exe.browser_download_url);
-      const v = rel.tag_name.replace(/^v/i, "");
-      document.getElementById("ver").innerHTML = "<b>Wersja " + v + "</b> · Windows 10 i 11 · za darmo · bez reklam · bez konta";
+      version = rel.tag_name.replace(/^v/i, "");
+      applyLang();
     }).catch(() => {});
 
   // makieta wyspy
-  const songs = [
-    { t: "Nocna zmiana", a: "Miasto po deszczu", len: 204, c: "linear-gradient(135deg,#ff7a59,#8b6cff)",
-      l: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd"] },
-    { t: "Szkło", a: "Ola i Pociągi", len: 187, c: "linear-gradient(135deg,#4cc2ff,#8b6cff)",
-      l: ["Przez szkło wszystko wygląda prościej", "zostaw otwarte, niech wpadnie trochę zimy"] },
-    { t: "Ostatni tramwaj", a: "Bielsko Lo-Fi", len: 232, c: "linear-gradient(135deg,#ffb347,#ff4f8b)",
-      l: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie"] },
-  ];
-  const $ = id => document.getElementById(id);
-  const isl = $("island"), desk = $("desk");
-  let i = 0, pos = 72, playing = true, userTouched = false;
   const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
   function show() {
-    const s = songs[i];
+    const s = SONGS[lang][i];
     $("miniT").textContent = $("fT").textContent = s.t; $("fA").textContent = s.a; $("len").textContent = fmt(s.len);
     isl.querySelectorAll(".art").forEach(a => a.style.setProperty("--c", s.c));
   }
   function tick() {
-    const s = songs[i];
-    if (playing) pos += .5;
-    if (pos >= s.len) { i = (i + 1) % songs.length; pos = 0; show(); }
-    $("cur").textContent = fmt(pos); $("bar").style.width = (pos / s.len * 100) + "%";
-    $("lyr").textContent = "♪ " + s.l[Math.floor(pos / 6) % s.l.length];
+    const s = SONGS[lang][i];
+    if (pos >= s.len) { i = (i + 1) % SONGS[lang].length; pos = 0; show(); }
+    $("cur").textContent = fmt(pos); $("bar").style.width = (pos / SONGS[lang][i].len * 100) + "%";
+    $("lyr").textContent = "♪ " + SONGS[lang][i].l[Math.floor(pos / 6) % SONGS[lang][i].l.length];
   }
   function setOpen(o) { isl.classList.toggle("open", o); isl.setAttribute("aria-expanded", o); }
   isl.addEventListener("click", e => {
     if (e.target.closest("button")) return;
     userTouched = true; desk.classList.add("touched"); setOpen(!isl.classList.contains("open"));
   });
-  isl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); isl.click(); } });
+  isl.addEventListener("keydown", e => { if (e.target === isl && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); isl.click(); } });
   $("pp").onclick = () => {
     playing = !playing; desk.classList.toggle("paused", !playing);
     $("ppI").innerHTML = playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
-    $("pp").setAttribute("aria-label", playing ? "Pauza" : "Graj");
+    $("pp").setAttribute("aria-label", playing ? UI[lang].pause : UI[lang].play);
   };
-  $("next").onclick = () => { i = (i + 1) % songs.length; pos = 0; show(); tick(); };
-  $("prev").onclick = () => { i = (i + songs.length - 1) % songs.length; pos = 0; show(); tick(); };
-  show(); tick(); setInterval(tick, 500);
+  $("next").onclick = () => { i = (i + 1) % SONGS[lang].length; pos = 0; show(); tick(); };
+  $("prev").onclick = () => { i = (i + SONGS[lang].length - 1) % SONGS[lang].length; pos = 0; show(); tick(); };
+  setInterval(() => { if (playing) pos += .5; tick(); }, 500);
   // sama się otwiera i zamyka, dopóki ktoś jej nie kliknie
   setTimeout(function auto() { if (userTouched) return; setOpen(!isl.classList.contains("open")); setTimeout(auto, isl.classList.contains("open") ? 5200 : 2600); }, 1400);
 
   // zegar na pasku
-  const clk = () => { const d = new Date(); $("clk").innerHTML = d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString("pl-PL"); };
-  clk(); setInterval(clk, 30000);
+  function clk() { const d = new Date(), loc = UI[lang].locale; $("clk").innerHTML = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString(loc); }
+  setInterval(clk, 30000);
 
   // zakładki z oknami
   const tabs = document.querySelectorAll(".tab"), imgs = document.querySelectorAll(".shot img"), panes = document.querySelectorAll(".side .pane");
-  let auto = true;
+  let autoTabs = true, cur = 0;
   function sel(n) {
+    cur = n;
     tabs.forEach((t, k) => t.setAttribute("aria-selected", k === n));
     imgs.forEach((im, k) => im.classList.toggle("on", k === n));
     panes.forEach((p, k) => p.classList.toggle("on", k === n));
   }
-  tabs.forEach(t => t.onclick = () => { auto = false; sel(+t.dataset.i); });
-  let cur = 0; setInterval(() => { if (auto) sel(cur = (cur + 1) % 3); }, 6000);
+  tabs.forEach(t => t.onclick = () => { autoTabs = false; sel(+t.dataset.i); });
+  setInterval(() => { if (autoTabs) sel((cur + 1) % 3); }, 6000);
 
   // korektor w karcie
   const eq = document.querySelector(".eqviz");
@@ -522,6 +612,8 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { prog[si].style.transition = "width 3.4s linear"; prog[si].style.width = "100%"; }));
     setTimeout(() => { si = (si + 1) % slides.length; story(); }, 3500);
   }
+
+  applyLang();
   story();
 })();
 </script>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isabelle – polityka prywatności</title>
+<title>Isabelle – privacy policy</title>
 <link rel="icon" href="favicon.png">
 <style>
   body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; background:#0b0b0f; color:#fff; line-height:1.65; margin:0; }
@@ -14,11 +14,42 @@
   p, li { color:rgba(255,255,255,.75); font-size:16px; }
   .muted { color:rgba(255,255,255,.5); font-size:14px; }
   .card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:18px 22px; margin-top:16px; }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .lang { padding:7px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#fff; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; }
+  .lang:hover { background:rgba(255,255,255,.1); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a href="index.html">← Isabelle</a>
+  <div class="top"><a href="index.html">← Isabelle</a><button class="lang" id="lang" type="button">PL</button></div>
+  <div data-lang="en">
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated: December 2026</p>
+
+  <div class="card"><p><b>In short:</b> Isabelle has no accounts, collects no statistics about you and sends your listening history to no one. Everything stays on your PC.</p></div>
+
+  <h2>What Isabelle stores</h2>
+  <p>On your PC, in the <code>%AppData%\Isabelle</code> folder: settings, listening history (for Wrapped and mixes), playlists, liked songs, favorite stations, podcast subscriptions and a cache of covers and logos. None of it goes to Isabelle servers – there are no such servers.</p>
+
+  <h2>What Isabelle connects to over the internet</h2>
+  <ul>
+    <li><b>Deezer, Apple (iTunes), Wikipedia, LRCLIB</b> – looking up album art, lyrics, artist info and new releases. Only the song title and artist are sent.</li>
+    <li><b>radio-browser.info</b> – the list of radio stations. Station logos are loaded from the stations' websites and from Google's icon service (only the station's website address is sent).</li>
+    <li><b>Apple Podcasts directory</b> – podcast search; episodes are loaded from their authors' RSS feeds.</li>
+    <li><b>GitHub</b> – checking for new versions of Isabelle.</li>
+    <li><b>Spotify, Last.fm, Discord, Ticketmaster</b> – only if you connect them yourself in settings. Their privacy policies then apply as well.</li>
+  </ul>
+
+  <h2>Bug reports</h2>
+  <p>When you send a bug report, it includes your description, basic system info (Windows and Isabelle version) and – if you tick it – the error log. The log contains none of your files or passwords. The report goes to the public GitHub Issues page.</p>
+
+  <h2>Your data, your choice</h2>
+  <p>In Isabelle: Settings → Updates → "Privacy and data". There you can export all your data to a single file or delete it completely. Uninstalling Isabelle also removes the app from your PC.</p>
+
+  <h2>Contact</h2>
+  <p>Privacy questions: <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHub Issues</a>.</p>
+  </div>
+  <div data-lang="pl" hidden>
   <h1>Polityka prywatności</h1>
   <p class="muted">Ostatnia aktualizacja: grudzień 2026</p>
 
@@ -44,6 +75,23 @@
 
   <h2>Kontakt</h2>
   <p>Pytania o prywatność: <a href="https://github.com/MichaelSzczerbowski/Isabelle/issues">GitHub Issues</a>.</p>
+  </div>
 </div>
+<script>
+(() => {
+  let lang = "en";
+  try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
+  const btn = document.getElementById("lang");
+  function apply() {
+    document.querySelectorAll("[data-lang]").forEach(el => el.hidden = el.dataset.lang !== lang);
+    document.documentElement.lang = lang;
+    document.title = lang === "pl" ? "Isabelle – polityka prywatności" : "Isabelle – privacy policy";
+    btn.textContent = lang === "pl" ? "EN" : "PL";
+    btn.setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
+  }
+  btn.onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} apply(); };
+  apply();
+})();
+</script>
 </body>
 </html>
