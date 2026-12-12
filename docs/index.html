@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="lib.css">
 <script src="lib.js"></script>
 <script src="wrapped.js"></script>
+<link rel="stylesheet" href="desktop.css">
+<script src="desktop.js"></script>
 <style>
   :root{
     --bg:#0c0a0b; --text:#fff; --sub:rgba(255,255,255,.64); --faint:rgba(255,255,255,.4);
@@ -128,6 +130,11 @@
   .ctrls svg{width:18px;height:18px;fill:currentColor}
   .hint{position:absolute;top:var(--hintTop,60px);left:50%;transform:translateX(-50%);font-size:12px;color:var(--faint);white-space:nowrap;transition:opacity .3s;z-index:2}
   .desk.touched .hint,.desk.opened .hint{opacity:0}
+  #deskHost{position:absolute;inset:0;border-radius:inherit}
+  .hint{z-index:5;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff!important;backdrop-filter:blur(8px)}
+  .dt-isa .tray b{animation:dteq .8s ease-in-out infinite alternate}
+  .dt-isa .tray b:nth-child(2){animation-delay:.25s}.dt-isa .tray b:nth-child(3){animation-delay:.5s}.dt-isa .tray b:nth-child(4){animation-delay:.15s}
+  @keyframes dteq{from{height:25%}to{height:100%}}
   #islHost{transform-origin:0 0;cursor:pointer;outline:none}
   #islHost .isl-pill{cursor:pointer}
 
@@ -232,7 +239,7 @@
     .facts{grid-template-columns:1fr 1fr}
     .grid{grid-template-columns:1fr}.card.wide{grid-column:auto;flex-direction:column;align-items:stretch}.eqviz{width:100%;height:60px}
     .keys{grid-template-columns:1fr}
-    .desk{aspect-ratio:1/1}.win{display:none}.taskbar i:nth-child(n+4){display:none}.taskbar{justify-content:flex-start;padding-left:14px}.fact b{font-size:24px}
+    .desk{aspect-ratio:4/5}.fact b{font-size:24px}
     .island.open{width:88%}
     section{padding-top:72px}
   }
@@ -282,12 +289,9 @@
     <p class="meta" id="ver"></p>
 
     <div class="desk rv" id="desk">
-      <div class="win"></div><div class="win b"></div>
+      <div id="deskHost"></div>
       <span class="hint" data-t="hint">↑ click the island</span>
       <div class="isl-wrap" id="islHost" role="button" tabindex="0" aria-expanded="false"></div>
-      <div class="taskbar"><i></i><i></i><i></i><i></i><i></i>
-        <div class="clock"><span class="tray"><b></b><b></b><b></b></span><span id="clk"></span></div>
-      </div>
     </div>
 
     <div class="facts rv">
@@ -493,6 +497,7 @@
   const $ = id => document.getElementById(id);
   const islHost = $("islHost"), desk = $("desk"), ISL = IslandMock(islHost);
   window.LIB = LibMock($("libBox"), { lang });
+  const DESK = DesktopMock($("deskHost"), { lang: () => lang });
   let i = 0, pos = 0, userTouched = false, openT = 0, lyrT = 0, openedAt = 0;
 
   function applyLang() {
@@ -504,7 +509,7 @@
     islHost.setAttribute("aria-label", u.islandLabel);
     $("ver").innerHTML = (version ? "<b>" + u.ver + version + "</b> · " : "") + u.meta;
     if (STORE_LIVE && $("soon")) $("soon").remove();
-    ISL.setSong(SONGS[lang][i]); clk(); if (window.LIB) LIB.setLang(lang);
+    DESK.render(); ISL.setSong(SONGS[lang][i]); clk(); if (window.LIB) LIB.setLang(lang);
   }
   $("lang").onclick = () => {
     lang = lang === "en" ? "pl" : "en";

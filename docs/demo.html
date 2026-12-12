@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="lib.css">
 <script src="lib.js"></script>
 <script src="wrapped.js"></script>
+<link rel="stylesheet" href="desktop.css">
+<script src="desktop.js"></script>
 <style>
   :root{--bg:#0c0a0b;--sub:rgba(255,255,255,.64);--faint:rgba(255,255,255,.4);--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);
     --a1:#ff7a59;--a2:#ff4f8b;--a3:#8b6cff;--grad:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3))}
@@ -186,14 +188,7 @@
     </div>
 
     <div class="stagebox" id="stagebox"><div class="stage" id="stage"><div class="cam" id="cam">
-      <div class="screen" id="screen">
-        <div class="win" style="left:90px;top:110px;width:470px;height:330px"><i style="top:24px"></i><i style="top:46px;right:55%"></i></div>
-        <div class="win" style="left:640px;top:160px;width:540px;height:300px;opacity:.7"><i style="top:24px"></i></div>
-        <div class="taskbar"><i></i><i></i><i></i><i></i><i></i>
-          <div class="clock"><span class="tray"><b></b><b></b><b></b><b></b></span><span id="clk">21:37<br>12.12.2026</span></div>
-        </div>
-        <div class="trayhalo" id="halo"></div>
-      </div>
+      <div class="screen" id="screen"><div id="deskHost" style="position:absolute;inset:0"></div></div>
 
       <div class="isl-wrap" id="islHost"></div>
 
@@ -289,6 +284,7 @@
     $("lang").textContent = lang === "pl" ? "EN" : "PL";
     $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
     if (typeof WR !== "undefined") WR.setLang(lang);
+    if (typeof DESK !== "undefined") { DESK.render(); trays = document.querySelectorAll(".tray b"); }
     lastSong = -1; lastCh = -2; clk(); if (typeof LIB !== "undefined") { LIB.setLang(lang); lastTab = -1; }
   }
   $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
@@ -300,7 +296,9 @@
   const fsb = $("fsbars"); for (let k = 0; k < 56; k++) fsb.appendChild(document.createElement("i"));
   const dotsBox = $("dots"), DOTS = [];
   for (let k = 0; k < 40; k++) { const d = document.createElement("i"); dotsBox.appendChild(d); DOTS.push({ el: d, x: Math.random() * 1280, y: Math.random() * 720, v: .2 + Math.random() * .8, s: .5 + Math.random() * 1.5 }); }
-  const fsBars = fsb.querySelectorAll("i"), trays = document.querySelectorAll(".tray b");
+  const DESK = DesktopMock($("deskHost"), { fixed: true, lang: () => lang });
+  let trays = document.querySelectorAll(".tray b");
+  const fsBars = fsb.querySelectorAll("i");
   const ISCALE = 1.45; islHost.style.transform = "scale(" + ISCALE + ")";
 
   function fit() {
@@ -315,7 +313,7 @@
 
   // kamera: [postęp, przybliżenie, środek x, środek y]
   const CAM = [[0, 1, 640, 360], [.07, 1, 640, 60], [.13, 1.7, 640, 40], [.235, 1.55, 640, 60], [.25, 1.35, 640, 40], [.33, 1.35, 640, 40], [.355, 1.2, 640, 120], [.42, 1.2, 640, 120],
-               [.45, 3.2, 1238, 694], [.49, 3.2, 1238, 694], [.515, 1, 640, 360], [.80, 1, 640, 360], [.84, 1.06, 980, 360], [.96, 1.06, 980, 360], [1, 1, 640, 360]];
+               [.45, 3.2, 1084, 696], [.49, 3.2, 1084, 696], [.515, 1, 640, 360], [.80, 1, 640, 360], [.84, 1.06, 980, 360], [.96, 1.06, 980, 360], [1, 1, 640, 360]];
   function camAt(p) {
     let k = 0; while (k < CAM.length - 2 && p > CAM[k + 1][0]) k++;
     const a = CAM[k], b = CAM[k + 1], t = ease(seg(p, a[0], b[0]));
@@ -340,8 +338,10 @@
     screen.style.filter = "brightness(" + (.45 + .55 * seg(p, 0, .05)) + ")";
 
     const [z, fx, fy] = camAt(p);
-    cam.style.transformOrigin = fx + "px " + fy + "px";
-    cam.style.transform = "scale(" + z + ")";
+    // punkt (fx, fy) jak najbliżej środka, ale bez wychodzenia poza pulpit
+    const tx = clamp(640 - fx * z, 1280 - 1280 * z, 0), ty = clamp(360 - fy * z, 720 - 720 * z, 0);
+    cam.style.transformOrigin = "0 0";
+    cam.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + z + ")";
 
     const si = p > .372 ? 1 : 0, S = SONGS[lang][si];
     if (si !== lastSong) {
