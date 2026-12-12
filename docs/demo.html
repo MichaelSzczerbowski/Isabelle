@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isabelle in action</title>
+<meta name="description" content="Scroll to see Isabelle at work – the island, lyrics, gestures, My music, full screen mode and Wrapped.">
+<meta name="theme-color" content="#0c0a0b">
+<meta property="og:image" content="https://michaelszczerbowski.github.io/Isabelle/img/og.jpg">
+<link rel="icon" href="favicon.png">
+<style>
+  :root{--bg:#0c0a0b;--sub:rgba(255,255,255,.64);--faint:rgba(255,255,255,.4);--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);
+    --a1:#ff7a59;--a2:#ff4f8b;--a3:#8b6cff;--grad:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3))}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;pointer-events:none}
+  .top>*{pointer-events:auto}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:700;text-decoration:none}
+  .brand img{width:28px;height:28px;border-radius:8px}
+  .tbtns{display:flex;gap:8px}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,16,18,.6);backdrop-filter:blur(14px);color:#fff;font:inherit;font-size:13.5px;font-weight:650;text-decoration:none;cursor:pointer}
+  .chip:hover{background:rgba(255,255,255,.1)}
+
+  /* przewijana scena */
+  .scroller{height:1100vh;position:relative}
+  .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:48px;padding:70px 40px 30px;overflow:hidden}
+  .stagebox{position:relative;flex:none}
+  .glow{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 25% 30%,rgba(255,122,89,.35),transparent 70%),radial-gradient(40% 40% at 80% 60%,rgba(139,108,255,.3),transparent 70%);filter:blur(40px);transition:opacity .4s}
+  .stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+  .screen{position:absolute;inset:0;border-radius:28px;overflow:hidden;border:1px solid var(--line);
+    background:radial-gradient(120% 90% at 20% 10%,#3a2230 0%,transparent 55%),radial-gradient(90% 80% at 90% 30%,#241d44 0%,transparent 60%),linear-gradient(180deg,#1a1416,#0f0c10);
+    box-shadow:0 50px 140px -30px rgba(0,0,0,.85)}
+  .screen::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 110%,rgba(255,122,89,.25),transparent 70%)}
+  .win{position:absolute;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .taskbar{position:absolute;left:0;right:0;bottom:0;height:52px;background:rgba(20,18,22,.85);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;gap:12px;z-index:5}
+  .taskbar>i{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.13)}
+  .taskbar>i:first-child{background:linear-gradient(135deg,#4cc2ff,#0078d4)}
+  .clock{position:absolute;right:20px;display:flex;align-items:center;gap:14px;font-size:12px;color:rgba(255,255,255,.8);line-height:1.3;text-align:right}
+  .tray{display:flex;gap:2px;align-items:flex-end;height:16px;width:16px}
+  .tray b{flex:1;border-radius:2px;background:var(--a1);height:4px}
+  .tray b:nth-child(even){background:#fff}
+
+  /* wyspa */
+  .island{position:absolute;left:50%;bottom:66px;z-index:6;background:rgba(8,8,10,.94);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden;transform-origin:50% 100%}
+  .mini{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 16px 0 9px}
+  .art{flex:none;border-radius:11px;background:var(--c);transition:background .5s}
+  .mini .art{width:38px;height:38px}
+  .mini .t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bars{display:flex;gap:3px;align-items:center;height:24px}
+  .bars i{width:4px;border-radius:2px;background:var(--a1);height:6px}
+  .bars i:nth-child(even){background:#fff}
+  .full{position:absolute;inset:0;padding:20px 22px}
+  .row{display:flex;gap:16px;align-items:center}
+  .full .art{width:78px;height:78px;border-radius:16px}
+  .ti{flex:1;min-width:0}
+  .ti b{display:block;font-size:19px}
+  .ti span{color:var(--sub);font-size:14px}
+  .lyr{margin-top:6px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden}
+  .lyr w{color:rgba(255,255,255,.35);transition:color .15s}
+  .lyr w.on{color:#fff;text-shadow:0 0 12px rgba(255,122,89,.8)}
+  .prog{display:flex;align-items:center;gap:12px;margin:18px 0 10px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .track{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
+  .track div{height:100%;background:#fff;border-radius:5px}
+  .ctrls{display:flex;justify-content:center;gap:34px;align-items:center}
+  .ctrls span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%}
+  .ctrls span.pp{background:#fff;color:#000;width:46px;height:46px}
+  .ctrls svg{width:20px;height:20px;fill:currentColor}
+
+  /* kursor */
+  .cursor{position:absolute;z-index:20;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+  .ripple{position:absolute;z-index:19;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid #fff;pointer-events:none}
+
+  /* lupa przy zegarze */
+  .lens{position:absolute;right:30px;bottom:70px;width:190px;height:190px;border-radius:50%;z-index:8;background:rgba(18,16,20,.95);border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.6);display:grid;place-items:center;transform-origin:85% 100%}
+  .lens .tray{width:90px;height:90px;gap:9px}
+  .lens .tray b{border-radius:6px}
+  .lens::after{content:"";position:absolute;right:58px;bottom:-34px;width:2px;height:34px;background:rgba(255,255,255,.25)}
+
+  /* okno Mojej muzyki */
+  .lib{position:absolute;left:50%;top:44px;width:820px;height:581px;margin-left:-410px;z-index:7;filter:drop-shadow(0 40px 80px rgba(0,0,0,.7))}
+  .lib img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+  .lib img.on{opacity:1}
+  .typing{position:absolute;left:50%;top:6px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+
+  /* pełny ekran */
+  .fs{position:absolute;inset:0;z-index:9;border-radius:28px;overflow:hidden;background:radial-gradient(70% 70% at 50% 45%,#2b1828,#0a0809);display:flex;align-items:center;justify-content:center;gap:70px}
+  .vinyl{width:330px;height:330px;border-radius:50%;position:relative;
+    background:repeating-radial-gradient(circle at 50% 50%,#111 0 2px,#1b1b1b 2px 4px);box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
+  .vinyl .label{position:absolute;inset:32%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 4px rgba(0,0,0,.25)}
+  .vinyl .label::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#0a0809}
+  .fsmeta b{display:block;font-size:40px;letter-spacing:-1px}
+  .fsmeta span{color:var(--sub);font-size:18px}
+  .fsbars{position:absolute;left:0;right:0;bottom:0;height:120px;display:flex;align-items:flex-end;gap:5px;padding:0 40px}
+  .fsbars i{flex:1;border-radius:5px 5px 0 0;background:var(--grad);background-size:100% 120px;opacity:.85}
+
+  /* telefon z Wrapped */
+  .phone{position:absolute;right:120px;top:50%;width:300px;height:580px;margin-top:-290px;z-index:10;border-radius:38px;padding:11px;background:#000;box-shadow:0 40px 100px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.14)}
+  .story{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden}
+  .sbars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+  .sbars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+  .sbars i{display:block;height:100%;width:0;background:#fff}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:30px 26px;opacity:0;transition:opacity .4s}
+  .slide.on{opacity:1}
+  .slide small{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+  .slide strong{font-size:48px;line-height:1;letter-spacing:-1.5px;margin:12px 0 10px}
+  .slide p{font-size:15px;opacity:.88}
+  .s1{background:linear-gradient(160deg,#ff7a59,#ff4f8b)}.s2{background:linear-gradient(160deg,#8b6cff,#2b1d6b)}
+  .s3{background:linear-gradient(160deg,#ff4f8b,#2a1020)}.s4{background:linear-gradient(160deg,#1f2b6b,#8b6cff 120%);align-items:center;text-align:center}
+  .s4 img{width:70px;height:70px;border-radius:18px;margin-bottom:14px}
+  .dim{position:absolute;inset:0;z-index:8;background:rgba(5,4,6,.72);border-radius:28px;pointer-events:none}
+
+  /* podpisy rozdziałów */
+  .caps{position:relative;flex:none;width:330px;align-self:stretch;z-index:30;pointer-events:none}
+  .cap{position:absolute;left:0;right:0;top:50%;transform:translateY(-40%);opacity:0;transition:opacity .45s,transform .45s}
+  .cap.on{opacity:1;transform:translateY(-50%)}
+  .cap .n{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px}
+  .cap h2{font-size:34px;line-height:1.08;letter-spacing:-1px;margin-bottom:12px}
+  .cap p{color:var(--sub);font-size:16.5px;line-height:1.55}
+  .rail{position:absolute;right:26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:30}
+  .rail i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
+  .rail i.on{height:22px;border-radius:4px;background:#fff}
+  .intro{position:absolute;inset:0;z-index:31;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:24px}
+  .intro h1{font-size:clamp(40px,7vw,88px);line-height:1;letter-spacing:-2.5px}
+  .intro p{color:var(--sub);font-size:19px;margin-top:18px}
+  .mouse{margin-top:34px;width:26px;height:42px;border:2px solid rgba(255,255,255,.5);border-radius:14px;position:relative}
+  .mouse::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:wheel 1.6s ease-in-out infinite}
+  @keyframes wheel{0%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .end{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px}
+  .end img{width:84px;height:84px;border-radius:22px;margin-bottom:24px;box-shadow:0 20px 60px -10px rgba(255,79,139,.6)}
+  .end h2{font-size:clamp(34px,5vw,56px);letter-spacing:-1.5px;line-height:1.05}
+  .end p{color:var(--sub);font-size:18px;margin:16px 0 32px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:650;text-decoration:none;transition:transform .18s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.p{background:#fff;color:#111;box-shadow:0 10px 40px -10px rgba(255,122,89,.7)}
+  .btn.gh{border:1px solid var(--line);background:var(--glass)}
+
+  @media (max-width:900px){
+    .sticky{flex-direction:column-reverse;gap:18px;padding:70px 16px 20px;justify-content:center}
+    .caps{width:100%;height:170px;align-self:auto}
+    .cap{top:auto;bottom:0;transform:translateY(10px)}.cap.on{transform:none}
+    .cap h2{font-size:24px}.cap p{font-size:14.5px}
+    .rail{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="brand" href="index.html"><img src="img/logo.png" alt="">Isabelle</a>
+  <div class="tbtns"><a class="chip" href="index.html" data-t="back">← Website</a><button class="chip" id="lang" type="button">PL</button></div>
+</div>
+
+<div class="scroller" id="scroller">
+  <div class="sticky">
+    <div class="glow" id="glow"></div>
+    <div class="caps" id="caps">
+      <div class="cap" data-t="cap0"><div class="n g">01 · The island</div><h2>Music, right above the taskbar</h2><p>Play anything – Spotify, YouTube in your browser, your own files. Isabelle shows it in a small island that pulses to the beat.</p></div>
+      <div class="cap" data-t="cap1"><div class="n g">02 · One click</div><h2>Open it. Keep it open.</h2><p>Hover to peek, or click once and the full player stays open – cover, progress and controls – until you click again.</p></div>
+      <div class="cap" data-t="cap2"><div class="n g">03 · Lyrics</div><h2>Sing along, word by word</h2><p>Synced lyrics light up the exact word being sung, right in the island.</p></div>
+      <div class="cap" data-t="cap3"><div class="n g">04 · Gestures</div><h2>Flick to skip</h2><p>Flick the island sideways – or swipe with two fingers on a touchpad – and the next song starts.</p></div>
+      <div class="cap" data-t="cap4"><div class="n g">05 · Tray</div><h2>Even the clock dances</h2><p>The tray icon next to your clock turns into tiny bars that bounce to the music.</p></div>
+      <div class="cap" data-t="cap5"><div class="n g">06 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
+      <div class="cap" data-t="cap6"><div class="n g">07 · Full screen</div><h2>Turn your PC into a record player</h2><p>One shortcut and the screen fills with a spinning vinyl and a visualizer – perfect for a party or a quiet evening.</p></div>
+      <div class="cap" data-t="cap7"><div class="n g">08 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
+    </div>
+    <div class="stagebox" id="stagebox"><div class="stage" id="stage">
+      <div class="screen" id="screen">
+        <div class="win" style="left:90px;top:110px;width:470px;height:330px"></div>
+        <div class="win" style="left:640px;top:160px;width:540px;height:300px;opacity:.7"></div>
+        <div class="taskbar"><i></i><i></i><i></i><i></i><i></i>
+          <div class="clock"><span class="tray" id="tray"><b></b><b></b><b></b><b></b></span><span id="clk">21:37<br>12.12.2026</span></div>
+        </div>
+      </div>
+
+      <div class="island" id="island">
+        <div class="mini" id="mini"><div class="art"></div><div class="t" id="miniT"></div><div class="bars"><i></i><i></i><i></i><i></i></div></div>
+        <div class="full" id="full">
+          <div class="row">
+            <div class="art"></div>
+            <div class="ti"><b id="fT"></b><span id="fA"></span><div class="lyr" id="lyr"></div></div>
+            <div class="bars"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="prog"><span id="cur">0:00</span><div class="track"><div id="bar"></div></div><span id="len">3:24</span></div>
+          <div class="ctrls">
+            <span><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></span>
+            <span class="pp"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span>
+            <span><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lens" id="lens"><span class="tray" id="tray2"><b></b><b></b><b></b><b></b></span></div>
+
+      <div class="lib" id="lib">
+        <img class="on" src="img/home.webp" alt="">
+        <img src="img/radio.webp" alt="">
+        <img src="img/files.webp" alt="">
+      </div>
+
+      <div class="fs" id="fs">
+        <div class="vinyl" id="vinyl"><div class="label" id="vlabel"></div></div>
+        <div class="fsmeta"><b id="fsT"></b><span id="fsA"></span></div>
+        <div class="fsbars" id="fsbars"></div>
+      </div>
+
+      <div class="dim" id="dim"></div>
+      <div class="phone" id="phone">
+        <div class="story">
+          <div class="sbars"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          <div class="slide s1" data-t="w1"><small>This month</small><strong>2,417</strong><p>minutes of music – almost 40 hours</p></div>
+          <div class="slide s2" data-t="w2"><small>Your #1 artist</small><strong>City After Rain</strong><p>312 minutes together</p></div>
+          <div class="slide s3" data-t="w3"><small>Song of the month</small><strong>Night Shift</strong><p>played 48 times</p></div>
+          <div class="slide s4"><img src="img/logo.png" alt=""><small>Isabelle Wrapped</small><p style="margin-top:8px" data-t="w4">See you next month</p></div>
+        </div>
+      </div>
+
+      <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 3.8 7-2.6 1.3-3.7-7.1L5 20z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <div class="ripple" id="ripple"></div>
+    </div></div>
+
+    <div class="intro" id="intro">
+      <h1 data-t="i1">Isabelle <span class="g">in action</span></h1>
+      <p data-t="i2">Scroll down and watch it work.</p>
+      <div class="mouse" aria-hidden="true"></div>
+    </div>
+
+    <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+
+<section class="end">
+  <img src="img/logo.png" alt="">
+  <h2 data-t="e1">That's Isabelle.</h2>
+  <p data-t="e2">Free, no ads, no account. Windows 10 and 11.</p>
+  <div class="btns">
+    <a class="btn p" id="dl" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest" data-t="e3">Download for Windows</a>
+    <a class="btn gh" href="index.html" data-t="e4">Back to the website</a>
+  </div>
+</section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const back = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // ---------- języki ----------
+  const PL = {
+    back: "← Strona", i1: 'Isabelle <span class="g">w akcji</span>', i2: "Przewiń w dół i zobacz, jak działa.",
+    cap0: '<div class="n g">01 · Wyspa</div><h2>Muzyka tuż nad paskiem zadań</h2><p>Włącz cokolwiek – Spotify, YouTube w przeglądarce, swoje pliki. Isabelle pokaże to w małej wyspie, która pulsuje w rytm muzyki.</p>',
+    cap1: '<div class="n g">02 · Jedno kliknięcie</div><h2>Otwórz. Zostaw otwartą.</h2><p>Najedź, żeby zerknąć, albo kliknij raz – pełny odtwarzacz z okładką i przyciskami zostanie otwarty, aż klikniesz znowu.</p>',
+    cap2: '<div class="n g">03 · Teksty</div><h2>Śpiewaj słowo po słowie</h2><p>Zsynchronizowany tekst podświetla dokładnie to słowo, które właśnie leci – prosto w wyspie.</p>',
+    cap3: '<div class="n g">04 · Gesty</div><h2>Pstryknij, żeby przewinąć</h2><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie – i leci następny utwór.</p>',
+    cap4: '<div class="n g">05 · Zasobnik</div><h2>Nawet zegar tańczy</h2><p>Ikonka obok zegara zamienia się w małe słupki, które skaczą w rytm muzyki.</p>',
+    cap5: '<div class="n g">06 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
+    cap6: '<div class="n g">07 · Pełny ekran</div><h2>Zamień komputer w gramofon</h2><p>Jeden skrót i cały ekran wypełnia kręcąca się płyta z wizualizacją – na imprezę albo spokojny wieczór.</p>',
+    cap7: '<div class="n g">08 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
+    w1: "<small>W tym miesiącu</small><strong>2 417</strong><p>minut muzyki – to prawie 40 godzin</p>",
+    w2: "<small>Twój wykonawca nr 1</small><strong>Miasto po deszczu</strong><p>312 minut razem</p>",
+    w3: "<small>Utwór miesiąca</small><strong>Nocna zmiana</strong><p>odtworzony 48 razy</p>",
+    w4: "Do zobaczenia za miesiąc",
+    e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę",
+  };
+  const EN = {}; document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
+  const SONGS = {
+    en: [{ t: "Night Shift", a: "City After Rain", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", l: "The city lights go out one by one tonight" },
+         { t: "Last Tram", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", l: "Headphones on and the whole world on pause" }],
+    pl: [{ t: "Nocna zmiana", a: "Miasto po deszczu", c: "linear-gradient(135deg,#ff7a59,#8b6cff)", l: "Światła miasta gasną dziś po kolei" },
+         { t: "Ostatni tramwaj", a: "Bielsko Lo-Fi", c: "linear-gradient(135deg,#ffb347,#ff4f8b)", l: "Słuchawki na uszach, cały świat na pauzie" }],
+  };
+  let lang = "en";
+  try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
+  function applyLang() {
+    const d = lang === "pl" ? PL : EN;
+    document.documentElement.lang = lang;
+    document.title = lang === "pl" ? "Isabelle w akcji" : "Isabelle in action";
+    document.querySelectorAll("[data-t]").forEach(el => { if (d[el.dataset.t] != null) el.innerHTML = d[el.dataset.t]; });
+    $("lang").textContent = lang === "pl" ? "EN" : "PL";
+    $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
+    lastSong = -1; render(true);
+  }
+  $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
+
+  // ---------- elementy ----------
+  const stage = $("stage"), isl = $("island"), mini = $("mini"), full = $("full"), lyr = $("lyr"),
+        lens = $("lens"), lib = $("lib"), libImgs = lib.querySelectorAll("img"), fs = $("fs"), phone = $("phone"), dim = $("dim"),
+        cursor = $("cursor"), ripple = $("ripple"), caps = document.querySelectorAll(".cap"), rail = document.querySelectorAll(".rail i"),
+        slides = document.querySelectorAll(".slide"), sbars = document.querySelectorAll(".sbars i"), intro = $("intro"), glow = $("glow");
+  const fsb = $("fsbars"); for (let k = 0; k < 48; k++) fsb.appendChild(document.createElement("i"));
+  const fsBars = fsb.querySelectorAll("i"), islBars = isl.querySelectorAll(".bars i"), trays = document.querySelectorAll(".tray b");
+
+  function fit() {
+    const wide = innerWidth > 900;
+    const aw = wide ? innerWidth - 330 - 48 - 80 : innerWidth - 32;
+    const ah = wide ? innerHeight - 110 : innerHeight - 70 - 20 - 170 - 18;
+    const s = Math.max(.1, Math.min(aw / 1280, ah / 720));
+    stage.style.transform = "scale(" + s + ")";
+    const box = $("stagebox"); box.style.width = 1280 * s + "px"; box.style.height = 720 * s + "px";
+  }
+  addEventListener("resize", fit); fit();
+
+  // rozdziały: [od, do]
+  const CH = [[.05, .15], [.15, .24], [.24, .33], [.33, .42], [.42, .50], [.50, .66], [.66, .80], [.80, .96]];
+  let lastSong = -1;
+
+  function progress() {
+    const sc = $("scroller"), r = sc.getBoundingClientRect();
+    return clamp(-r.top / (sc.offsetHeight - innerHeight));
+  }
+
+  function render(force) {
+    const p = progress();
+
+    // wstęp
+    intro.style.opacity = 1 - seg(p, 0, .04);
+    $("screen").style.opacity = .35 + .65 * seg(p, 0, .05);
+    glow.style.opacity = .6 + .4 * seg(p, 0, .05);
+
+    // wyspa: pojawia się, rozwija, wraca do małej
+    const appear = back(seg(p, .06, .11));
+    const open = ease(seg(p, .175, .205)) * (1 - ease(seg(p, .425, .455)));
+    const w = lerp(270, 560, open), h = lerp(56, 214, open);
+    let shift = 0;
+    const g = seg(p, .35, .40);                                   // gest w bok
+    if (g > 0 && g < 1) shift = Math.sin(g * Math.PI) * -90;
+    isl.style.width = w + "px"; isl.style.height = h + "px"; isl.style.marginLeft = (-w / 2 + shift) + "px";
+    isl.style.borderRadius = lerp(28, 34, open) + "px";
+    isl.style.transform = "scale(" + appear + ")";
+    isl.style.opacity = clamp(appear) * (1 - seg(p, .66, .69));
+    mini.style.opacity = 1 - clamp(open * 2.2);
+    full.style.opacity = clamp(open * 1.6 - .6);
+
+    // utwór
+    const si = p > .375 ? 1 : 0, S = SONGS[lang][si];
+    if (si !== lastSong || force) {
+      lastSong = si;
+      $("miniT").textContent = $("fT").textContent = $("fsT").textContent = S.t;
+      $("fA").textContent = $("fsA").textContent = S.a;
+      isl.querySelectorAll(".art").forEach(a => a.style.setProperty("--c", S.c));
+      $("vlabel").style.setProperty("--c", S.c);
+      lyr.innerHTML = S.l.split(" ").map(x => "<w>" + x + "</w>").join(" ");
+    }
+    const words = lyr.querySelectorAll("w"), lit = si === 0 ? Math.floor(seg(p, .245, .325) * (words.length + .99)) : 0;
+    words.forEach((x, k) => x.classList.toggle("on", k < lit));
+    const secs = si === 0 ? 40 + p * 520 : (p - .375) * 900;
+    $("cur").textContent = Math.floor(secs / 60) + ":" + String(Math.floor(secs % 60)).padStart(2, "0");
+    $("bar").style.width = clamp(secs / 204) * 100 + "%";
+
+    // kursor: podjeżdża do wyspy i klika, potem pstryka w bok
+    let cx = 980, cy = 560, cOp = 0;
+    const m1 = ease(seg(p, .14, .17));
+    if (p > .13 && p < .23) { cOp = seg(p, .13, .145) * (1 - seg(p, .21, .23)); cx = lerp(980, 690, m1); cy = lerp(560, 612, m1); }
+    if (p > .33 && p < .42) { cOp = seg(p, .33, .345) * (1 - seg(p, .405, .42)); cx = 720 + (g > 0 ? -150 * ease(g) : 0); cy = 560; }
+    cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px";
+    const rp = seg(p, .17, .19);
+    ripple.style.left = "694px"; ripple.style.top = "616px";
+    ripple.style.opacity = rp > 0 && rp < 1 ? 1 - rp : 0; ripple.style.transform = "scale(" + (.3 + rp * 1.2) + ")";
+
+    // lupa przy zegarze
+    const ln = back(seg(p, .43, .46)) * (1 - seg(p, .49, .51));
+    lens.style.transform = "scale(" + Math.max(0, ln) + ")"; lens.style.opacity = clamp(ln * 3);
+
+    // okno Mojej muzyki
+    const li = ease(seg(p, .50, .545)), lo = ease(seg(p, .64, .675));
+    lib.style.opacity = li * (1 - lo);
+    lib.style.transform = "translateY(" + (1 - li) * 520 + "px) scale(" + (1 - lo * .08) + ")";
+    const tab = p < .57 ? 0 : p < .61 ? 1 : 2;
+    libImgs.forEach((im, k) => im.classList.toggle("on", k === tab));
+
+    // pełny ekran
+    const fi = ease(seg(p, .665, .70)), fo = ease(seg(p, .78, .81));
+    fs.style.opacity = fi * (1 - fo);
+    fs.style.transform = "scale(" + (1.06 - fi * .06) + ")";
+    $("vinyl").style.transform = "rotate(" + (p * 2600) + "deg) scale(" + (.8 + fi * .2) + ")";
+
+    // Wrapped
+    const ph = ease(seg(p, .80, .835)), po = ease(seg(p, .955, .99));
+    phone.style.transform = "translateX(" + ((1 - ph) * 520 + po * 520) + "px) rotate(" + ((1 - ph) * 8) + "deg)";
+    phone.style.opacity = clamp(ph * 2) * (1 - po);
+    dim.style.opacity = ph * (1 - po) * .9;
+    const sp = seg(p, .835, .955) * 4, sI = Math.min(3, Math.floor(sp));
+    slides.forEach((s, k) => s.classList.toggle("on", k === sI));
+    sbars.forEach((b, k) => b.style.width = clamp(sp - k) * 100 + "%");
+
+    // podpisy i kropki
+    let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k; });
+    caps.forEach((c, k) => c.classList.toggle("on", k === ch));
+    rail.forEach((r, k) => r.classList.toggle("on", k === ch));
+  }
+
+  // ---------- ciągłe animacje (słupki, korektor) ----------
+  let t0 = performance.now();
+  function loop(now) {
+    const t = (now - t0) / 1000, p = progress(), playing = p > .08;
+    const lv = k => playing ? .25 + .75 * Math.abs(Math.sin(t * (3.1 + k * .7) + k * 1.9) * Math.sin(t * 1.3 + k)) : .15;
+    islBars.forEach((b, k) => b.style.height = (5 + lv(k % 4) * 19) + "px");
+    trays.forEach((b, k) => b.style.height = (18 + lv(k) * 82) + "%");
+    if (fs.style.opacity > 0) fsBars.forEach((b, k) => b.style.height = (10 + 110 * Math.abs(Math.sin(t * 2.4 + k * .45) * Math.cos(t * 1.1 + k * .2))) + "px");
+    requestAnimationFrame(loop);
+  }
+
+  // zegar
+  const clk = () => { const d = new Date(); $("clk").innerHTML = d.toLocaleTimeString(lang === "pl" ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit" }) + "<br>" + d.toLocaleDateString(lang === "pl" ? "pl-PL" : "en-GB"); };
+  clk(); setInterval(clk, 30000);
+
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); } }, { passive: true });
+
+  // bezpośredni link do instalatora
+  fetch("https://api.github.com/repos/MichaelSzczerbowski/Isabelle/releases/latest").then(r => r.ok ? r.json() : null).then(rel => {
+    const exe = rel && (rel.assets || []).find(a => /Setup\.exe$/i.test(a.name));
+    if (exe) $("dl").href = exe.browser_download_url;
+  }).catch(() => {});
+
+  applyLang();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
