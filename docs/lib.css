@@ -1,0 +1,87 @@
+/* Wierna makieta okna „Moja muzyka” (LibraryWindow) – rysowana w HTML, w pikselach okna 1156×819 */
+.lm-fit{position:relative;width:100%;aspect-ratio:1156/819}
+.lm{position:absolute;left:0;top:0;width:1156px;height:819px;transform-origin:0 0;border-radius:36px;overflow:hidden;color:#fff;
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-align:left;line-height:1.25;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.18) inset}
+.lm *{box-sizing:border-box}
+.lm-bg{position:absolute;inset:-20%;filter:blur(90px);background:
+  radial-gradient(40% 45% at 20% 20%,var(--lm-c1,#8a6a55),transparent 70%),
+  radial-gradient(45% 50% at 85% 30%,var(--lm-c2,#5e5a49),transparent 70%),
+  radial-gradient(50% 50% at 40% 90%,var(--lm-c3,#6a4a44),transparent 70%),var(--lm-c0,#3b3330)}
+.lm-ov{position:absolute;inset:0;background:rgba(8,8,12,.38)}
+.lm-sheen{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 35%,transparent 60%)}
+.lm-vig{position:absolute;inset:0;background:radial-gradient(closest-side,transparent 55%,rgba(0,0,0,.3))}
+.lm-snow{position:absolute;inset:0}
+.lm-snow i{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.75)}
+.lm-head{position:absolute;left:33px;right:35px;top:27px;height:38px;display:flex;align-items:center}
+.lm-h1{font-size:30px;font-weight:700;flex:1}
+.lm-tabs{display:flex;gap:6px}
+.lm-tab{height:38px;padding:0 20px;border-radius:19px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:15px;font-weight:600}
+.lm-tab.on{background:#fff;color:#111}
+.lm-x{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;margin-left:17px}
+.lm-view{position:absolute;inset:0;opacity:0;transition:opacity .45s}
+.lm-view.on{opacity:1}
+.lm-cov{background:var(--c);position:relative;overflow:hidden}
+.lm-cov::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 45%)}
+/* strona główna */
+.lm-greet{position:absolute;left:33px;top:94px;font-size:32px;font-weight:700}
+.lm-quick{position:absolute;left:33px;top:149px;display:flex;gap:13px}
+.lm-qc{width:350px;height:70px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;overflow:hidden;font-size:16px;font-weight:600}
+.lm-qc .lm-cov{width:70px;height:70px;margin-right:15px;flex:none;display:grid;place-items:center}
+.lm-sec{position:absolute;left:33px;font-size:24px;font-weight:700}
+.lm-artists{position:absolute;left:33px;top:312px;display:flex;gap:34px}
+.lm-ar{width:175px;text-align:center}
+.lm-ar .lm-cov{width:175px;height:175px;border-radius:50%}
+.lm-ar b{display:block;font-size:16px;font-weight:600;margin-top:12px}
+.lm-ar span{font-size:13.5px;color:rgba(255,255,255,.65)}
+.lm-tiles{position:absolute;left:33px;display:flex;gap:21px}
+.lm-tile{width:188px}
+.lm-tile .lm-cov{width:188px;height:188px;border-radius:12px}
+.lm-tile b{display:block;font-size:15px;font-weight:600;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm-tile span{font-size:13px;color:rgba(255,255,255,.65)}
+/* radio */
+.lm-side{position:absolute;left:33px;top:86px;width:228px}
+.lm-side h4{font-size:17px;font-weight:700;margin:0 0 12px 12px}
+.lm-si{height:43px;border-radius:12px;display:flex;align-items:center;padding-left:12px;font-size:16px;font-weight:600}
+.lm-si.on{background:rgba(255,255,255,.13)}
+.lm-lab{font-size:14px;color:rgba(255,255,255,.6);margin:12px 0 4px 12px}
+.lm-search{position:absolute;left:283px;right:35px;top:86px;height:45px;border-radius:22px;background:rgba(255,255,255,.1);display:flex;align-items:center;padding-left:18px;gap:12px;font-size:15.5px;color:rgba(255,255,255,.5)}
+.lm-big{position:absolute;left:283px;top:190px;font-size:30px;font-weight:700}
+.lm-row2{position:absolute;left:283px;right:35px;display:flex;justify-content:space-between;align-items:baseline}
+.lm-row2 b{font-size:24px;font-weight:700}.lm-row2 span{font-size:15px;color:rgba(255,255,255,.7)}
+.lm-st{position:absolute;width:140px}
+.lm-st .lm-logo{width:140px;height:140px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:34px;letter-spacing:-1px}
+.lm-st b{display:block;font-size:15.5px;font-weight:600;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm-st span{font-size:13px;color:rgba(255,255,255,.65);white-space:nowrap}
+/* biblioteka */
+.lm-lib h4{font-size:18px}
+.lm-li{height:66px;border-radius:12px;display:flex;align-items:center;padding-left:8px;gap:14px}
+.lm-li.on{background:rgba(255,255,255,.13)}
+.lm-li .lm-ic{width:50px;height:50px;border-radius:10px;background:rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset;display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
+.lm-li .lm-ic::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 50%)}
+.lm-li .lm-ic svg{width:24px;height:24px;fill:none;stroke:var(--lm-acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative}
+.lm-li b{display:block;font-size:16.5px;font-weight:600;white-space:nowrap}
+.lm-li.on b{color:var(--lm-acc)}
+.lm-li span{font-size:13px;color:rgba(255,255,255,.6);white-space:nowrap}
+.lm-hero{position:absolute;left:278px;top:86px;display:flex;align-items:center;gap:26px}
+.lm-hero .lm-cov{width:160px;height:160px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.lm-hero small{font-size:13px;font-weight:700;letter-spacing:.6px}
+.lm-hero h3{font-size:44px;font-weight:700;margin:6px 0 10px;letter-spacing:-.5px}
+.lm-hero p{font-size:15px;color:rgba(255,255,255,.7)}
+.lm-acts{position:absolute;left:278px;right:35px;top:266px;height:62px;display:flex;align-items:center;gap:26px}
+.lm-play{width:62px;height:62px;border-radius:50%;background:var(--lm-acc);display:grid;place-items:center}
+.lm-acts svg{fill:#fff}
+.lm-pill{height:42px;padding:0 20px;border-radius:21px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:15px;font-weight:600;margin-left:auto}
+.lm-sbox{width:312px;height:42px;border-radius:21px;background:rgba(255,255,255,.1);display:flex;align-items:center;padding-left:18px;font-size:15px;color:rgba(255,255,255,.5);margin-left:-14px}
+.lm-th{position:absolute;left:278px;right:35px;top:352px;height:28px;display:grid;grid-template-columns:42px 70px 1fr .7fr 100px;align-items:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:.4px;border-bottom:1px solid rgba(255,255,255,.12)}
+.lm-tr{position:absolute;left:278px;right:35px;height:66px;display:grid;grid-template-columns:42px 70px 1fr .7fr 100px;align-items:center;border-radius:10px}
+.lm-tr.on{background:rgba(255,255,255,.1)}
+.lm-tr .n{font-size:15px;color:rgba(255,255,255,.7);padding-left:18px}
+.lm-tr .lm-cov{width:50px;height:50px;border-radius:6px}
+.lm-tr b{display:block;font-size:16.5px;font-weight:600}
+.lm-tr.on b{color:var(--lm-acc)}
+.lm-tr span{font-size:14px;color:rgba(255,255,255,.65)}
+.lm-tr .al{font-size:15px;color:rgba(255,255,255,.8)}
+.lm-tr .tm{display:flex;align-items:center;justify-content:flex-end;gap:16px;padding-right:22px;font-size:15px;color:rgba(255,255,255,.8)}
+.lm-ok{width:22px;height:22px;border-radius:50%;background:var(--lm-acc);display:grid;place-items:center}
+.lm-li .lm-ic.lm-cov{background:var(--c);box-shadow:none}

@@ -14,6 +14,8 @@
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="island.css">
 <script src="island.js"></script>
+<link rel="stylesheet" href="lib.css">
+<script src="lib.js"></script>
 <style>
   :root{
     --bg:#0c0a0b; --text:#fff; --sub:rgba(255,255,255,.64); --faint:rgba(255,255,255,.4);
@@ -147,8 +149,7 @@
   .show{display:grid;grid-template-columns:1fr 300px;gap:36px;align-items:center}
   .shot{position:relative;aspect-ratio:1156/819}
   .shot::before{content:"";position:absolute;inset:8% 6%;background:var(--grad);filter:blur(70px);opacity:.35;z-index:-1}
-  .shot img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(.98);transition:opacity .45s,transform .45s;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
-  .shot img.on{opacity:1;transform:none}
+  .shot #libBox{filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
   .side h3{font-size:24px;letter-spacing:-.4px;margin-bottom:10px}
   .side p{color:var(--sub);margin-bottom:16px}
   .side ul{list-style:none;display:grid;gap:10px}
@@ -311,11 +312,7 @@
       <button class="tab" role="tab" aria-selected="false" data-i="2" data-t="tab2">Library</button>
     </div>
     <div class="show rv">
-      <div class="shot">
-        <img class="on" src="img/home.webp" alt="Isabelle home page" loading="lazy" width="1156" height="819">
-        <img src="img/radio.webp" alt="Radio in Isabelle" loading="lazy" width="1156" height="819">
-        <img src="img/files.webp" alt="File library in Isabelle" loading="lazy" width="1156" height="819">
-      </div>
+      <div class="shot"><div id="libBox" role="img" aria-label="Isabelle – My music"></div></div>
       <div class="side">
         <div class="pane on" data-t="pane0"><h3>Music for right now</h3><p>The home page arranges itself around you.</p>
           <ul><li>Mixes for the time of day</li><li>Your artists and their new releases</li><li>Forgotten gems from your library</li><li>Search like Spotify (Ctrl+F)</li></ul></div>
@@ -504,6 +501,7 @@
 
   const $ = id => document.getElementById(id);
   const islHost = $("islHost"), desk = $("desk"), ISL = IslandMock(islHost);
+  window.LIB = LibMock($("libBox"), { lang });
   let i = 0, pos = 0, userTouched = false, openT = 0, lyrT = 0, openedAt = 0;
 
   function applyLang() {
@@ -515,7 +513,7 @@
     islHost.setAttribute("aria-label", u.islandLabel);
     $("ver").innerHTML = (version ? "<b>" + u.ver + version + "</b> · " : "") + u.meta;
     if (STORE_LIVE && $("soon")) $("soon").remove();
-    ISL.setSong(SONGS[lang][i]); clk();
+    ISL.setSong(SONGS[lang][i]); clk(); if (window.LIB) LIB.setLang(lang);
   }
   $("lang").onclick = () => {
     lang = lang === "en" ? "pl" : "en";
@@ -576,12 +574,12 @@
   setInterval(clk, 30000);
 
   // zakładki z oknami
-  const tabs = document.querySelectorAll(".tab"), imgs = document.querySelectorAll(".shot img"), panes = document.querySelectorAll(".side .pane");
+  const tabs = document.querySelectorAll(".tab"), panes = document.querySelectorAll(".side .pane");
   let autoTabs = true, cur = 0;
   function sel(n) {
     cur = n;
     tabs.forEach((t, k) => t.setAttribute("aria-selected", k === n));
-    imgs.forEach((im, k) => im.classList.toggle("on", k === n));
+    LIB.setView(n);
     panes.forEach((p, k) => p.classList.toggle("on", k === n));
   }
   tabs.forEach(t => t.onclick = () => { autoTabs = false; sel(+t.dataset.i); });

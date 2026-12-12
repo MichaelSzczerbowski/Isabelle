@@ -10,6 +10,8 @@
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="island.css">
 <script src="island.js"></script>
+<link rel="stylesheet" href="lib.css">
+<script src="lib.js"></script>
 <style>
   :root{--bg:#0c0a0b;--sub:rgba(255,255,255,.64);--faint:rgba(255,255,255,.4);--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);
     --a1:#ff7a59;--a2:#ff4f8b;--a3:#8b6cff;--grad:linear-gradient(100deg,var(--a1),var(--a2) 50%,var(--a3))}
@@ -200,11 +202,7 @@
 
       <div class="pad" id="pad"><i class="trail" id="trail"></i><i class="f" id="f1"></i><i class="f" id="f2"></i></div>
 
-      <div class="lib" id="lib">
-        <img class="on" src="img/home.webp" alt="">
-        <img src="img/radio.webp" alt="">
-        <img src="img/files.webp" alt="">
-      </div>
+      <div class="lib" id="lib"><div id="libBox"></div></div>
 
       <div class="fs" id="fs">
         <div class="fsbg" id="fsbg"></div><div class="fsbg2"></div>
@@ -297,12 +295,12 @@
     $("lang").textContent = lang === "pl" ? "EN" : "PL";
     $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
     $("wArt").textContent = SONGS[lang][0].artist; $("wSong").textContent = SONGS[lang][0].title;
-    lastSong = -1; lastCh = -2; clk();
+    lastSong = -1; lastCh = -2; clk(); if (typeof LIB !== "undefined") { LIB.setLang(lang); lastTab = -1; }
   }
   $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
 
   const stage = $("stage"), cam = $("cam"), islHost = $("islHost"), ISL = IslandMock(islHost),
-        lib = $("lib"), libImgs = lib.querySelectorAll("img"), fs = $("fs"), phone = $("phone"), dim = $("dim"),
+        lib = $("lib"), LIB = LibMock($("libBox"), { lang }), fs = $("fs"), phone = $("phone"), dim = $("dim"),
         cursor = $("cursor"), ripple = $("ripple"), pad = $("pad"), caps = document.querySelectorAll(".cap"), rail = document.querySelectorAll(".rail i"),
         slides = document.querySelectorAll(".slide"), sbars = document.querySelectorAll(".sbars i"), intro = $("intro"), glow = $("glow"), screen = $("screen");
   const fsb = $("fsbars"); for (let k = 0; k < 56; k++) fsb.appendChild(document.createElement("i"));
@@ -333,7 +331,7 @@
   const CH = [[.05, .15], [.15, .24], [.24, .33], [.33, .42], [.42, .50], [.50, .66], [.66, .80], [.80, .96]];
   const scroller = $("scroller");
   const target = () => clamp(-scroller.getBoundingClientRect().top / (scroller.offsetHeight - innerHeight));
-  let sp = target(), t0 = performance.now(), lastCh = -2;
+  let sp = target(), t0 = performance.now(), lastCh = -2, lastTab = -1;
 
   function frame(now) {
     const t = (now - t0) / 1000;
@@ -407,7 +405,7 @@
     lib.style.opacity = clamp(li * 1.5) * (1 - lo);
     lib.style.transform = "translateY(" + (1 - li) * 260 + "px) scale(" + (lerp(.25, 1, li) - lo * .06) + ")";
     const tab = p < .568 ? 0 : p < .608 ? 1 : 2;
-    libImgs.forEach((im, k) => im.classList.toggle("on", k === tab));
+    if (tab !== lastTab) { lastTab = tab; LIB.setView([0, 1, 2][tab]); }
 
     const fi = ease(seg(p, .665, .70)), fo = ease(seg(p, .78, .81));
     fs.style.opacity = fi * (1 - fo);
