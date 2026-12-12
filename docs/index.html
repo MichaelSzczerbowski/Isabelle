@@ -282,8 +282,7 @@
   <h2 data-t="e1">That's Isabelle.</h2>
   <p data-t="e2">Free, no ads, no account. Windows 10 and 11.</p>
   <div class="btns">
-    <a class="btn p" id="dl" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest" data-t="e3">Download for Windows</a>
-    <a class="btn gh" id="store" href="https://apps.microsoft.com/detail/9NBN7H1RFQ94"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>Microsoft Store <span class="soon" id="soon" data-t="soon">soon</span></a>
+    <a class="btn p" id="dl" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest"><span data-t="e3">Download for Windows</span></a>
   </div>
   <nav class="foot">
     <a href="privacy.html" data-t="f1">Privacy</a>
@@ -355,11 +354,11 @@
       el.innerHTML = small ? el.dataset.full.split(/(?<=[.!?])\s/)[0] : el.dataset.full;
     });
   }
-  // gdy Isabelle będzie w Microsoft Store, zmień na true – zniknie plakietka „soon / wkrótce”
+  // gdy Isabelle będzie w Microsoft Store, zmień na true – przyciski „Pobierz” poprowadzą do Store’a, a ten na dole dostanie logo Microsoftu
   const STORE_LIVE = false;
   const STORE_URL = "https://apps.microsoft.com/detail/9NBN7H1RFQ94";
   // przyciski „Pobierz”: do czasu Store'a – instalator z GitHuba, potem – Microsoft Store
-  if (STORE_LIVE) { document.getElementById("soon").remove(); ["topdl", "dl"].forEach(id => document.getElementById(id).href = STORE_URL); }
+  if (STORE_LIVE) { ["topdl", "dl"].forEach(id => document.getElementById(id).href = STORE_URL); document.getElementById("dl").insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>'); }
   function applyLang() {
     const d = lang === "pl" ? PL : EN;
     document.documentElement.lang = lang;
