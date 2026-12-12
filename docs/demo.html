@@ -163,12 +163,18 @@
   .btn.gh{border:1px solid var(--line);background:var(--glass)}
 
   @media (max-width:900px){
-    .sticky{flex-direction:column-reverse;gap:18px;padding:70px 16px 20px;justify-content:center}
-    .caps{width:100%;height:170px;align-self:auto}
-    .cap{top:auto;bottom:0;transform:none}
-    .cap h2{font-size:24px}.cap p{font-size:14.5px}
+    .sticky{flex-direction:column-reverse;gap:16px;padding:64px 0 18px;justify-content:center}
+    .stagebox{overflow:hidden}
+    .stage{border-radius:18px}
+    .caps{width:auto;height:118px;align-self:stretch;margin:0 20px}
+    .cap{top:0;bottom:auto;transform:none}
+    .cap .n{font-size:11.5px;margin-bottom:6px}
+    .cap h2{font-size:23px;margin-bottom:6px}.cap p{font-size:14.5px}
     .rail{display:none}
+    .intro h1{font-size:48px}
   }
+  .soon{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--grad);color:#fff;margin-left:4px}
+  .btn svg{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -242,6 +248,7 @@
   <p data-t="e2">Free, no ads, no account. Windows 10 and 11.</p>
   <div class="btns">
     <a class="btn p" id="dl" href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest" data-t="e3">Download for Windows</a>
+    <a class="btn gh" id="store" href="https://apps.microsoft.com/detail/9NBN7H1RFQ94"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>Microsoft Store <span class="soon" id="soon" data-t="soon">soon</span></a>
     <a class="btn gh" href="index.html" data-t="e4">Back to the website</a>
   </div>
 </section>
@@ -269,7 +276,7 @@
     idleT: "Bez ruchu myszy",
     cap6: '<div class="n g">08 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
     np: "Teraz gra", wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
-    e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę",
+    e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę", soon: "wkrótce",
   };
   const EN = {}; document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
   const COV1 = "radial-gradient(circle at 28% 30%,#ffc7a8 0,transparent 32%),radial-gradient(circle at 75% 80%,#5b3cc4 0,transparent 55%),linear-gradient(135deg,#ff7a59,#c2417e 60%,#3b2a7a)";
@@ -291,6 +298,17 @@
   let lang = "en";
   try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
   let lastSong = -1;
+  // na telefonie pod pulpitem tylko tytuł i pierwsze zdanie opisu
+  function shortCaps() {
+    const small = innerWidth <= 900;
+    document.querySelectorAll(".cap p").forEach(el => {
+      if (!el.dataset.full || el.dataset.lang !== lang) { el.dataset.full = el.innerHTML; el.dataset.lang = lang; }
+      el.innerHTML = small ? el.dataset.full.split(/(?<=[.!?])\s/)[0] : el.dataset.full;
+    });
+  }
+  // gdy Isabelle będzie w Microsoft Store, zmień na true – zniknie plakietka „soon / wkrótce”
+  const STORE_LIVE = false;
+  if (STORE_LIVE) document.getElementById("soon").remove();
   function applyLang() {
     const d = lang === "pl" ? PL : EN;
     document.documentElement.lang = lang;
@@ -300,6 +318,7 @@
     $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
     if (typeof WR !== "undefined") WR.setLang(lang);
     if (typeof DESK !== "undefined") { DESK.render(); trays = document.querySelectorAll(".tray b"); }
+    shortCaps();
     lastSong = -1; lastCh = -2; clk(); if (typeof LIB !== "undefined") { LIB.setLang(lang); lastTab = -1; }
   }
   $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
@@ -314,13 +333,22 @@
   let trays = document.querySelectorAll(".tray b");
   const ISCALE = 1.45; islHost.style.left = "0"; islHost.style.transform = "translate(640px,0) scale(" + ISCALE + ")";
 
+  // na telefonie pulpit jest większy niż ekran (lepiej widać), a kadr przesuwa się za akcją
+  let SC = 1, MOB = false, panX = 640, panTarget = 640;
   function fit() {
     const wide = innerWidth > 900;
-    const aw = wide ? innerWidth - 330 - 48 - 80 : innerWidth - 32;
-    const ah = wide ? innerHeight - 110 : innerHeight - 70 - 20 - 170 - 18;
-    const s = Math.max(.1, Math.min(aw / 1280, ah / 720));
-    stage.style.transform = "scale(" + s + ")";
-    const box = $("stagebox"); box.style.width = 1280 * s + "px"; box.style.height = 720 * s + "px";
+    MOB = !wide;
+    const box = $("stagebox");
+    if (wide) {
+      SC = Math.max(.1, Math.min((innerWidth - 330 - 48 - 80) / 1280, (innerHeight - 110) / 720));
+      box.style.width = 1280 * SC + "px";
+    } else {
+      SC = Math.max(.1, Math.min(innerWidth * 1.7 / 1280, (innerHeight - 64 - 18 - 118 - 16 - 20) / 720));
+      box.style.width = Math.min(innerWidth, 1280 * SC) + "px";
+    }
+    box.style.height = 720 * SC + "px";
+    stage.style.transform = "scale(" + SC + ")";
+    if (typeof shortCaps === "function" && document.querySelector(".cap p")) shortCaps();
   }
   addEventListener("resize", fit); fit();
 
@@ -359,6 +387,15 @@
     const tx = clamp(640 - fx * z, 1280 - 1280 * z, 0), ty = clamp(360 - fy * z, 720 - 720 * z, 0);
     cam.style.transformOrigin = "0 0";
     cam.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + z + ")";
+    if (MOB) {
+      let want = 640;
+      if (ns >= 0) want = Math.max(200, Math.min(1080, panTarget));
+      else if (p > .69 && p < .80) want = 440;
+      else if (p >= .80) want = 980;
+      panX += (want - panX) * .08;
+      const bw = $("stagebox").clientWidth, ox = clamp(bw / 2 - panX * SC, bw - 1280 * SC, 0);
+      stage.style.transform = "translate(" + ox + "px,0) scale(" + SC + ")";
+    }
 
     const si = p > .372 ? 1 : 0;
     let S = SONGS[lang][si], songKey = si;
@@ -415,6 +452,7 @@
         dcx = lerp(d.drop[0], nx ? nx.from[3] : d.drop[0], m); dcy = lerp(d.drop[1], nx ? nx.from[4] : d.drop[1], m);
       }
     }
+    panTarget = hx;
     ISL.render({ open, lyrics: lyricsOn, pos: secs, line: si === 0 ? seg(p, .255, .33) * 3.999 : 0, playing: p > .085, t, x: shift, press,
                  vert, opacity: clamp(appear * 1.5) * gOp * (1 - seg(p, .50, .53)) });
     islHost.style.transform = "translate(" + hx + "px," + hy + "px) scale(" + (ISCALE * Math.max(.001, appear)) + ")";
