@@ -92,26 +92,31 @@
   .lib img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s,transform .45s;transform:scale(.985)}
   .lib img.on{opacity:1;transform:none}
 
-  .fs{position:absolute;inset:0;z-index:9;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:80px;padding-bottom:60px;background:#0a0809}
-  .fsbg{position:absolute;inset:-10%;background:var(--c);filter:blur(80px) saturate(1.2);opacity:.45}
-  .fsbg2{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,rgba(20,10,18,.3),#0a0809 85%)}
-  .deck{position:relative;width:380px;height:380px;flex:none}
-  .vinyl{position:absolute;inset:0;border-radius:50%;
-    background:repeating-radial-gradient(circle at 50% 50%,#0d0d0d 0 1.5px,#1c1c1c 1.5px 3px);box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
-  .shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 30deg,rgba(255,255,255,.1) 45deg,transparent 60deg 210deg,rgba(255,255,255,.08) 225deg,transparent 240deg)}
-  .label{position:absolute;inset:31%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 4px rgba(0,0,0,.25)}
-  .label::after{content:"";position:absolute;inset:45%;border-radius:50%;background:#0a0809}
-  .arm{position:absolute;right:-34px;top:-18px;width:26px;height:250px;transform-origin:13px 13px;z-index:2}
-  .arm::before{content:"";position:absolute;left:4px;top:0;width:18px;height:18px;border-radius:50%;background:#bbb;box-shadow:0 0 0 5px #333}
-  .arm::after{content:"";position:absolute;left:10px;top:12px;width:6px;height:220px;border-radius:3px;background:linear-gradient(#ddd,#999)}
-  .arm i{position:absolute;left:3px;bottom:-6px;width:20px;height:34px;border-radius:4px;background:#222;border:1px solid #555}
-  .fsmeta{position:relative;max-width:360px}
-  .fsmeta small{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--sub)}
-  .fsmeta b{display:block;font-size:46px;letter-spacing:-1.2px;line-height:1.05;margin:8px 0 6px}
-  .fsmeta span{color:var(--sub);font-size:19px}
-  .fsmeta .lyr2{margin-top:22px;font-size:20px;font-weight:650;color:rgba(255,255,255,.9)}
-  .fsbars{position:absolute;left:0;right:0;bottom:0;height:130px;display:flex;align-items:flex-end;gap:5px;padding:0 40px}
-  .fsbars i{flex:1;border-radius:5px 5px 0 0;background:var(--grad);background-size:100% 130px;opacity:.9}
+  /* tryb pełnoekranowy jak w FullscreenPlayer (wymiary z 1920×1080 przeliczone na 1280×720) */
+  .fs{position:absolute;inset:0;z-index:9;overflow:hidden;background:#000;opacity:0}
+  .fsbg{position:absolute;left:50%;top:50%;width:1540px;height:1540px;margin:-770px 0 0 -770px;background:var(--c);filter:blur(70px) saturate(1.15)}
+  .fsbg.b2{opacity:.55}
+  .fsdim{position:absolute;inset:0;background:rgba(0,0,0,.47)}
+  .fsc{position:absolute;left:60px;right:60px;top:47px;bottom:47px;display:grid;grid-template-columns:1fr 1.25fr;align-items:center}
+  .fsl{display:flex;flex-direction:column;align-items:center;justify-self:center;width:330px}
+  .fsart{width:330px;height:330px;border-radius:15px;background:var(--c);position:relative;overflow:hidden;box-shadow:0 11px 40px rgba(0,0,0,.5)}
+  .fsart::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 45%)}
+  .fsl b{align-self:stretch;font-size:27px;font-weight:700;margin-top:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fsl .ar{align-self:stretch;font-size:17px;color:rgba(255,255,255,.72);margin-top:3px}
+  .fstrack{align-self:stretch;height:4px;border-radius:2px;background:rgba(255,255,255,.24);margin-top:22px;overflow:hidden}
+  .fstrack i{display:block;height:100%;background:#fff;border-radius:2px}
+  .fstimes{align-self:stretch;display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.6);margin-top:4px;font-variant-numeric:tabular-nums}
+  .fsbtns{display:flex;align-items:center;gap:16px;margin-top:12px}
+  .fsbtns span{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .fsbtns span.pp{width:51px;height:51px;background:#fff}
+  .fsbtns svg{fill:#fff}.fsbtns .pp svg{fill:#000}
+  .fsr{position:relative;height:100%;margin-left:53px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+  .fslines{position:absolute;left:0;right:0;top:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .fslines div{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:15px;opacity:.28;transition:opacity .4s}
+  .fslines div.on{opacity:1}
+  .idle{position:absolute;z-index:21;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(20,18,24,.85);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:13px;font-weight:600;white-space:nowrap;opacity:0}
+  .idle svg{width:15px;height:15px;fill:none;stroke:#ff8a66;stroke-width:2;stroke-linecap:round}
+  .idle b{font-variant-numeric:tabular-nums;color:#ff8a66}
   .dots{position:absolute;inset:0;pointer-events:none}
   .dots i{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:#fff}
 
@@ -182,7 +187,7 @@
       <div class="cap" data-t="cap2"><div class="n g">03 · Lyrics</div><h2>Sing along, word by word</h2><p>Tap the lyrics chip and the island grows. Synced lines scroll by, and the current one fills in word by word.</p></div>
       <div class="cap" data-t="cap3"><div class="n g">04 · Gestures</div><h2>Flick to skip</h2><p>Flick the island sideways – or swipe with two fingers on a touchpad – and the next song starts.</p></div>
       <div class="cap" data-t="cap4"><div class="n g">05 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
-      <div class="cap" data-t="cap5"><div class="n g">06 · Full screen</div><h2>Turn your PC into a record player</h2><p>One shortcut and the screen fills with a spinning vinyl and a visualizer – perfect for a party or a quiet evening.</p></div>
+      <div class="cap" data-t="cap5"><div class="n g">06 · Music screensaver</div><h2>Step away – your screen keeps the music going</h2><p>When music is playing and the mouse hasn't moved for a few minutes, Isabelle fills the screen with the cover and the lyrics. Move the mouse and you're back.</p></div>
       <div class="cap" data-t="cap6"><div class="n g">07 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
     </div>
 
@@ -196,12 +201,17 @@
       <div class="lib" id="lib"><div id="libBox"></div></div>
 
       <div class="fs" id="fs">
-        <div class="fsbg" id="fsbg"></div><div class="fsbg2"></div>
+        <div class="fsbg" id="fsbg1"></div><div class="fsbg b2" id="fsbg2"></div><div class="fsdim"></div>
         <div class="dots" id="dots"></div>
-        <div class="deck"><div class="vinyl" id="vinyl"><div class="label" id="vlabel"></div></div><div class="shine"></div><div class="arm" id="arm"><i></i></div></div>
-        <div class="fsmeta"><small data-t="np">Now playing</small><b id="fsT"></b><span id="fsA"></span><div class="lyr2" id="lyr2"></div></div>
-        <div class="fsbars" id="fsbars"></div>
+        <div class="fsc">
+          <div class="fsl"><div class="fsart" id="fsart"></div><b id="fsT"></b><span class="ar" id="fsA"></span>
+            <div class="fstrack"><i id="fsFill"></i></div><div class="fstimes"><span id="fsPos">0:00</span><span id="fsDur">0:00</span></div>
+            <div class="fsbtns"><span><svg width="13" height="13" viewBox="0 0 16 16"><path d="M16 0v16L4 8zM0 0h3v16H0z"/></svg></span><span class="pp"><svg width="17" height="20" viewBox="0 0 12 14"><path d="M0 0h4v14H0zM8 0h4v14H8z"/></svg></span><span><svg width="13" height="13" viewBox="0 0 16 16"><path d="M0 0v16l12-8zM13 0h3v16h-3z"/></svg></span></div>
+          </div>
+          <div class="fsr"><div class="fslines" id="fsLines"></div></div>
+        </div>
       </div>
+      <div class="idle" id="idle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="idleT">Mouse idle</span><b id="idleN">0:00</b></div>
 
       <div class="dim" id="dim"></div>
       <div class="persp"><div class="phone" id="phone">
@@ -253,7 +263,8 @@
     cap2: '<div class="n g">03 · Teksty</div><h2>Śpiewaj słowo po słowie</h2><p>Kliknij przycisk tekstu, a wyspa się powiększy. Linijki przewijają się same, a bieżąca wypełnia się słowo po słowie.</p>',
     cap3: '<div class="n g">04 · Gesty</div><h2>Pstryknij, żeby przewinąć</h2><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie – i leci następny utwór.</p>',
     cap4: '<div class="n g">05 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
-    cap5: '<div class="n g">06 · Pełny ekran</div><h2>Zamień komputer w gramofon</h2><p>Jeden skrót i cały ekran wypełnia kręcąca się płyta z wizualizacją – na imprezę albo spokojny wieczór.</p>',
+    cap5: '<div class="n g">06 · Wygaszacz z muzyką</div><h2>Odejdź od komputera – ekran dalej gra</h2><p>Gdy leci muzyka, a myszka leży bez ruchu przez kilka minut, Isabelle wypełnia ekran okładką i tekstem piosenki. Rusz myszką i wracasz do pracy.</p>',
+    idleT: "Bez ruchu myszy",
     cap6: '<div class="n g">07 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
     np: "Teraz gra", wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
     e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę",
@@ -265,11 +276,11 @@
     en: [{ title: "Night Shift", artist: "City After Rain", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
            lyrics: ["The city lights go out one by one", "and we're still at the same old stop", "night shift, nobody asks where to", "just the radio and you"] },
          { title: "Last Tram", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
-           lyrics: ["The last tram is running just for us", "headphones on, the whole world on pause"] }],
+           lyrics: ["The last tram is running just for us", "headphones on, the whole world on pause", "one more stop and then we're home", "the city sleeping in the window light"] }],
     pl: [{ title: "Nocna zmiana", artist: "Miasto po deszczu", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
            lyrics: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd", "tylko radio i ty"] },
          { title: "Ostatni tramwaj", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
-           lyrics: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie"] }],
+           lyrics: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie", "jeszcze jeden przystanek i dom", "miasto śpi w światłach okien"] }],
   };
   let lang = "en";
   try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
@@ -291,12 +302,10 @@
         lib = $("lib"), LIB = LibMock($("libBox"), { lang }), fs = $("fs"), phone = $("phone"), dim = $("dim"),
         cursor = $("cursor"), ripple = $("ripple"), pad = $("pad"), caps = document.querySelectorAll(".cap"), rail = document.querySelectorAll(".rail i"),
         WR = WrappedMock($("wcv"), { lang }), wfill = document.querySelectorAll("#story .wbars i"), intro = $("intro"), glow = $("glow"), screen = $("screen");
-  const fsb = $("fsbars"); for (let k = 0; k < 56; k++) fsb.appendChild(document.createElement("i"));
   const dotsBox = $("dots"), DOTS = [];
   for (let k = 0; k < 40; k++) { const d = document.createElement("i"); dotsBox.appendChild(d); DOTS.push({ el: d, x: Math.random() * 1280, y: Math.random() * 720, v: .2 + Math.random() * .8, s: .5 + Math.random() * 1.5 }); }
   const DESK = DesktopMock($("deskHost"), { fixed: true, lang: () => lang });
   let trays = document.querySelectorAll(".tray b");
-  const fsBars = fsb.querySelectorAll("i");
   const ISCALE = 1.45; islHost.style.transform = "scale(" + ISCALE + ")";
 
   function fit() {
@@ -345,8 +354,10 @@
     if (si !== lastSong) {
       lastSong = si;
       ISL.setSong(S);
-      $("fsT").textContent = S.title; $("fsA").textContent = S.artist; $("lyr2").textContent = S.lyrics[0];
-      document.querySelectorAll("#vlabel,#fsbg").forEach(a => a.style.setProperty("--c", S.cover));
+      $("fsT").textContent = S.title; $("fsA").textContent = S.artist;
+      $("fsDur").textContent = Math.floor(S.dur / 60) + ":" + String(S.dur % 60).padStart(2, "0");
+      $("fsLines").innerHTML = S.lyrics.concat(S.lyrics.slice(0, 2)).map(l => "<div>" + l + "</div>").join("");
+      document.querySelectorAll("#fsart,#fsbg1,#fsbg2").forEach(a => a.style.setProperty("--c", S.cover));
       screen.style.setProperty("--glowC", S.g.replace(".45", ".28"));
     }
     const appear = back(seg(p, .06, .105));
@@ -378,6 +389,11 @@
       cx = lerp(lerp(880, 862, a), 808, b); cy = lerp(lerp(360, 74, a), 74, b);
       cs = 1 - (bump(p, .566, .576) + bump(p, .606, .616)) * .18;
     }
+    if (p > .665 && p < .80) {
+      const wig = seg(p, .772, .79);
+      cOp = seg(p, .665, .672) * (1 - seg(p, .70, .705)) + (wig > 0 ? seg(p, .772, .776) * (1 - seg(p, .795, .80)) : 0);
+      cx = 740 + (wig > 0 ? Math.sin(wig * 14) * 60 * (1 - wig * .3) : 0); cy = 380 + (wig > 0 ? Math.cos(wig * 11) * 25 : 0); cs = 1;
+    }
     cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px"; cursor.style.transform = "scale(" + cs + ")";
     const clicks = [[.168, 659, 36], [.23, 785, 96], [.567, 866, 77], [.607, 812, 77]];
     let rOp = 0, rS = 1, rx = 0, ry = 0;
@@ -397,14 +413,24 @@
     const tab = p < .568 ? 0 : p < .608 ? 1 : 2;
     if (tab !== lastTab) { lastTab = tab; LIB.setView([0, 1, 2][tab]); }
 
-    const fi = ease(seg(p, .665, .70)), fo = ease(seg(p, .78, .81));
+    // wygaszacz: myszka stoi → licznik → pełny ekran z okładką i tekstem → ruch myszy go zamyka
+    const id = seg(p, .672, .685) * (1 - seg(p, .70, .71));
+    $("idle").style.opacity = id; $("idle").style.left = "770px"; $("idle").style.top = "395px";
+    const secs2 = Math.floor(seg(p, .675, .70) * 180);
+    $("idleN").textContent = Math.floor(secs2 / 60) + ":" + String(secs2 % 60).padStart(2, "0");
+    const fi = ease(seg(p, .70, .725)), fo = ease(seg(p, .782, .80));
     fs.style.opacity = fi * (1 - fo);
-    fs.style.transform = "scale(" + (1.08 - fi * .08 + fo * .04) + ")";
     if (fi > 0 && fo < 1) {
-      $("vinyl").style.transform = "rotate(" + (t * 200) + "deg)";
-      $("arm").style.transform = "rotate(" + lerp(-8, 24, ease(seg(p, .69, .72))) + "deg)";
-      fsBars.forEach((b, k) => b.style.height = (12 + 118 * Math.abs(Math.sin(t * 2.6 + k * .42) * Math.cos(t * 1.15 + k * .21))) + "px");
-      DOTS.forEach(d => { d.y -= d.v; if (d.y < -10) { d.y = 730; d.x = Math.random() * 1280; } d.el.style.transform = "translate(" + d.x + "px," + d.y + "px) scale(" + d.s + ")"; d.el.style.opacity = .15 + .35 * Math.abs(Math.sin(t + d.x)); });
+      const lineIdx = Math.min(5, Math.floor(seg(p, .725, .785) * 5));
+      const ls = $("fsLines").children;
+      [...ls].forEach((el, k) => el.classList.toggle("on", k === lineIdx));
+      if (ls[lineIdx]) $("fsLines").style.transform = "translateY(" + (250 - ls[lineIdx].offsetTop) + "px)";
+      const pos2 = 60 + seg(p, .70, .80) * 60;
+      $("fsPos").textContent = Math.floor(pos2 / 60) + ":" + String(Math.floor(pos2 % 60)).padStart(2, "0");
+      $("fsFill").style.width = pos2 / 232 * 100 + "%";
+      $("fsbg1").style.transform = "rotate(" + (t * 6) + "deg) scale(" + (1.1 + Math.sin(t * .4) * .08) + ")";
+      $("fsbg2").style.transform = "rotate(" + (-t * 4) + "deg) scale(" + (1.35 + Math.cos(t * .3) * .1) + ")";
+      DOTS.forEach(d => { d.y += d.v * .6; if (d.y > 730) { d.y = -10; d.x = Math.random() * 1280; } d.el.style.transform = "translate(" + d.x + "px," + d.y + "px) scale(" + d.s + ")"; d.el.style.opacity = .2 + .35 * Math.abs(Math.sin(t + d.x)); });
     }
 
     const ph = out(seg(p, .80, .84)), po = ease(seg(p, .955, .99));
