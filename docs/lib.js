@@ -66,7 +66,7 @@ window.LibMock = function (fitBox, opts) {
       '<div class="lm-qc"><div class="lm-cov" style="--c:' + C.a + '"></div>' + t.single + "</div></div>" +
       '<div class="lm-sec" style="top:265px">' + t.artists + '</div><div class="lm-artists">' +
       ARTISTS.map(a => '<div class="lm-ar"><div class="lm-cov" style="--c:' + a[2] + '"></div><b>' + a[0] + "</b><span>" + a[1] + " " + t.plays + "</span></div>").join("") + "</div>" +
-      '<div class="lm-sec" style="top:585px">' + t.news + '</div><div class="lm-tiles" style="top:632px">' +
+      '<div class="lm-sec" style="top:538px">' + t.news + '</div><div class="lm-tiles" style="top:582px">' +
       NEWS.map(a => '<div class="lm-tile"><div class="lm-cov" style="--c:' + a[2] + '"></div><b>' + a[0] + "</b><span>" + a[1] + "</span></div>").join("") + "</div>";
     // radio
     const si = (x, on) => '<div class="lm-si' + (on ? " on" : "") + '">' + x + "</div>";

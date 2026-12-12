@@ -29,14 +29,14 @@
 .lm-qc{width:350px;height:70px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;overflow:hidden;font-size:16px;font-weight:600}
 .lm-qc .lm-cov{width:70px;height:70px;margin-right:15px;flex:none;display:grid;place-items:center}
 .lm-sec{position:absolute;left:33px;font-size:24px;font-weight:700}
-.lm-artists{position:absolute;left:33px;top:312px;display:flex;gap:34px}
-.lm-ar{width:175px;text-align:center}
-.lm-ar .lm-cov{width:175px;height:175px;border-radius:50%}
+.lm-artists{position:absolute;left:33px;top:300px;display:flex;gap:34px}
+.lm-ar{width:160px;text-align:center}
+.lm-ar .lm-cov{width:160px;height:160px;border-radius:50%}
 .lm-ar b{display:block;font-size:16px;font-weight:600;margin-top:12px}
 .lm-ar span{font-size:13.5px;color:rgba(255,255,255,.65)}
-.lm-tiles{position:absolute;left:33px;display:flex;gap:21px}
-.lm-tile{width:188px}
-.lm-tile .lm-cov{width:188px;height:188px;border-radius:12px}
+.lm-tiles{position:absolute;left:33px;display:flex;gap:34px}
+.lm-tile{width:160px}
+.lm-tile .lm-cov{width:160px;height:160px;border-radius:12px}
 .lm-tile b{display:block;font-size:15px;font-weight:600;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm-tile span{font-size:13px;color:rgba(255,255,255,.65)}
 /* radio */
