@@ -32,7 +32,7 @@
   .chip:hover{background:rgba(255,255,255,.1)}
   .pbar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:41;background:var(--grad);transform-origin:0 50%;transform:scaleX(0)}
 
-  .scroller{height:1200vh;position:relative}
+  .scroller{height:1500vh;position:relative}
   .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:48px;padding:70px 40px 30px;overflow:hidden}
   .glow{position:absolute;inset:-20%;pointer-events:none;
     background:radial-gradient(40% 40% at 25% 30%,var(--gA,rgba(255,122,89,.35)),transparent 70%),radial-gradient(40% 40% at 80% 60%,var(--gB,rgba(139,108,255,.3)),transparent 70%);filter:blur(40px)}
@@ -114,6 +114,24 @@
   .fslines{position:absolute;left:0;right:0;top:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
   .fslines div{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:15px;opacity:.28;transition:opacity .4s}
   .fslines div.on{opacity:1}
+  .wheel{position:absolute;z-index:21;width:34px;height:52px;opacity:0;pointer-events:none}
+  .wheel svg{width:100%;height:100%}
+  .qkeys{position:absolute;left:50%;top:170px;transform:translateX(-50%);display:flex;gap:6px;z-index:22;opacity:0}
+  .qkeys kbd{font:600 15px/1 "Segoe UI",system-ui,sans-serif;padding:9px 12px;border-radius:9px;background:rgba(20,18,24,.9);border:1px solid rgba(255,255,255,.2);border-bottom-width:3px;color:#fff}
+  .qs{position:absolute;left:50%;top:225px;width:420px;margin-left:-210px;z-index:20;background:#000;border-radius:26px;padding:8px 10px 10px;box-shadow:0 10px 40px rgba(0,0,0,.6);transform-origin:50% 0;opacity:0;
+    font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+  .qs-field{display:flex;align-items:center;margin:4px 8px 6px;height:30px;font-size:15.5px}
+  .qs-field svg{width:15px;height:15px;margin-right:11px;stroke:#ff8a66;stroke-width:2.4;fill:none;stroke-linecap:round}
+  .qs-field .ph{color:rgba(255,255,255,.35)}
+  .qs-field .car{display:inline-block;width:1.5px;height:18px;background:#fff;margin-left:1px;vertical-align:middle;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .qs-row{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:6px 10px 6px 7px;border-radius:15px;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
+  .qs-row.in{opacity:1;transform:none}
+  .qs-row.sel{background:rgba(255,255,255,.09)}
+  .qs-row .a{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:800}
+  .qs-row b{display:block;font-size:13.5px;font-weight:600}.qs-row span{font-size:11.5px;color:rgba(255,255,255,.5)}
+  .qs-row .chip{padding:3px 9px 4px;border-radius:10px;background:rgba(255,255,255,.12);font-size:11px;color:rgba(255,255,255,.8)}
+  .qs-row .ent{font-size:13px;color:rgba(255,255,255,.4);margin-left:6px}
   .idle{position:absolute;z-index:21;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(20,18,24,.85);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:13px;font-weight:600;white-space:nowrap;opacity:0}
   .idle svg{width:15px;height:15px;fill:none;stroke:#ff8a66;stroke-width:2;stroke-linecap:round}
   .idle b{font-variant-numeric:tabular-nums;color:#ff8a66}
@@ -186,9 +204,12 @@
       <div class="cap" data-t="cap1"><div class="n g">02 · One click</div><h2>Open it. Keep it open.</h2><p>Hover to peek, or click once and the full player stays open – cover, progress and controls – until you click again.</p></div>
       <div class="cap" data-t="cap2"><div class="n g">03 · Lyrics</div><h2>Sing along, word by word</h2><p>Tap the lyrics chip and the island grows. Synced lines scroll by, and the current one fills in word by word.</p></div>
       <div class="cap" data-t="cap3"><div class="n g">04 · Gestures</div><h2>Flick to skip</h2><p>Flick the island sideways – or swipe with two fingers on a touchpad – and the next song starts.</p></div>
-      <div class="cap" data-t="cap4"><div class="n g">05 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
-      <div class="cap" data-t="cap5"><div class="n g">06 · Music screensaver</div><h2>Step away – your screen keeps the music going</h2><p>When music is playing and the mouse hasn't moved for a few minutes, Isabelle fills the screen with the cover and the lyrics. Move the mouse and you're back.</p></div>
-      <div class="cap" data-t="cap6"><div class="n g">07 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
+      <div class="cap" data-t="capV"><div class="n g">05 · Volume</div><h2>Scroll to set the volume</h2><p>Roll the mouse wheel over the island and it turns into a volume slider – no need to hunt for the speaker icon.</p></div>
+      <div class="cap" data-t="capS"><div class="n g">06 · Quick search</div><h2>Find anything in a second</h2><p>Ctrl+Alt+Space opens search in any app. Type a few letters, press Enter – and a song, an album or a radio station starts right away.</p></div>
+      <div class="cap" data-t="capP"><div class="n g">07 · Anywhere</div><h2>Put the island where you like it</h2><p>Drag it to the top, the bottom or the side of the screen. Its colors follow the cover of whatever is playing.</p></div>
+      <div class="cap" data-t="cap4"><div class="n g">08 · My music</div><h2>A full player when you want one</h2><p>Ctrl+Alt+L opens your home page with mixes, thousands of radio stations and your own library.</p></div>
+      <div class="cap" data-t="cap5"><div class="n g">09 · Music screensaver</div><h2>Step away – your screen keeps the music going</h2><p>When music is playing and the mouse hasn't moved for a few minutes, Isabelle fills the screen with the cover and the lyrics. Move the mouse and you're back.</p></div>
+      <div class="cap" data-t="cap6"><div class="n g">10 · Wrapped</div><h2>Your month in music</h2><p>Every month Isabelle plays a short story with your stats. Save it or send it to your friends.</p></div>
     </div>
 
     <div class="stagebox" id="stagebox"><div class="stage" id="stage"><div class="cam" id="cam">
@@ -212,6 +233,12 @@
         </div>
       </div>
       <div class="idle" id="idle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="idleT">Mouse idle</span><b id="idleN">0:00</b></div>
+      <div class="wheel" id="wheel"><svg viewBox="0 0 34 52"><rect x="5" y="10" width="24" height="36" rx="12" fill="rgba(20,18,24,.85)" stroke="#fff" stroke-width="2"/><rect x="15.5" y="16" width="3" height="8" rx="1.5" fill="#ff8a66"/><path d="M17 2l-4 4h8zM17 51l-4-4h8z" fill="#fff" opacity=".8"/></svg></div>
+      <div class="qkeys" id="qkeys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd id="qspace">Space</kbd></div>
+      <div class="qs" id="qs">
+        <div class="qs-field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="M16 16l6 6"/></svg><span id="qsText"></span><span class="car"></span><span class="ph" id="qsPh" data-t="qsPh">Search music and radio</span></div>
+        <div id="qsRows"></div>
+      </div>
 
       <div class="dim" id="dim"></div>
       <div class="persp"><div class="phone" id="phone">
@@ -231,7 +258,7 @@
       <p data-t="i2">Scroll down and watch it work.</p>
       <div class="mouse" aria-hidden="true"></div>
     </div>
-    <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </div>
 
@@ -262,10 +289,14 @@
     cap1: '<div class="n g">02 · Jedno kliknięcie</div><h2>Otwórz. Zostaw otwartą.</h2><p>Najedź, żeby zerknąć, albo kliknij raz – pełny odtwarzacz z okładką i przyciskami zostanie otwarty, aż klikniesz znowu.</p>',
     cap2: '<div class="n g">03 · Teksty</div><h2>Śpiewaj słowo po słowie</h2><p>Kliknij przycisk tekstu, a wyspa się powiększy. Linijki przewijają się same, a bieżąca wypełnia się słowo po słowie.</p>',
     cap3: '<div class="n g">04 · Gesty</div><h2>Pstryknij, żeby przewinąć</h2><p>Pstryknij wyspę w bok albo przesuń dwoma palcami po touchpadzie – i leci następny utwór.</p>',
-    cap4: '<div class="n g">05 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
-    cap5: '<div class="n g">06 · Wygaszacz z muzyką</div><h2>Odejdź od komputera – ekran dalej gra</h2><p>Gdy leci muzyka, a myszka leży bez ruchu przez kilka minut, Isabelle wypełnia ekran okładką i tekstem piosenki. Rusz myszką i wracasz do pracy.</p>',
+    capV: '<div class="n g">05 · Głośność</div><h2>Kółkiem myszy po wyspie</h2><p>Przewiń kółkiem nad wyspą, a zamieni się w suwak głośności – bez szukania ikonki głośnika.</p>',
+    capS: '<div class="n g">06 · Szybkie wyszukiwanie</div><h2>Znajdź wszystko w sekundę</h2><p>Ctrl+Alt+Spacja otwiera wyszukiwarkę w każdym programie. Wpisz kilka liter, naciśnij Enter – i od razu gra utwór, album albo stacja radiowa.</p>',
+    capP: '<div class="n g">07 · Gdziekolwiek</div><h2>Wyspa tam, gdzie chcesz</h2><p>Przeciągnij ją na górę, na dół albo na bok ekranu. Jej kolory dopasowują się do okładki tego, co gra.</p>',
+    qsPh: "Szukaj muzyki i radia",
+    cap4: '<div class="n g">08 · Moja muzyka</div><h2>Pełny odtwarzacz, kiedy chcesz</h2><p>Ctrl+Alt+L otwiera stronę główną z miksami, tysiące stacji radiowych i Twoją bibliotekę.</p>',
+    cap5: '<div class="n g">09 · Wygaszacz z muzyką</div><h2>Odejdź od komputera – ekran dalej gra</h2><p>Gdy leci muzyka, a myszka leży bez ruchu przez kilka minut, Isabelle wypełnia ekran okładką i tekstem piosenki. Rusz myszką i wracasz do pracy.</p>',
     idleT: "Bez ruchu myszy",
-    cap6: '<div class="n g">07 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
+    cap6: '<div class="n g">10 · Wrapped</div><h2>Twój miesiąc w muzyce</h2><p>Co miesiąc Isabelle odtwarza krótkie story z Twoimi statystykami. Zapisz je albo wyślij znajomym.</p>',
     np: "Teraz gra", wsh: "Udostępnij", wsv: "Zapisz", wre: "Jeszcze raz",
     e1: "To jest Isabelle.", e2: "Za darmo, bez reklam, bez konta. Windows 10 i 11.", e3: "Pobierz dla Windows", e4: "Wróć na stronę",
   };
@@ -276,12 +307,31 @@
     en: [{ title: "Night Shift", artist: "City After Rain", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
            lyrics: ["The city lights go out one by one", "and we're still at the same old stop", "night shift, nobody asks where to", "just the radio and you"] },
          { title: "Last Tram", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
-           lyrics: ["The last tram is running just for us", "headphones on, the whole world on pause", "one more stop and then we're home", "the city sleeping in the window light"] }],
+           lyrics: ["The last tram is running just for us", "headphones on, the whole world on pause", "one more stop and then we're home", "the city sleeping in the window light"] },
+         { title: "Glass", artist: "Ola & the Trains", cover: "radial-gradient(circle at 30% 70%,#9be7ff 0,transparent 35%),radial-gradient(circle at 80% 20%,#c9b8ff 0,transparent 40%),linear-gradient(135deg,#3a8dde,#6c4bd8)", accent: "#8fd3ff", dur: 187, g: "rgba(90,160,240,.45)",
+           lyrics: ["Through the glass it all looks simpler", "leave it open, let a little winter in"] }],
     pl: [{ title: "Nocna zmiana", artist: "Miasto po deszczu", cover: COV1, accent: "#ff8a66", dur: 204, g: "rgba(255,122,89,.45)",
            lyrics: ["Światła miasta gasną po kolei", "a my wciąż na tym samym przystanku", "nocna zmiana, nikt nie pyta dokąd", "tylko radio i ty"] },
          { title: "Ostatni tramwaj", artist: "Bielsko Lo-Fi", cover: COV2, accent: "#ffc067", dur: 232, g: "rgba(255,179,71,.45)",
-           lyrics: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie", "jeszcze jeden przystanek i dom", "miasto śpi w światłach okien"] }],
+           lyrics: ["Ostatni tramwaj jedzie tylko dla nas", "słuchawki na uszach, cały świat na pauzie", "jeszcze jeden przystanek i dom", "miasto śpi w światłach okien"] },
+         { title: "Szkło", artist: "Ola i Pociągi", cover: "radial-gradient(circle at 30% 70%,#9be7ff 0,transparent 35%),radial-gradient(circle at 80% 20%,#c9b8ff 0,transparent 40%),linear-gradient(135deg,#3a8dde,#6c4bd8)", accent: "#8fd3ff", dur: 187, g: "rgba(90,160,240,.45)",
+           lyrics: ["Przez szkło wszystko wygląda prościej", "zostaw otwarte, niech wpadnie trochę zimy"] }],
   };
+  const STATION = {
+    en: { title: "Jazz Corner", artist: "Live radio · Poland", cover: "radial-gradient(circle at 30% 30%,#fff7da 0,transparent 35%),linear-gradient(135deg,#f2c14e,#b0702a)", accent: "#ffcf6b", dur: 3600, g: "rgba(242,193,78,.45)", lyrics: ["♪", "♪"] },
+    pl: { title: "Jazz Corner", artist: "Radio na żywo · Polska", cover: "radial-gradient(circle at 30% 30%,#fff7da 0,transparent 35%),linear-gradient(135deg,#f2c14e,#b0702a)", accent: "#ffcf6b", dur: 3600, g: "rgba(242,193,78,.45)", lyrics: ["♪", "♪"] },
+  };
+  const QS = {
+    en: [["JZZ", "#f2f2f2", "#111", "Jazz Corner", "Radio station · Poland", true], ["", "linear-gradient(135deg,#c86dd7,#3023ae)", "", "Late Night Jazz", "Marta Wave", false],
+         ["", "linear-gradient(135deg,#ff7a59,#3b2a7a)", "", "Jazz in the Rain", "City After Rain", false], ["", "linear-gradient(135deg,#2bb38a,#16525a)", "", "Smooth Jazz Mix", "Playlist", false]],
+    pl: [["JZZ", "#f2f2f2", "#111", "Jazz Corner", "Stacja radiowa · Polska", true], ["", "linear-gradient(135deg,#c86dd7,#3023ae)", "", "Late Night Jazz", "Marta Wave", false],
+         ["", "linear-gradient(135deg,#ff7a59,#3b2a7a)", "", "Jazz w deszczu", "Miasto po deszczu", false], ["", "linear-gradient(135deg,#2bb38a,#16525a)", "", "Smooth Jazz Mix", "Playlista", false]],
+  };
+  function buildQs() {
+    document.getElementById("qsRows").innerHTML = QS[lang].map((q, k) => '<div class="qs-row' + (k === 0 ? " sel" : "") + '"><div class="a" style="background:' + q[1] + ";color:" + q[2] + ";border-radius:" + (q[5] ? "16px" : "8px") + '">' + q[0] + "</div><div><b>" + q[3] + "</b><span>" + q[4] + "</span></div><div>" +
+      (k === 0 ? '<span class="ent">↵</span>' : k === 1 ? '<span class="chip">Spotify ↗</span>' : "") + "</div></div>").join("");
+    document.getElementById("qspace").textContent = lang === "pl" ? "Spacja" : "Space";
+  }
   let lang = "en";
   try { if (localStorage.getItem("isabelle-lang") === "pl") lang = "pl"; } catch (e) {}
   let lastSong = -1;
@@ -294,7 +344,7 @@
     $("lang").setAttribute("aria-label", lang === "pl" ? "Switch language to English" : "Zmień język na polski");
     if (typeof WR !== "undefined") WR.setLang(lang);
     if (typeof DESK !== "undefined") { DESK.render(); trays = document.querySelectorAll(".tray b"); }
-    lastSong = -1; lastCh = -2; clk(); if (typeof LIB !== "undefined") { LIB.setLang(lang); lastTab = -1; }
+    lastSong = -1; lastCh = -2; clk(); buildQs(); if (typeof LIB !== "undefined") { LIB.setLang(lang); lastTab = -1; }
   }
   $("lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("isabelle-lang", lang); } catch (e) {} applyLang(); };
 
@@ -306,7 +356,7 @@
   for (let k = 0; k < 40; k++) { const d = document.createElement("i"); dotsBox.appendChild(d); DOTS.push({ el: d, x: Math.random() * 1280, y: Math.random() * 720, v: .2 + Math.random() * .8, s: .5 + Math.random() * 1.5 }); }
   const DESK = DesktopMock($("deskHost"), { fixed: true, lang: () => lang });
   let trays = document.querySelectorAll(".tray b");
-  const ISCALE = 1.45; islHost.style.transform = "scale(" + ISCALE + ")";
+  const ISCALE = 1.45; islHost.style.left = "0"; islHost.style.transform = "translate(640px,0) scale(" + ISCALE + ")";
 
   function fit() {
     const wide = innerWidth > 900;
@@ -337,8 +387,12 @@
     const tg = target();
     sp += (tg - sp) * .11;
     if (Math.abs(tg - sp) < .0002) sp = tg;
-    const p = sp;
-    $("pbar").style.transform = "scaleX(" + p + ")";
+    $("pbar").style.transform = "scaleX(" + sp + ")";
+    // nowe sceny (głośność, wyszukiwanie, położenie) wstawione po gestach: stary postęp stoi wtedy na .47
+    const X = sp * 1.3;
+    let p, ns = -1;
+    if (X < .47) p = X; else if (X < .77) { p = .47; ns = (X - .47) / .30; } else p = X - .30;
+    const sa = ns < 0 ? -1 : ns * 3, sb = sa - 1, sc2 = sa - 2;
 
     intro.style.opacity = 1 - seg(p, 0, .035);
     intro.style.transform = "scale(" + (1 + seg(p, 0, .05) * .15) + ")";
@@ -350,9 +404,12 @@
     cam.style.transformOrigin = "0 0";
     cam.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + z + ")";
 
-    const si = p > .372 ? 1 : 0, S = SONGS[lang][si];
-    if (si !== lastSong) {
-      lastSong = si;
+    const si = p > .372 ? 1 : 0;
+    let S = SONGS[lang][si], songKey = si;
+    if (sb >= .82 && sb < 1) { S = STATION[lang]; songKey = "st"; }
+    if (sc2 >= 0) { const k = sc2 < .32 ? 0 : sc2 < .67 ? 2 : 1; S = SONGS[lang][k]; songKey = "p" + k; }
+    if (songKey !== lastSong) {
+      lastSong = songKey;
       ISL.setSong(S);
       $("fsT").textContent = S.title; $("fsA").textContent = S.artist;
       $("fsDur").textContent = Math.floor(S.dur / 60) + ":" + String(S.dur % 60).padStart(2, "0");
@@ -371,9 +428,23 @@
       else { shift = (1 - out((g - .5) * 2)) * 200; gOp = out((g - .5) * 2); }
     }
     const secs = si === 0 ? 30 + p * 300 : (p - .372) * 600 + 3;
-    ISL.render({ open, lyrics: lyricsOn, pos: secs, line: si === 0 ? seg(p, .255, .33) * 3.999 : 0, playing: p > .085, t, x: shift, press,
-                 opacity: clamp(appear * 1.5) * gOp * (1 - seg(p, .50, .53)) });
-    islHost.style.transform = "scale(" + (ISCALE * Math.max(.001, appear)) + ")";
+    // ---- głośność ----
+    const volB = sa >= 0 && sa < 1 ? ease(seg(sa, .2, .3)) * (1 - ease(seg(sa, .8, .9))) : 0;
+    const volume = .4 + .4 * ease(seg(sa, .3, .55)) - .25 * ease(seg(sa, .6, .75));
+    // ---- położenie: góra → dół → bok → góra ----
+    const TOP = [640, 0], BOT = [640, 606], SIDE = [1247, 240];
+    let hx = 640, hy = 0, vert = 0;
+    if (sc2 >= 0) {
+      const d1 = ease(seg(sc2, .1, .3)), d2 = ease(seg(sc2, .45, .65)), d3 = ease(seg(sc2, .78, .95));
+      const P = d3 > 0 ? [lerp(SIDE[0], TOP[0], d3), lerp(SIDE[1], TOP[1], d3)] : d2 > 0 ? [lerp(BOT[0], SIDE[0], d2), lerp(BOT[1], SIDE[1], d2)] : [lerp(TOP[0], BOT[0], d1), lerp(TOP[1], BOT[1], d1)];
+      hx = P[0]; hy = P[1];
+      vert = ease(seg(sc2, .55, .65)) * (1 - ease(seg(sc2, .78, .86)));
+    }
+    // ---- wyszukiwanie: po Enter wyspa na chwilę pokazuje stację ----
+    const stOpen = sb >= 0 && sb < 1 ? ease(seg(sb, .84, .9)) * (1 - ease(seg(sb, .95, 1))) : 0;
+    ISL.render({ open: Math.max(open, stOpen), lyrics: lyricsOn, pos: songKey === "st" ? 754 : secs, line: si === 0 ? seg(p, .255, .33) * 3.999 : 0, playing: p > .085, t, x: shift, press,
+                 vol: volB, volume, vert, opacity: clamp(appear * 1.5) * gOp * (1 - seg(p, .50, .53)) });
+    islHost.style.transform = "translate(" + hx + "px," + hy + "px) scale(" + (ISCALE * Math.max(.001, appear)) + ")";
 
     let cx = 1000, cy = 560, cOp = 0, cs = 1;
     const m1 = ease(seg(p, .135, .165));
@@ -393,6 +464,34 @@
       const wig = seg(p, .772, .79);
       cOp = seg(p, .665, .672) * (1 - seg(p, .70, .705)) + (wig > 0 ? seg(p, .772, .776) * (1 - seg(p, .795, .80)) : 0);
       cx = 740 + (wig > 0 ? Math.sin(wig * 14) * 60 * (1 - wig * .3) : 0); cy = 380 + (wig > 0 ? Math.cos(wig * 11) * 25 : 0); cs = 1;
+    }
+    if (sa >= 0 && sa < 1) {                                       // kółko myszy nad wyspą
+      cOp = seg(sa, .02, .1) * (1 - seg(sa, .9, .98)); const m = ease(seg(sa, .05, .2));
+      cx = lerp(900, 700, m); cy = lerp(300, 30, m); cs = 1;
+    }
+    if (sb >= 0 && sb < 1) { cOp = 0; }
+    if (sc2 >= 0) {                                                // przeciąganie wyspy
+      const grab = 8 + 16 + 59 * vert;
+      cOp = seg(sc2, 0, .05) * (1 - seg(sc2, .96, 1));
+      const near = ease(seg(sc2, 0, .08)), held = (sc2 > .08 && sc2 < .32) || (sc2 > .4 && sc2 < .67) || (sc2 > .73 && sc2 < .97);
+      const ix = hx + 10, iy = hy + grab * ISCALE;
+      cx = sc2 < .08 ? lerp(900, ix, near) : sc2 < .32 || sc2 > .4 && sc2 < .67 || sc2 > .73 ? ix : ix + 40 * Math.sin((sc2 - .32) * 20);
+      cy = sc2 < .08 ? lerp(300, iy, near) : iy;
+      cs = held ? .9 : 1;
+    }
+    $("wheel").style.opacity = sa >= 0 && sa < 1 ? seg(sa, .18, .25) * (1 - seg(sa, .8, .86)) : 0;
+    $("wheel").style.left = (cx + 22) + "px"; $("wheel").style.top = (cy + 10 + Math.sin(t * 9) * 3) + "px";
+    // okno szybkiego wyszukiwania
+    const qIn = sb >= 0 ? ease(seg(sb, .1, .18)) * (1 - ease(seg(sb, .76, .83))) : 0;
+    $("qkeys").style.opacity = sb >= 0 ? seg(sb, .0, .05) * (1 - seg(sb, .16, .22)) : 0;
+    $("qkeys").style.transform = "translateX(-50%) scale(" + (1 - bump(sb, .07, .11) * .06) + ")";
+    $("qs").style.opacity = qIn; $("qs").style.transform = "scale(" + 1.3 * (.94 + .06 * qIn) + ")";
+    if (sb >= 0 && sb < 1) {
+      const word = "jazz", n = Math.max(0, Math.min(4, Math.floor(seg(sb, .22, .46) * 5)));
+      $("qsText").textContent = word.slice(0, n); $("qsPh").style.display = n ? "none" : "";
+      const rows = document.querySelectorAll(".qs-row");
+      rows.forEach((row, k) => row.classList.toggle("in", n >= 2 && sb > .36 + k * .04));
+      if (rows[0]) rows[0].style.background = sb > .7 && sb < .76 ? "rgba(255,255,255,.18)" : "";
     }
     cursor.style.opacity = cOp; cursor.style.left = cx + "px"; cursor.style.top = cy + "px"; cursor.style.transform = "scale(" + cs + ")";
     const clicks = [[.168, 659, 36], [.23, 785, 96], [.567, 866, 77], [.607, 812, 77]];
@@ -452,7 +551,8 @@
     const lv = k => playing ? .25 + .75 * Math.abs(Math.sin(t * (3.1 + k * .7) + k * 1.9) * Math.sin(t * 1.3 + k)) : .12;
     trays.forEach((b, k) => b.style.height = (18 + lv(k) * 82) + "%");
 
-    let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k; });
+    let ch = -1; CH.forEach((c, k) => { if (p >= c[0] && p < c[1]) ch = k < 4 ? k : k + 3; });
+    if (ns >= 0) ch = 4 + Math.min(2, Math.floor(ns * 3));
     if (ch !== lastCh) { lastCh = ch; caps.forEach((c, k) => c.classList.toggle("on", k === ch)); rail.forEach((r, k) => r.classList.toggle("on", k === ch)); }
 
     requestAnimationFrame(frame);

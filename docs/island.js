@@ -7,6 +7,8 @@ window.IslandMock = function (host) {
     '<div class="isl-pill">' +
       '<div class="isl-bg"></div><div class="isl-dim"></div>' +
       '<div class="isl-compact"><div class="isl-cover"></div><canvas class="isl-bars" width="34" height="28"></canvas></div>' +
+      '<div class="isl-cv"><div class="isl-cover"></div><canvas class="isl-bars" width="32" height="28"></canvas></div>' +
+      '<div class="isl-vol"><svg viewBox="0 0 9 16"><path d="M0 5h4l5-5v16l-5-5H0z"/></svg><div class="tr"><i></i></div><b>50</b></div>' +
       '<div class="isl-exp">' +
         '<div class="isl-head"><div class="isl-cover"></div>' +
           '<div class="isl-info"><div class="isl-title"></div><div class="isl-artist"></div></div>' +
@@ -24,6 +26,7 @@ window.IslandMock = function (host) {
       '<div class="isl-handle"></div>' +
     '</div>';
   const q = s => host.querySelector(s);
+  const vol = q(".isl-vol"), volFill = q(".isl-vol .tr i"), volTxt = q(".isl-vol b"), cv = q(".isl-cv");
   const pill = q(".isl-pill"), bg = q(".isl-bg"), dim = q(".isl-dim"), comp = q(".isl-compact"), exp = q(".isl-exp"),
         lyrBox = q(".isl-lyrics"), lines = q(".isl-lines"), fill = q(".isl-seek .fill"), handle = q(".isl-handle"),
         bars = host.querySelectorAll("canvas.isl-bars"), lyrBtn = q(".isl-lyrbtn");
@@ -58,13 +61,19 @@ window.IslandMock = function (host) {
     // st: { open 0..1, lyrics 0..1, pos (s), line (np. 1.4 = linijka 1, 40% zaśpiewane), playing, t, x, scale, opacity }
     render(st) {
       const open = Math.max(0, Math.min(1, st.open || 0)), ly = Math.max(0, Math.min(1, st.lyrics || 0));
-      const w = 180 + (370 - 180) * open, h = 32 + ((188 + 96 * ly) - 32) * open;
+      const vb = Math.max(0, Math.min(1, st.vol || 0)), vt = Math.max(0, Math.min(1, st.vert || 0));
+      let w = 180 + (370 - 180) * open, h = 32 + ((188 + 96 * ly) - 32) * open;
+      w += (240 - w) * vb; h += (36 - h) * vb;
+      w += (32 - w) * vt; h += (150 - h) * vt;
       const r = Math.min(Math.min(w, h) / 2, 38);
       pill.style.width = w + "px"; pill.style.height = h + "px"; pill.style.left = (-w / 2 + (st.x || 0)) + "px"; pill.style.borderRadius = r + "px";
       pill.style.transform = "scale(" + (st.press ? 1 - st.press : 1) + ")";
       pill.style.transformOrigin = "50% 0";
       host.style.opacity = st.opacity == null ? 1 : st.opacity;
-      comp.style.opacity = Math.max(0, 1 - open * 2.2);
+      comp.style.opacity = Math.max(0, 1 - open * 2.2 - vb * 2.2 - vt * 2.5);
+      vol.style.opacity = Math.max(0, vb * 1.6 - .6);
+      volFill.style.width = Math.round((st.volume || 0) * 100) + "%"; volTxt.textContent = Math.round((st.volume || 0) * 100);
+      cv.style.opacity = Math.max(0, vt * 1.6 - .6);
       exp.style.opacity = Math.max(0, Math.min(1, (open - .35) / .5));
       bg.style.opacity = open * .95; dim.style.opacity = open;
       handle.style.opacity = Math.max(0, (open - .7) / .3);
