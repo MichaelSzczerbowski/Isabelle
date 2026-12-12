@@ -36,7 +36,7 @@
   .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:48px;padding:70px 40px 30px;overflow:hidden}
   .glow{position:absolute;inset:-20%;pointer-events:none;
     background:radial-gradient(40% 40% at 25% 30%,var(--gA,rgba(255,122,89,.35)),transparent 70%),radial-gradient(40% 40% at 80% 60%,var(--gB,rgba(139,108,255,.3)),transparent 70%);filter:blur(40px)}
-  .stagebox{position:relative;flex:none}
+  .stagebox{position:relative;flex:none;transform-origin:50% 50%;z-index:2}
   .stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;border-radius:28px;overflow:hidden;
     box-shadow:0 50px 140px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.1)}
   .cam{position:absolute;inset:0;will-change:transform}
@@ -334,7 +334,7 @@
   const ISCALE = 1.45; islHost.style.left = "0"; islHost.style.transform = "translate(640px,0) scale(" + ISCALE + ")";
 
   // na telefonie pulpit jest większy niż ekran (lepiej widać), a kadr przesuwa się za akcją
-  let SC = 1, MOB = false, panX = 640, panTarget = 640;
+  let SC = 1, MOB = false, panX = 640, panTarget = 640, BOX = null;
   function fit() {
     const wide = innerWidth > 900;
     MOB = !wide;
@@ -349,6 +349,10 @@
     box.style.height = 720 * SC + "px";
     stage.style.transform = "scale(" + SC + ")";
     if (typeof shortCaps === "function" && document.querySelector(".cap p")) shortCaps();
+    // pozycja pulpitu po wejściu na stronę: na środku, na cały ekran
+    box.style.transform = "none";
+    const rc = box.getBoundingClientRect();
+    BOX = { cx: rc.left + rc.width / 2, cy: rc.top + rc.height / 2, k: MOB ? 1 : Math.max(innerWidth / rc.width, innerHeight / rc.height) };
   }
   addEventListener("resize", fit); fit();
 
@@ -372,6 +376,13 @@
     sp += (tg - sp) * .11;
     if (Math.abs(tg - sp) < .0002) sp = tg;
     $("pbar").style.transform = "scaleX(" + sp + ")";
+    // na starcie pulpit wypełnia cały ekran, przy pierwszym przewinięciu odjeżdża na swoje miejsce
+    if (BOX) {
+      const e = ease(seg(sp, 0, .05)), f = 1 - e;
+      $("stagebox").style.transform = "translate(" + ((innerWidth / 2 - BOX.cx) * f) + "px," + ((innerHeight / 2 - BOX.cy) * f) + "px) scale(" + (1 + (BOX.k - 1) * f) + ")";
+      stage.style.borderRadius = (e * 28) + "px";
+      $("caps").style.opacity = e;
+    }
     // nowe sceny (głośność, wyszukiwanie, położenie) wstawione po gestach: stary postęp stoi wtedy na .47
     const X = sp * 1.16;
     let p, ns = -1;
