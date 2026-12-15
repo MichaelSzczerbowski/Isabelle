@@ -7,6 +7,8 @@ A tiny black pill at the top of your screen that shows what's playing and grows 
 
 > 🇵🇱 **Wyspa w stylu iPhone'a dla Twojej muzyki na Windowsie.** Mała czarna wyspa u góry ekranu pokazuje, co gra, a po najechaniu myszką zamienia się w pełny odtwarzacz.
 
+<p align="center"><a href="https://apps.microsoft.com/detail/9NBN7H1RFQ94"><b>⬇ Get it from Microsoft Store</b></a> · <a href="https://github.com/MichaelSzczerbowski/Isabelle/releases/latest">Installer (GitHub)</a> · <a href="https://michaelszczerbowski.github.io/Isabelle/">Website</a></p>
+
 ---
 
 ## ✨ Features / Funkcje

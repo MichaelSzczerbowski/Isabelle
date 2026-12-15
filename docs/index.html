@@ -358,7 +358,7 @@
     });
   }
   // gdy Isabelle będzie w Microsoft Store, zmień na true – przyciski „Pobierz” poprowadzą do Store’a, a ten na dole dostanie logo Microsoftu
-  const STORE_LIVE = false;
+  const STORE_LIVE = true;
   const STORE_URL = "https://apps.microsoft.com/detail/9NBN7H1RFQ94";
   // przyciski „Pobierz”: do czasu Store'a – instalator z GitHuba, potem – Microsoft Store
   if (STORE_LIVE) { ["topdl", "dl"].forEach(id => document.getElementById(id).href = STORE_URL); document.getElementById("dl").insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M3 3h8.5v8.5H3z"/><path fill="#7fba00" d="M12.5 3H21v8.5h-8.5z"/><path fill="#00a4ef" d="M3 12.5h8.5V21H3z"/><path fill="#ffb900" d="M12.5 12.5H21V21h-8.5z"/></svg>'); }
