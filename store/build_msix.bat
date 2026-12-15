@@ -6,6 +6,8 @@ title Isabelle - pakiet do Microsoft Store
 rem Tworzy store\Isabelle.msix z aktualnej wersji. Wymaga .NET SDK i Windows SDK (makeappx.exe).
 set "MAKEAPPX="
 for /f "delims=" %%i in ('dir /b /s "%ProgramFiles(x86)%\Windows Kits\10\bin\*makeappx.exe" 2^>nul ^| findstr /i "x64"') do set "MAKEAPPX=%%i"
+set "MAKEPRI="
+for /f "delims=" %%i in ('dir /b /s "%ProgramFiles(x86)%\Windows Kits\10\bin\*makepri.exe" 2^>nul ^| findstr /i "x64"') do set "MAKEPRI=%%i"
 if not defined MAKEAPPX (
     echo Brakuje makeappx.exe - zainstaluj Windows SDK ^(Visual Studio Installer albo developer.microsoft.com/windows/downloads/windows-sdk^)
     pause
@@ -18,10 +20,16 @@ dotnet publish IslandPlayer.csproj -c Release -r win-x64 --self-contained true -
 if errorlevel 1 goto :fail
 
 echo [2/3] Ikony i manifest...
-mkdir store\pkg\Assets 2>nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -AssemblyName System.Drawing; $src=[Drawing.Image]::FromFile((Resolve-Path 'assets\logo.png')); foreach($s in @(@('Square44x44Logo',44,44),@('Square150x150Logo',150,150),@('Wide310x150Logo',310,150),@('StoreLogo',50,50))){ $b=New-Object Drawing.Bitmap($s[1],$s[2]); $g=[Drawing.Graphics]::FromImage($b); $g.InterpolationMode='HighQualityBicubic'; $side=[Math]::Min($s[1],$s[2]); $g.DrawImage($src,($s[1]-$side)/2,($s[2]-$side)/2,$side,$side); $b.Save('store\pkg\Assets\'+$s[0]+'.png'); $g.Dispose(); $b.Dispose() }" >> store\msix_log.txt 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -File store\make_assets.ps1 >> store\msix_log.txt 2>&1
+if errorlevel 1 goto :fail
 for /f "tokens=3 delims=<>" %%v in ('findstr /c:"<Version>" IslandPlayer.csproj') do set "VER=%%v"
 powershell -NoProfile -Command "(Get-Content 'store\AppxManifest.xml') -replace '__VERSION__','%VER%.0' | Set-Content -Encoding UTF8 'store\pkg\AppxManifest.xml'"
+
+rem resources.pri - bez niego Windows nie znajdzie ikon bez niebieskiego tla (altform-unplated)
+if not defined MAKEPRI goto :fail
+"%MAKEPRI%" createconfig /cf store\priconfig.xml /dq pl-PL_en-US /pv 10.0.0 /o >> store\msix_log.txt 2>&1
+"%MAKEPRI%" new /pr store\pkg /cf store\priconfig.xml /mn store\pkg\AppxManifest.xml /of store\pkg\resources.pri /o >> store\msix_log.txt 2>&1
+if errorlevel 1 goto :fail
 
 echo [3/3] Pakuje store\Isabelle.msix...
 "%MAKEAPPX%" pack /d store\pkg /p store\Isabelle.msix /o >> store\msix_log.txt 2>&1

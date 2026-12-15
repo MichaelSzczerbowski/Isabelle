@@ -18,3 +18,4 @@ store/pkg/
 store/*.msix
 tests/**/bin/
 tests/**/obj/
+store/priconfig.xml
